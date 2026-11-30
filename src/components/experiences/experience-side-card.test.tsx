@@ -41,6 +41,24 @@ describe("tarjeta lateral", () => {
     expect(screen.queryByRole("button", { name: /^Tu participación/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Reportar experiencia" })).toBeTruthy();
   });
+  it("a un anónimo con acompañantes no le deja un contenedor de acciones con contenido", () => {
+    const { container } = mount({ ...detailFixture({}), viewerId: null, canEdit: false, canContribute: false, interactionTargetId: null });
+    const aside = screen.getByRole("complementary", { name: "Sobre este recuerdo" });
+    expect(screen.getByRole("heading", { name: "Acompañantes" })).toBeTruthy();
+    const actions = Array.from(aside.children).filter(child => child.tagName === "DIV");
+    expect(actions.every(child => child.children.length === 0)).toBe(true);
+    expect(container.querySelector("aside")).toBe(aside);
+  });
+  it("sin nada que enseñar no pinta caja", () => {
+    const { container } = mount({ ...detailFixture({}), viewerId: null, canEdit: false, canContribute: false, participants: [], interactionTargetId: null, rating: null });
+    expect(container.innerHTML).toBe("");
+  });
+  it("con solo la nota, la caja existe únicamente desde lg", () => {
+    mount({ ...detailFixture({}), viewerId: null, canEdit: false, canContribute: false, participants: [], interactionTargetId: null, rating: { avg: 8.5, count: 2 } });
+    const aside = screen.getByRole("complementary", { name: "Sobre este recuerdo", hidden: true });
+    expect(aside.className).toContain("hidden");
+    expect(aside.className).toContain("lg:flex");
+  });
   it("es una sola caja con nombre y fija desde lg", () => {
     mount(detailFixture({}));
     const aside = screen.getByRole("complementary", { name: "Sobre este recuerdo" });

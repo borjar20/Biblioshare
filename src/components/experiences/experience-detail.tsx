@@ -27,18 +27,18 @@ export function ExperienceDetail({experience:e}:{experience:Detail}) {
   return <PhotoViewerProvider photos={e.photos} title={e.title} moments={e.moments}><ParticipationProvider experience={e}>
     <div className="space-y-6">
       <ExperienceHero experience={e} actions={e.canEdit&&<ActionMenu label={t("experienceActions")} items={[{key:"edit",label:t("edit"),onSelect:()=>router.push(`/experiencia/${e.id}/editar`)},{key:"delete",label:t("delete"),danger:true,onSelect:()=>{setError(null);setDeleting(true);}}]}/>}/>
-    <div className={HOME_TWO_COL}>
-      <div className="min-w-0 space-y-6">
-        <ExperienceFacts experience={e}/>
-        <div className="md:hidden">{e.author
-          ? <ExperienceAuthor author={e.author}/>
-          : <div className="flex flex-wrap items-center gap-3"><ExperiencePeople people={e.participants}/><span className="text-sm text-muted-foreground">{people.length ? t("with",{names:people.slice(0,3).join(", ")}) : t("personal")}</span></div>}</div>
-        <ExperiencePhotoStrip experience={e}/>
-        <ExperienceStory experience={e}/>
-        <ExperienceGallery experience={e}/>
+      <div className={HOME_TWO_COL}>
+        <div className="min-w-0 space-y-6">
+          <ExperienceFacts experience={e}/>
+          <div className="md:hidden">{e.author
+            ? <ExperienceAuthor author={e.author}/>
+            : <div className="flex flex-wrap items-center gap-3"><ExperiencePeople people={e.participants}/><span className="text-sm text-muted-foreground">{people.length ? t("with",{names:people.slice(0,3).join(", ")}) : t("personal")}</span></div>}</div>
+          <ExperiencePhotoStrip experience={e}/>
+          <ExperienceStory experience={e}/>
+          <ExperienceGallery experience={e}/>
+        </div>
+        <ExperienceSideCard experience={e}/>
       </div>
-      <ExperienceSideCard experience={e}/>
-    </div>
     </div>
     {deleting&&<SheetShell title={t("delete")} onClose={()=>{setDeleting(false);setError(null);}}><form className="space-y-4" onSubmit={event=>{event.preventDefault();const confirmation=String(new FormData(event.currentTarget).get("confirmation")??"");setError(null);startTransition(async()=>{const result=await deleteExperience(e.id,confirmation);if(!result.ok) setError(result.error);else router.push("/experiencias");});}}>
       <p className="text-sm">{t("deleteConfirm",{name:e.title})}</p><Field label={t("confirmation")} htmlFor={fieldId}><Input id={fieldId} name="confirmation" required maxLength={160} className="min-h-11 w-full" autoComplete="off"/></Field>{error&&<p role="alert" className="text-sm text-status-dropped">{t(`errors.${error}`)}</p>}<Button variant="danger" disabled={pending} className="min-h-11 w-full" type="submit">{t("delete")}</Button>
