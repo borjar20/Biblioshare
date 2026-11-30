@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import {useEffect,useState,useTransition} from "react";
+import {useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 import {useTranslations} from "next-intl";
 import {Button} from "@/components/ui/button";
@@ -12,11 +12,13 @@ import type {ExperienceDetail,ExperienceError,ExperiencePhoto,ExperienceResult} 
 import {usePhotoViewer} from "./experience-photo-viewer";
 import {ExperiencePhotoUpload} from "./experience-photo-upload";
 export function ExperienceGallery({experience:e}:{experience:ExperienceDetail}) {
-  const t=useTranslations("experiences"),router=useRouter(),[deleting,setDeleting]=useState<ExperiencePhoto|null>(null),[viewingId,setViewingId]=useState<string|null>(null),[pending,start]=useTransition(),[error,setError]=useState<ExperienceError|null>(null);
+  const t=useTranslations("experiences"),router=useRouter(),[deleting,setDeleting]=useState<ExperiencePhoto|null>(null),[localViewingId,setLocalViewingId]=useState<string|null>(null),[pending,start]=useTransition(),[error,setError]=useState<ExperienceError|null>(null);
+  const viewer=usePhotoViewer();
+  // «Opciones» en el visor: la gestión de la foto sigue siendo la hoja de siempre. El destino del visor manda mientras exista y se consume al cambiar de foto o cerrar la hoja.
+  const viewingId=viewer?.optionsTarget??localViewingId;
+  const clearOptions=viewer?.clearOptions;
+  const setViewingId=(id:string|null)=>{setLocalViewingId(id);clearOptions?.();};
   const viewing=e.photos.find(photo=>photo.id===viewingId),viewingIndex=e.photos.findIndex(photo=>photo.id===viewingId);
-  const viewer=usePhotoViewer(),optionsTarget=viewer?.optionsTarget??null,clearOptions=viewer?.clearOptions;
-  // «Opciones» en el visor: la gestión de la foto sigue siendo la hoja de siempre.
-  useEffect(()=>{if(optionsTarget){setError(null);setViewingId(optionsTarget);clearOptions?.();}},[optionsTarget,clearOptions]);
   function run(work:()=>Promise<ExperienceResult<unknown>>,done?:()=>void) {setError(null);start(async()=>{const result=await work();if(!result.ok) setError(result.error);else {done?.();router.refresh();}});}
   return <section id="experience-photos" className="space-y-4 scroll-mt-24"><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-baseline gap-3"><h2 className="font-serif text-xl font-semibold">{t("gallery")}</h2>{e.photos.length>0&&<span className="text-xs text-muted-foreground">{t("album.photoCount",{count:e.photos.length})}</span>}</div>{e.canContribute&&<ExperiencePhotoUpload experienceId={e.id} moments={e.moments} isCreator={e.canEdit}/>}</div>
     {e.photos.length ? <div className={`grid items-start gap-3 ${e.photos.length===1 ? "max-w-xl grid-cols-1" : "grid-cols-2 sm:grid-cols-3"}`}>{e.photos.map((p,index)=><figure key={p.id} className={`min-w-0 rounded-cover border border-border bg-surface p-2 shadow-card ${e.photos.length>2&&index===0 ? "col-span-2 row-span-2" : ""}`}>

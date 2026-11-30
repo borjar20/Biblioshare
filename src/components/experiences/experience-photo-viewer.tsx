@@ -24,8 +24,9 @@ export function PhotoViewerProvider({ photos, title, moments, children }: { phot
   // El foco vuelve al origen cuando el diálogo modal ya no está montado (mientras lo está, la página es inerte).
   useEffect(() => {
     if (index === null && origin.current) { origin.current.focus(); origin.current = null; }
-    if (index !== null && photos.length === 0) setIndex(null);
-  }, [index, photos.length]);
+  }, [index]);
+  // Sin fotos no hay visor: se cierra al renderizar (ajuste de estado propio, no un efecto).
+  if (index !== null && photos.length === 0) setIndex(null);
   const clearOptions = useCallback(() => setOptionsTarget(null), []);
   const value = useMemo(() => ({ open, optionsTarget, clearOptions }), [open, optionsTarget, clearOptions]);
   return <Ctx.Provider value={value}>
@@ -41,7 +42,6 @@ function PhotoViewer({ photos, title, moments, start, onClose, onOptions }: { ph
   const current = Math.max(0, Math.min(photos.length - 1, rawCurrent));
   const gesture = useRef<{ id: number; x: number; y: number; axis: "x" | "y" | null } | null>(null);
   const dismiss = () => { dialog.current?.close?.(); onClose(); };
-  useEffect(() => { setCurrent(c => Math.min(c, Math.max(0, photos.length - 1))); }, [photos.length]);
   useEffect(() => {
     const d = dialog.current;
     if (d && !d.open) d.showModal?.();
