@@ -12,7 +12,7 @@ import { SheetShell } from "@/components/saga/sheet-shell";
 import { addGuest, findExperienceAccount, inviteParticipant, removeParticipant } from "@/lib/experiences/participant-actions";
 import { EXPERIENCE_LIMITS, type ExperienceDetail, type ExperienceError, type ExperiencePerson, type ExperienceResult } from "@/lib/experiences/types";
 
-export function ExperienceParticipants({ experience: e }: { experience: ExperienceDetail }) {
+export function ExperienceParticipants({ experience: e, embedded = false }: { experience: ExperienceDetail; embedded?: boolean }) {
   const t = useTranslations("experiences"), router = useRouter(), fieldId = useId();
   const [adding, setAdding] = useState(false), [mode, setMode] = useState<"account" | "guest">("account"), [removing, setRemoving] = useState<ExperiencePerson | null>(null);
   const [username, setUsername] = useState(""), [guest, setGuest] = useState("");
@@ -26,8 +26,8 @@ export function ExperienceParticipants({ experience: e }: { experience: Experien
 
   // Fuera del grupo solo se ve a quien muestra su participación: si no hay nadie, la caja no dice nada.
   if (!e.participants.length && !e.canEdit) return null;
-  return <section className="space-y-4 rounded-2xl border border-border bg-surface p-5">
-    <h2 className="font-serif text-xl font-semibold">{t("companions")}</h2>
+  return <section className={embedded ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-surface p-5"}>
+    <h2 className={embedded ? "font-serif text-base font-semibold" : "font-serif text-xl font-semibold"}>{t("companions")}</h2>
     <ul className="space-y-3">{e.participants.map(person => <li key={person.id} className="flex items-center gap-3">
       <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-surface-muted font-serif text-lg">
         {person.avatarUrl ? <Image src={person.avatarUrl} alt="" width={40} height={40} className="h-full w-full object-cover"/> : name(person).trim().slice(0, 1).toLocaleUpperCase("es")}

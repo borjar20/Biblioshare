@@ -3,7 +3,6 @@ import { useTranslations } from "next-intl";
 import type { ExperienceDetail } from "@/lib/experiences/types";
 import { MomentEditor } from "./moment-editor";
 import { ExperienceStoryMoment } from "./experience-story-moment";
-import { ParticipationButton } from "./experience-participation";
 
 export function ExperienceStory({ experience: e }: { experience: ExperienceDetail }) {
   const t = useTranslations("experiences");
@@ -26,6 +25,5 @@ export function ExperienceStory({ experience: e }: { experience: ExperienceDetai
           </li>)}
         </ol>
       : e.moments.map((m, index) => <ExperienceStoryMoment key={m.id} experience={e} moment={m} index={index} showKind={false} />)}
-    <ParticipationButton experience={e} />
   </section>;
 }

@@ -414,6 +414,7 @@
     "generalGallery": "Galería general",
     "emptyGallery": "Las fotos que compartáis aparecerán aquí.",
     "openPhoto": "Abrir foto completa",
+    "side": { "label": "Sobre este recuerdo", "rating": "Nota del recuerdo" },
     "hero": {
       "openPhotos": "Ver fotos de {name}",
       "photoCount": "{count, plural, one {# foto} other {# fotos}}",

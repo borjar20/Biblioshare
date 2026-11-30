@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { ExperienceDetail } from "@/lib/experiences/types";
+import { ExperienceSideCard } from "./experience-side-card";
+import { ParticipationProvider } from "./experience-participation";
+import { PhotoViewerProvider } from "./experience-photo-viewer";
+import { detailFixture, withIntl } from "./test-helpers";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), usePathname: () => "/experiencia/x" }));
+vi.mock("next/image", () => ({ default: ({ src, alt }: { src: string; alt: string }) => <span role="img" aria-label={alt} data-src={src} /> }));
+vi.mock("@/lib/experiences/participant-actions", () => ({ setMomentAttendance: vi.fn(), setGuestAttendance: vi.fn(), setFavorite: vi.fn(), addGuest: vi.fn(), findExperienceAccount: vi.fn(), inviteParticipant: vi.fn(), removeParticipant: vi.fn() }));
+vi.mock("@/lib/experiences/report-actions", () => ({ reportReview: vi.fn(), reportExperience: vi.fn() }));
+vi.mock("@/lib/experiences/publish-actions", () => ({ publishExperience: vi.fn(), unpublishExperience: vi.fn() }));
+vi.mock("@/lib/experiences/photo-actions", () => ({ setPhotoSharing: vi.fn() }));
+vi.mock("@/lib/experiences/actions", () => ({ saveMoment: vi.fn(), removeMoment: vi.fn(), reorderMoments: vi.fn(), createExperience: vi.fn(), updateExperience: vi.fn() }));
+vi.mock("@/components/saga/sheet-shell", () => ({ SheetShell: ({ title, children }: { title: string; children: React.ReactNode }) => <div role="dialog" aria-label={title}>{children}</div> }));
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+});
+afterEach(cleanup);
+const wrap = (e: ExperienceDetail) => withIntl(<PhotoViewerProvider photos={e.photos} title={e.title} moments={e.moments}><ParticipationProvider experience={e}><ExperienceSideCard experience={e} /></ParticipationProvider></PhotoViewerProvider>);
+const mount = (e: ExperienceDetail) => render(wrap(e));
+
+describe("tarjeta lateral", () => {
+  it("al grupo le ofrece «Tu participación» y abre la hoja", () => {
+    mount(detailFixture({}));
+    fireEvent.click(screen.getByRole("button", { name: /^Tu participación/ }));
+    expect(screen.getByRole("dialog", { name: "Tu participación" })).toBeTruthy();
+  });
+  it("enseña la nota solo si la hay, y solo desde lg", () => {
+    const { rerender } = mount({ ...detailFixture({}), rating: null });
+    expect(screen.queryByText("Nota del recuerdo")).toBeNull();
+    rerender(wrap({ ...detailFixture({}), rating: { avg: 8.5, count: 2 } }));
+    expect(screen.getByText("Nota del recuerdo").closest("section")!.className).toContain("hidden lg:block");
+  });
+  it("desde fuera, sin acompañantes visibles, deja solo «Reportar experiencia»", () => {
+    mount({ ...detailFixture({}), viewerId: "visitante", canEdit: false, canContribute: false, participants: [], interactionTargetId: "target" });
+    expect(screen.queryByRole("heading", { name: "Acompañantes" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Tu participación/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Reportar experiencia" })).toBeTruthy();
+  });
+  it("es una sola caja con nombre y fija desde lg", () => {
+    mount(detailFixture({}));
+    const aside = screen.getByRole("complementary", { name: "Sobre este recuerdo" });
+    expect(aside.className).toContain("lg:sticky");
+  });
+});
