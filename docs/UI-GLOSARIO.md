@@ -102,7 +102,8 @@ crea el recuerdo vienen marcadas; desmarcar una la deja solo en el grupo. En la 
 esa casilla se llama «Visible donde se vea el recuerdo» para el creador y «Mostrar esta
 foto en el perfil» para los acompañantes. **Texto de la publicación** es opcional y
 solo se escribe al publicar. En el feed, el texto va encima de la tarjeta y la tarjeta
-solo enseña fotos compartidas.
+solo enseña fotos compartidas, en el mismo mosaico que los momentos del relato: tocar una
+foto abre el visor allí mismo, sin «Opciones»; el resto de la tarjeta lleva al recuerdo.
 
 Delta 2026-10-04, reseñas de momentos en feed y perfil: la cabecera de un post de
 reseña dice «reseñó {momento}» (en minúscula, tras el nombre de quien escribe) en
