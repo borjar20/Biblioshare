@@ -140,3 +140,22 @@ Ficha → relato (sin cambios) → galería completa (sin cambios). La línea «
   que a 390 px solo se pide la portada.
 - **Tarjeta fija más alta que la ventana:** con muchos acompañantes la tarjeta puede superar
   la altura; lleva `lg:max-h-[calc(100svh-var(--topbar-h)-2rem)] lg:overflow-y-auto`.
+
+## Ajustes durante la implementación
+
+- **Títulos largos:** por encima de 48 caracteres el `h1` baja a `lg:text-3xl` con
+  `lg:line-clamp-4`, para que quepa en la portada de 440 px.
+- **Tarjeta lateral:** usa `flex gap-5` y separa a los hermanos con `border-t` y `pt-5`
+  (`[&>*+*]`), en lugar de `space-y`/`divide-y`, para que un bloque vacío no deje bordes
+  sueltos. Devuelve `null` si no tiene nada que mostrar; con solo la nota existe solo desde `lg`.
+- **Cuarta miniatura:** con más de cuatro fotos su nombre accesible es «Ver las N fotos»
+  (`hero.allPhotos`), no «Ver foto 4 de N».
+- **Tope de altura de la tarjeta:** `lg:max-h-[calc(100svh-var(--topbar-h)-4.5rem)]` y
+  `lg:top-[calc(var(--topbar-h)+3.5rem)]`, que deja sitio a la franja «Volver al principio»
+  (fija bajo la barra); verificado en e2e (la tarjeta queda 12 px por debajo de la franja).
+- **Verificación a 390 px:** las miniaturas del mosaico y la tira muestran las mismas fotos, así
+  que los ids pedidos no distinguen una descarga de más. El e2e comprueba que las miniaturas
+  son `loading="lazy"` dentro de un bloque `display:none` y que no se pide ninguna foto fuera
+  de la portada y la tira.
+- **Menús dentro de la tarjeta:** el menú «Acciones de {nombre}» (absoluto) y la hoja «Añadir
+  acompañante» (`<dialog>` modal) no se recortan con `lg:overflow-y-auto`; cubierto en el e2e.
