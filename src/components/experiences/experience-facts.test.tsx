@@ -35,7 +35,16 @@ describe("ficha de datos", () => {
   it("fuera del grupo nombra a la autora con enlace a su perfil", () => {
     mount({ ...detailFixture({}), canContribute: false, author: { username: "alba", displayName: "Alba", avatarUrl: null } });
     expect(screen.getByText("De")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Recuerdo de Alba/ }).getAttribute("href")).toBe("/u/alba");
+    // La etiqueta «De» ya dice la relación: en la casilla solo va el nombre.
+    expect(screen.getByRole("link", { name: "Alba" }).getAttribute("href")).toBe("/u/alba");
+    expect(screen.queryByText(/Recuerdo de/)).toBeNull();
+  });
+  it("los valores parten línea en vez de cortarse con puntos suspensivos", () => {
+    const base = detailFixture({});
+    const { container } = mount({ ...base, moments: [{ ...base.moments[0], placeLabel: "Palacio de Vistalegre, Madrid" }], canContribute: false,
+      author: { username: "flufli", displayName: "Flufli de los Recuerdos", avatarUrl: null } });
+    expect(screen.getByText("Palacio de Vistalegre, Madrid")).toBeTruthy();
+    expect(container.querySelectorAll("dd .truncate, dd.truncate")).toHaveLength(0);
   });
   it("solo se ve desde md", () => {
     const { container } = mount(detailFixture({}));
