@@ -14,7 +14,7 @@ describe("featuredReview", () => {
     const list = [r({ id: "old", updatedAt: "2026-09-01T00:00:00Z" }), r({ id: "new", updatedAt: "2026-11-01T00:00:00Z" }), r({ id: "own", isAuthor: true, body: null })];
     expect(featuredReview(list, "m1")?.id).toBe("new");
   });
-  it("ignora otras momentos y las que solo tienen nota", () => {
+  it("ignora otros momentos y las que solo tienen nota", () => {
     expect(featuredReview([r({ momentId: "m2" }), r({ id: "x", body: "  " })], "m1")).toBeNull();
   });
 });

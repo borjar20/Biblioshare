@@ -38,6 +38,17 @@ describe("relato", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tu asistencia a Cena: ¿Fuiste?" }));
     expect(screen.getByRole("dialog", { name: "Tu participación" })).toBeTruthy();
   });
+  it("en una experiencia aún no vivida la marca sin confirmar dice «Por confirmar»", () => {
+    mount({ ...detailFixture({ state: "planned" }) });
+    expect(screen.getByRole("button", { name: "Tu asistencia a Museo: Por confirmar" })).toBeTruthy();
+    expect(screen.queryByText("¿Fuiste?")).toBeNull();
+  });
+  it("el indicador de «Mi momento» queda fuera del título del momento", () => {
+    const e = detailFixture({});
+    mount({ ...e, favorites: [{ userId: e.viewerId, momentId: e.moments[0].id }] as typeof e.favorites });
+    expect(screen.getByRole("heading", { level: 3, name: "Museo" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Mi momento" })).toBeTruthy();
+  });
   it("sin participar no hay marca ni botón de participación", () => {
     mount({ ...detailFixture({}), canContribute: false, canEdit: false, participants: [] });
     expect(screen.queryByRole("button", { name: /^Tu asistencia/ })).toBeNull();
