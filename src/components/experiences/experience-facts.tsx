@@ -31,7 +31,7 @@ export function ExperienceFacts({ experience: e }: { experience: ExperienceDetai
   return <dl className="hidden gap-3 md:grid md:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
     {(e.startsOn || e.endsOn) && <div className={cell}><dt className={label}>{t("facts.when")}</dt><dd className={value}><ExperienceDate startsOn={e.startsOn} endsOn={e.endsOn} /></dd></div>}
     {(!single || place) && <div className={cell}><dt className={label}>{t("facts.where")}</dt><dd className={value}>{single ? place : t("momentCount", { count: e.moments.length })}</dd></div>}
-    {first && <div className={cell}><dt className={label}>{t("facts.photos")}</dt><dd className={value}><button type="button" className="underline decoration-border underline-offset-4 hover:decoration-current" onClick={event => viewer?.open(first, event.currentTarget)}>{t("hero.photoCount", { count: e.photos.length })}</button></dd></div>}
+    {first && <div className={cell}><dt className={label}>{t("facts.photos")}</dt><dd className={value}><button type="button" className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 hover:decoration-current" onClick={event => viewer?.open(first, event.currentTarget)}>{t("hero.photoCount", { count: e.photos.length })}</button></dd></div>}
     <div className={cell}>
       <dt className={label}>{t(e.author ? "facts.by" : people.length ? "facts.with" : "facts.memory")}</dt>
       <dd className="min-w-0 text-sm">{e.author ? <ExperienceAuthor author={e.author} />

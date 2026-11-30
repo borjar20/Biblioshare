@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import type { ExperienceDetail } from "@/lib/experiences/types";
 import { MomentEditor } from "./moment-editor";
 import { ExperienceStoryMoment } from "./experience-story-moment";
+import { ParticipationButton } from "./experience-participation";
 
 export function ExperienceStory({ experience: e }: { experience: ExperienceDetail }) {
   const t = useTranslations("experiences");
@@ -12,7 +13,7 @@ export function ExperienceStory({ experience: e }: { experience: ExperienceDetai
   const silent = !trip && !e.canEdit && !e.canContribute && e.moments.every(m =>
     !e.photos.some(p => p.momentId === m.id) && !e.reviews.some(r => r.momentId === m.id) && !e.momentRatings[m.id]);
   if (silent) return null;
-  return <section aria-labelledby="experience-story-title" className="space-y-6">
+  return <section aria-labelledby="experience-story-title" className="flex flex-col gap-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="experience-story-title" className="font-serif text-xl font-semibold">{t(trip ? "album.journey" : "album.memory")}</h2>
       {e.canEdit && <MomentEditor experience={e} variant="inline" />}
@@ -25,5 +26,7 @@ export function ExperienceStory({ experience: e }: { experience: ExperienceDetai
           </li>)}
         </ol>
       : e.moments.map((m, index) => <ExperienceStoryMoment key={m.id} experience={e} moment={m} index={index} showKind={false} />)}
+    {/* Bajo lg «Tu participación» cierra el relato; desde lg vive en la tarjeta lateral. */}
+    <div className="lg:hidden empty:hidden"><ParticipationButton experience={e} /></div>
   </section>;
 }

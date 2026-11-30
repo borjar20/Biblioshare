@@ -8514,3 +8514,29 @@ es decir, porque la creadora lo puso en su perfil, y el feed ya la enseña como 
 `share_identity` sigue decidiendo si aparece en la lista de acompañantes. La caja
 «Acompañantes» se oculta cuando no hay nadie visible y quien mira no puede añadir.
 
+## 2026-11-30 — Detalle de experiencia en escritorio: mosaico, ficha y tarjeta lateral
+
+**Contexto.** En escritorio el detalle de una experiencia era una columna estrecha de móvil con
+una barra lateral que, para quien no era del grupo, salía casi vacía, y la cabecera existía dos
+veces (portada con título en móvil, otra distinta en escritorio).
+
+**Decisión.**
+- **Una sola cabecera responsive** en lugar de dos: desde `lg` es un mosaico de 440 px (portada
+  con el título encima y hasta cuatro miniaturas); por debajo es la portada de siempre.
+- **Una fila de datos («ficha») sustituye a la línea «Con…» desde `md`:** «Cuándo», «Dónde»,
+  «Fotos» y «Con» / «De» / «Recuerdo». Bajo `md` sigue la línea de siempre.
+- **Una tarjeta lateral («Sobre este recuerdo») sustituye al `aside`.** El motivo: la columna
+  estaba vacía para quien no es del grupo; reunir nota, acompañantes y acciones en una caja fija
+  da algo que enseñar y se omite entera si no hay nada.
+- **«Tu participación» y «Lo vivimos» viven en la tarjeta solo desde `lg`** y bajo `lg` siguen en
+  su sitio (tras la línea de autoría y al final del relato), con `lg:hidden` / `hidden lg:block`:
+  dos instancias, nunca visibles a la vez, para que en móvil las acciones del creador y del grupo
+  no queden hundidas al final de la página.
+- **Regla de título largo:** más de 48 caracteres baja el `h1` a `lg:text-3xl` con
+  `line-clamp-4`, para que quepa en la portada de 440 px.
+- **La comprobación a 390 px es estructural:** las miniaturas del mosaico y la tira muestran las
+  mismas fotos, así que los ids pedidos no delatan una descarga de más; el e2e comprueba que son
+  `loading="lazy"` dentro de un bloque `display:none` y que solo se piden la portada y la tira.
+
+**Consecuencias.** No cambia el modelo de datos ni la RLS. Detalle y ajustes de la
+implementación en `docs/superpowers/specs/2026-11-30-experiencia-escritorio-design.md`.

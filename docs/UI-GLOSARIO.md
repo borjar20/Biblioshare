@@ -184,7 +184,11 @@ sigue igual). Desde 768 px, bajo la cabecera, una **ficha** de datos: «Cuándo�
 **«Sobre este recuerdo»**, que desde 1024 px se queda fija al bajar, por debajo de la franja
 «Volver al principio»: la nota del recuerdo, los acompañantes, «Tu participación», «Marcar
 como vivida» («Lo vivimos»), «Compartir el recuerdo» y «Reportar experiencia», según quién
-mira. Sin nada que mostrar, la tarjeta no existe. En móvil cierra la página bajo el relato.
+mira; «Tu participación» y «Lo vivimos» están en la tarjeta solo desde 1024 px y por debajo
+siguen donde estaban (tras la línea de autoría y al final del relato). Sin nada que mostrar,
+la tarjeta no existe. En móvil cierra la página bajo el relato. Desde 768 px el contador
+«N fotos» de la portada desaparece (lo ofrece la casilla «Fotos» de la ficha) y, desde 1024 px,
+la galería completa pasa a cuatro columnas sin foto destacada.
 
 Delta 2026-10-03, navegación de la app: **Inicio**, **Biblioteca**,
 **Experiencias**, **Comunidad** y **Buscar** son las entradas principales.

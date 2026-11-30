@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ExperienceDetail } from "@/lib/experiences/types";
 import { ExperienceSideCard } from "./experience-side-card";
@@ -45,9 +45,30 @@ describe("tarjeta lateral", () => {
     const { container } = mount({ ...detailFixture({}), viewerId: null, canEdit: false, canContribute: false, interactionTargetId: null });
     const aside = screen.getByRole("complementary", { name: "Sobre este recuerdo" });
     expect(screen.getByRole("heading", { name: "Acompañantes" })).toBeTruthy();
-    const actions = Array.from(aside.children).filter(child => child.tagName === "DIV");
-    expect(actions.every(child => child.children.length === 0)).toBe(true);
+    for (const name of [/^Tu participación/, "Lo vivimos", "Compartir el recuerdo", "Reportar experiencia"]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+    expect(within(aside).queryAllByRole("button")).toHaveLength(0);
     expect(container.querySelector("aside")).toBe(aside);
+  });
+  it("«Tu participación» y «Lo vivimos» van solo desde lg: bajo lg viven en la columna principal", () => {
+    mount(detailFixture({ state: "planned" }));
+    for (const name of [/^Tu participación/, "Lo vivimos"]) {
+      const wrapper = screen.getByRole("button", { name }).parentElement!;
+      expect(wrapper.className).toContain("hidden lg:block");
+    }
+  });
+  it("si bajo lg solo quedarían acciones ocultas, el bloque de acciones existe solo desde lg", () => {
+    // Participa sin ser el creador y sin reporte: «Tu participación» es lo único del bloque y solo se ve desde lg.
+    mount({ ...detailFixture({ canEdit: false }), interactionTargetId: null });
+    expect(screen.queryByRole("button", { name: "Compartir el recuerdo" })).toBeNull();
+    const actions = screen.getByRole("button", { name: /^Tu participación/, hidden: true }).parentElement!.parentElement!;
+    expect(actions.className).toContain("hidden lg:flex");
+  });
+  it("con acciones visibles bajo lg, el bloque de acciones se pinta siempre", () => {
+    mount(detailFixture({}));
+    const actions = screen.getByRole("button", { name: /^Tu participación/ }).parentElement!.parentElement!;
+    expect(actions.className).not.toContain("hidden");
   });
   it("sin nada que enseñar no pinta caja", () => {
     const { container } = mount({ ...detailFixture({}), viewerId: null, canEdit: false, canContribute: false, participants: [], interactionTargetId: null, rating: null });

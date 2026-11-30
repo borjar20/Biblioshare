@@ -34,6 +34,23 @@ describe("relato", () => {
     expect(screen.getByRole("heading", { level: 3, name: "Madrid" }).className).toContain("sr-only");
     expect(screen.queryByText(/Palacio de Vistalegre/)).toBeNull();
   });
+  it("un recuerdo de un momento con el título de la portada junta la asistencia y «Editar momento» en una fila", () => {
+    const base = detailFixture({ ownAttendance: "attended" });
+    mount({ ...base, moments: [{ ...base.moments[0], title: base.title }] });
+    const chip = screen.getByRole("button", { name: "Tu asistencia a Madrid: Fui" });
+    const edit = screen.getByRole("button", { name: "Editar momento" });
+    const row = chip.parentElement!;
+    expect(row.contains(edit)).toBe(true);
+    expect(row.contains(screen.getByRole("heading", { level: 3, name: "Madrid" }))).toBe(true);
+    expect(chip.className).not.toContain("ml-auto");
+    expect(edit.closest(".ml-auto")?.parentElement).toBe(row);
+    expect(chip.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it("«Tu participación» cierra el relato bajo lg y se oculta desde lg (vive en la tarjeta)", () => {
+    mount(detailFixture({}));
+    const wrapper = screen.getByRole("button", { name: /^Tu participación/ }).parentElement!;
+    expect(wrapper.className).toContain("lg:hidden");
+  });
   it("fuera del grupo, un recuerdo de un momento sin fotos, nota ni reseñas no pinta «El recuerdo»", () => {
     mount({ ...detailFixture({}), canContribute: false, canEdit: false, participants: [] });
     expect(screen.queryByRole("heading", { level: 2, name: "El recuerdo" })).toBeNull();

@@ -18,6 +18,7 @@ import { ExperienceAuthor,ExperienceFacts } from "./experience-facts";
 import { ExperiencePhotoStrip } from "./experience-photo-strip";
 import { ExperienceSideCard } from "./experience-side-card";
 import { ExperienceStory } from "./experience-story";
+import { ExperienceLivedAction } from "./experience-lived-action";
 import { PhotoViewerProvider } from "./experience-photo-viewer";
 import { ParticipationProvider } from "./experience-participation";
 export function ExperienceDetail({experience:e}:{experience:Detail}) {
@@ -33,6 +34,8 @@ export function ExperienceDetail({experience:e}:{experience:Detail}) {
           <div className="md:hidden">{e.author
             ? <ExperienceAuthor author={e.author}/>
             : <div className="flex flex-wrap items-center gap-3"><ExperiencePeople people={e.participants}/><span className="text-sm text-muted-foreground">{people.length ? t("with",{names:people.slice(0,3).join(", ")}) : t("personal")}</span></div>}</div>
+          {/* Bajo lg «Lo vivimos» sigue en su sitio de siempre; desde lg vive en la tarjeta lateral. */}
+          <div className="lg:hidden empty:hidden"><ExperienceLivedAction experience={e}/></div>
           <ExperiencePhotoStrip experience={e}/>
           <ExperienceStory experience={e}/>
           <ExperienceGallery experience={e}/>

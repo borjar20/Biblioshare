@@ -16,10 +16,13 @@ export function ExperienceSideCard({ experience: e }: { experience: ExperienceDe
   const hasPeople = e.participants.length > 0 || e.canEdit;
   const hasActions = e.canEdit || e.canContribute || report;
   const hasRating = Boolean(e.rating && e.rating.count > 0);
-  // Sin nada que enseñar no hay caja. Y la nota solo se ve desde lg: si es lo único, en móvil
-  // la caja quedaría vacía, así que solo existe (flex) desde lg.
+  // Sin nada que enseñar no hay caja. La nota, «Tu participación» y «Lo vivimos» solo se ven aquí
+  // desde lg (debajo de lg viven en la columna principal): lo que queda visible en móvil es
+  // «Acompañantes», la publicación del creador y el reporte. Si no hay nada de eso, la caja (o su
+  // bloque de acciones) existe solo desde lg y no deja un hueco vacío.
   if (!hasPeople && !hasActions && !hasRating) return null;
-  const visibility = !hasPeople && !hasActions ? "hidden lg:flex" : "flex";
+  const mobileActions = e.canEdit || report;
+  const visibility = !hasPeople && !mobileActions ? "hidden lg:flex" : "flex";
   // Separadores solo entre hermanos (`*+*`) y con `gap`, no con `space-y`/`divide-y`/`:last-child`:
   // un hijo oculto (acciones vacías) no cuenta para el gap y no deja bordes ni márgenes sueltos.
   return <aside aria-label={t("side.label")}
@@ -29,9 +32,9 @@ export function ExperienceSideCard({ experience: e }: { experience: ExperienceDe
       <ExperienceRating rating={e.rating} size="md" />
     </section>}
     <ExperienceParticipants experience={e} embedded />
-    {hasActions && <div className="space-y-3 empty:hidden">
-      <ParticipationButton experience={e} />
-      <ExperienceLivedAction experience={e} />
+    {hasActions && <div className={`${mobileActions ? "flex" : "hidden lg:flex"} flex-col gap-3`}>
+      <div className="hidden lg:block lg:empty:hidden"><ParticipationButton experience={e} /></div>
+      <div className="hidden lg:block lg:empty:hidden"><ExperienceLivedAction experience={e} /></div>
       <ExperiencePublication experience={e} />
       {report && <ExperienceReport id={e.id} />}
     </div>}

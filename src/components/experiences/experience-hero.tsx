@@ -43,7 +43,7 @@ export function ExperienceHero({ experience: e, actions }: { experience: Experie
           <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
             <Link href="/experiencias" className={`pointer-events-auto inline-flex min-h-11 items-center gap-2 px-3 text-sm ${chip}`}><ArrowLeftIcon aria-hidden className="h-4 w-4" />{t("back")}</Link>
             <div className="flex items-center gap-2">
-              {first && <button type="button" className={`pointer-events-auto min-h-11 px-3 text-sm tabular-nums ${chip}`} onClick={event => viewer?.open(first, event.currentTarget)}>{t("hero.photoCount", { count: e.photos.length })}</button>}
+              {first && <button type="button" className={`pointer-events-auto min-h-11 px-3 text-sm tabular-nums md:hidden ${chip}`} onClick={event => viewer?.open(first, event.currentTarget)}>{t("hero.photoCount", { count: e.photos.length })}</button>}
               {actions && <div className={`pointer-events-auto ${chip}`}>{actions}</div>}
             </div>
           </div>

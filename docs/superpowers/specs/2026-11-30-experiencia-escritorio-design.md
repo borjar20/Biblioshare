@@ -67,7 +67,9 @@ una etiqueta pequeña y el valor en serif.
 | Fotos | «{count} fotos»; la casilla es un botón que abre el visor en la primera | no hay fotos |
 | Con / De / Recuerdo | grupo con acompañantes: «Con» y avatares con nombres; sin acompañantes: «Recuerdo» · «Personal»; fuera: «De» y «Recuerdo de {autora}» con enlace | nunca |
 
-Las casillas presentes se reparten el ancho (`grid-cols-[repeat(auto-fit,minmax(0,1fr))]`).
+Las casillas presentes se reparten el ancho (`grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]`;
+con un mínimo de 0 el `auto-fit` no tiene tope de columnas y las metería todas en una fila,
+aplastando el valor de cada casilla).
 Debajo de `md` no se pinta: la línea «Con…» / «Recuerdo de…» actual sigue en móvil.
 
 ### 2.3 Tarjeta lateral (`ExperienceSideCard`)
@@ -160,3 +162,18 @@ Ficha → relato (sin cambios) → galería completa (sin cambios). La línea «
   de la portada y la tira.
 - **Menús dentro de la tarjeta:** el menú «Acciones de {nombre}» (absoluto) y la hoja «Añadir
   acompañante» (`<dialog>` modal) no se recortan con `lg:overflow-y-auto`; cubierto en el e2e.
+- **Acciones del grupo y del creador bajo `lg`:** «Tu participación» y «Lo vivimos» viven en la
+  tarjeta solo desde `lg` (`hidden lg:block`); bajo `lg` siguen en su sitio de siempre
+  (`lg:hidden`): «Lo vivimos» tras la línea de autoría y «Tu participación» al final del relato.
+  Son dos instancias con estado propio y nunca se ven a la vez. Si bajo `lg` solo quedarían
+  acciones ocultas, el bloque de acciones es `hidden lg:flex` para no dejar un hueco vacío; el
+  relato pasa a `flex flex-col gap-6` por el mismo motivo (un hijo oculto no deja margen).
+- **Fila única en el recuerdo de un momento:** si el momento repite el título de la portada, la
+  marca de asistencia y «Editar momento» comparten una sola fila (marca a la izquierda, acciones
+  a la derecha con `ml-auto`); el `h3` sigue solo para lectores de pantalla.
+- **Galería densa en escritorio:** desde `lg` la rejilla pasa a `lg:grid-cols-4` y la primera
+  foto pierde su doble hueco (`lg:col-span-1 lg:row-span-1`) para leerse como índice y no como
+  un segundo héroe. En móvil y tablet no cambia.
+- **Un solo «N fotos» desde `md`:** el contador de la portada es `md:hidden`, porque la casilla
+  «Fotos» de la ficha ya ofrece el mismo botón; esa casilla tiene un objetivo táctil de 44 px
+  (`min-h-11`).

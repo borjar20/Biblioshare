@@ -27,25 +27,38 @@ export function ExperienceStoryMoment({ experience: e, moment: m, index, showKin
   const stateLabel = state === "attended" ? t("story.attended") : state === "skipped" ? t("story.missed") : e.state === "lived" ? t("story.unknown") : t("attendance.planned");
   // En un recuerdo de un solo momento la portada ya dice fecha, lugar y título: no se repiten aquí.
   const single = e.shape === "single", repeatsTitle = single && m.title === e.title;
+  const chip = (extra: string) => state && participation ? <button type="button" onClick={() => participation.open(m.id)}
+    aria-label={t("story.attendanceLabel", { name: m.title, state: stateLabel })}
+    className={`${extra} inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-xs ${state === "attended" ? "text-green" : "text-muted-foreground hover:bg-surface-muted"}`}>
+    {state === "attended" && <CheckIcon aria-hidden className="h-3.5 w-3.5" />}{stateLabel}
+  </button> : null;
+  const ribbon = favorite && <RibbonIcon role="img" aria-label={t("favorite")} className="h-4 w-4 shrink-0 fill-gold/40 text-gold-ink" />;
   return <article id={`moment-${m.id}`} className="min-w-0 scroll-mt-32 space-y-3">
-    {(!single || (state && participation)) && <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-      {!single && <p className="min-w-0 truncate"><ExperienceDate startsOn={m.startsOn} endsOn={m.endsOn} />{m.placeLabel && <> · {m.placeLabel}</>}</p>}
-      {state && participation && <button type="button" onClick={() => participation.open(m.id)}
-        aria-label={t("story.attendanceLabel", { name: m.title, state: stateLabel })}
-        className={`ml-auto inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 ${state === "attended" ? "text-green" : "hover:bg-surface-muted"}`}>
-        {state === "attended" && <CheckIcon aria-hidden className="h-3.5 w-3.5" />}{stateLabel}
-      </button>}
-    </div>}
-    <div className={repeatsTitle && !favorite && !e.canEdit ? "sr-only" : "flex flex-wrap items-start gap-x-2 gap-y-1"}>
-      <div className="min-w-[min(100%,14rem)] flex-1">
-        {showKind && <p className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground"><ExperienceKindIcon kind={m.kind} className="h-4 w-4" />{t(`kinds.${m.kind}`)}</p>}
-        <div className="flex items-center gap-2">
-          <h3 className={repeatsTitle ? "sr-only" : "break-words font-serif text-xl font-semibold"}>{m.title}</h3>
-          {favorite && <RibbonIcon role="img" aria-label={t("favorite")} className="h-4 w-4 shrink-0 fill-gold/40 text-gold-ink" />}
-        </div>
-      </div>
-      {e.canEdit && <div className="ml-auto"><MomentActions experience={e} moment={m} index={index} /></div>}
-    </div>
+    {repeatsTitle
+      // Un solo momento con el título de la portada: el `h3` queda solo para lectores de pantalla y
+      // la asistencia y las acciones del momento comparten una única fila (chip a la izquierda).
+      ? (state && participation) || favorite || e.canEdit
+        ? <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className="sr-only">{m.title}</h3>{ribbon}{chip("")}
+            {e.canEdit && <div className="ml-auto"><MomentActions experience={e} moment={m} index={index} /></div>}
+          </div>
+        : <h3 className="sr-only">{m.title}</h3>
+      : <>
+          {(!single || (state && participation)) && <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+            {!single && <p className="min-w-0 truncate"><ExperienceDate startsOn={m.startsOn} endsOn={m.endsOn} />{m.placeLabel && <> · {m.placeLabel}</>}</p>}
+            {chip("ml-auto")}
+          </div>}
+          <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
+            <div className="min-w-[min(100%,14rem)] flex-1">
+              {showKind && <p className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground"><ExperienceKindIcon kind={m.kind} className="h-4 w-4" />{t(`kinds.${m.kind}`)}</p>}
+              <div className="flex items-center gap-2">
+                <h3 className="break-words font-serif text-xl font-semibold">{m.title}</h3>
+                {ribbon}
+              </div>
+            </div>
+            {e.canEdit && <div className="ml-auto"><MomentActions experience={e} moment={m} index={index} /></div>}
+          </div>
+        </>}
     <ExperiencePhotoMosaic photoIds={photos.map(p => p.id)} alt={t("photoAlt", { name: m.title })}
       label={id => t("strip.open", { index: e.photos.findIndex(p => p.id === id) + 1, total: e.photos.length })}
       sizes={{ large: "(min-width:1024px) 420px, 66vw", small: "(min-width:1024px) 210px, 33vw" }} />
