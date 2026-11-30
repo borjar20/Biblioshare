@@ -400,6 +400,15 @@
     "generalGallery": "Galería general",
     "emptyGallery": "Las fotos que compartáis aparecerán aquí.",
     "openPhoto": "Abrir foto completa",
+    "viewer": {
+      "title": "Fotos de {name}",
+      "counter": "{index} / {total}",
+      "previous": "Foto anterior",
+      "next": "Foto siguiente",
+      "close": "Cerrar",
+      "options": "Opciones",
+      "optionsTitle": "Opciones de la foto"
+    },
     "outsidePhotos": "Fotos fuera de un grupo",
     "outsidePhotoHint": "Puedes eliminar tus aportaciones aunque hayas dejado de tener acceso al recuerdo.",
     "ownPhotoAlt": "Tu foto del {date}",
