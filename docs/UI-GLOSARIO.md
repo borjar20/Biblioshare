@@ -97,8 +97,10 @@ sustituir el consentimiento individual de identidad y fotos. «Revisar mis
 participaciones» y «Revisar mis fotos» mantienen el acceso a la gestión de
 aportaciones propias cuando ya no se puede abrir el recuerdo.
 
-En «Compartir el recuerdo», **Fotos que se verán** lista las fotos propias. Marcar una
-equivale a «Mostrar esta foto en el perfil». **Texto de la publicación** es opcional y
+En «Compartir el recuerdo», **Fotos que se verán** lista las fotos propias. Las de quien
+crea el recuerdo vienen marcadas; desmarcar una la deja solo en el grupo. En la galería,
+esa casilla se llama «Visible donde se vea el recuerdo» para el creador y «Mostrar esta
+foto en el perfil» para los acompañantes. **Texto de la publicación** es opcional y
 solo se escribe al publicar. En el feed, el texto va encima de la tarjeta y la tarjeta
 solo enseña fotos compartidas.
 

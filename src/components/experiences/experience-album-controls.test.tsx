@@ -84,8 +84,10 @@ describe("filtros secundarios", () => {
 });
 
 describe("álbum y consentimiento fotográfico", () => {
+  // Acompañante: su foto nace solo para el grupo y decide él si se muestra en el perfil.
+  const companion = { ...detail, canEdit: false };
   it("abre la foto antes de mostrar su permiso y comparte únicamente la fotografía propia elegida", async () => {
-    render(<ExperienceGallery experience={detail} />);
+    render(<ExperienceGallery experience={companion} />);
     expect(screen.queryByRole("checkbox", { name: "sharePhoto" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "openPhoto" }));
     const dialog = screen.getByRole("dialog");
@@ -94,10 +96,21 @@ describe("álbum y consentimiento fotográfico", () => {
     expect(actions.publish).not.toHaveBeenCalled();
   });
   it("actualiza el permiso de una foto abierta cuando llega la revisión nueva del servidor", () => {
-    const view = render(<ExperienceGallery experience={detail} />);
+    const view = render(<ExperienceGallery experience={companion} />);
     fireEvent.click(screen.getByRole("button", { name: "openPhoto" }));
-    view.rerender(<ExperienceGallery experience={{ ...detail, photos: [{ ...photo, shareWithProfile: true }] }} />);
+    view.rerender(<ExperienceGallery experience={{ ...companion, photos: [{ ...photo, shareWithProfile: true }] }} />);
     expect((within(screen.getByRole("dialog")).getByRole("checkbox", { name: "sharePhoto" }) as HTMLInputElement).checked).toBe(true);
+  });
+  it("al creador le explica que su foto sigue la visibilidad del recuerdo y le deja ocultarla", async () => {
+    render(<ExperienceGallery experience={{ ...detail, photos: [{ ...photo, shareWithProfile: true }] }} />);
+    fireEvent.click(screen.getByRole("button", { name: "openPhoto" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).queryByRole("checkbox", { name: "sharePhoto" })).toBeNull();
+    expect(within(dialog).getByText("sharePhotoHintCreator")).toBeTruthy();
+    const visible = within(dialog).getByRole("checkbox", { name: "sharePhotoCreator" }) as HTMLInputElement;
+    expect(visible.checked).toBe(true);
+    fireEvent.click(visible);
+    await waitFor(() => expect(actions.photoSharing).toHaveBeenCalledWith(photo.id, false));
   });
   it("no muestra el permiso ni las acciones de autor en una foto ajena sin permiso de gestión", () => {
     render(<ExperienceGallery experience={{ ...detail, photos: [{ ...photo, isAuthor: false, canManage: false, authorId: null }] }} />);

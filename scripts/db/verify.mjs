@@ -56,6 +56,7 @@ sql(readFileSync(join(repoRoot, 'supabase/tests/experiences_participation.sql'),
 sql(readFileSync(join(repoRoot, 'supabase/tests/experiences_photos.sql'), 'utf8'));
 sql(readFileSync(join(repoRoot, 'supabase/tests/experiences_social.sql'), 'utf8'));
 sql(readFileSync(join(repoRoot, 'supabase/tests/experience_publish_feed_photos.sql'), 'utf8'));
+sql(readFileSync(join(repoRoot, 'supabase/tests/experience_creator_photos_follow_audience.sql'), 'utf8'));
 sql(readFileSync(join(repoRoot, 'supabase/tests/experiences_target_planner.sql'), 'utf8'));
 sql(readFileSync(join(repoRoot, 'supabase/tests/experiences_withdrawal.sql'), 'utf8'));
 sql(readFileSync(join(repoRoot, 'supabase/tests/experiences_report_access.sql'), 'utf8'));

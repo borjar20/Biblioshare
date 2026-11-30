@@ -1664,3 +1664,8 @@ commit;
 begin;
 \ir migrations/20261130120000_experience_publish_body_feed_photos.sql
 commit;
+
+-- 20261130130000_experience_creator_photos_follow_audience
+begin;
+\ir migrations/20261130130000_experience_creator_photos_follow_audience.sql
+commit;

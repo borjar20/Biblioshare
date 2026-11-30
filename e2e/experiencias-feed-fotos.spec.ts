@@ -12,7 +12,8 @@ async function upload(page:import("@playwright/test").Page) {
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
 // Caso real (2026-11-30): un recuerdo con 9 fotos salía en el feed con la ilustración genérica porque
-// ninguna foto tenía permiso de perfil, y el post no admitía texto.
+// ninguna foto tenía permiso de perfil, y el post no admitía texto. Ahora las del creador nacen
+// visibles y en la hoja se desmarcan las que se quieren dejar solo en el grupo.
 test("sharing a memory lets the author pick its photos and text, and the feed card shows exactly those",async({page,browser},testInfo)=>{
   test.setTimeout(240_000);
   const actors=[] as Awaited<ReturnType<typeof experienceActor>>[],contexts=[] as Awaited<ReturnType<typeof browser.newContext>>[];
@@ -24,12 +25,13 @@ test("sharing a memory lets the author pick its photos and text, and the feed ca
     const id=page.url().split("/").at(-1)!;
     await upload(page);await upload(page);
     const photos=await (await experienceRest(`experience_photos?experience_id=eq.${id}&select=id,share_with_profile&order=created_at`)).json() as {id:string;share_with_profile:boolean}[];
-    expect(photos.map(p=>p.share_with_profile)).toEqual([false,false]);
+    // Fotos del creador: nacen visibles donde se vea el recuerdo.
+    expect(photos.map(p=>p.share_with_profile)).toEqual([true,true]);
 
     const sharing=await setExperienceAudience(page,"profile");
     await expect(sharing.getByText("Fotos que se verán",{exact:true})).toBeVisible();
-    await expect(sharing.getByText("Ninguna foto: se verá la ilustración del recuerdo.",{exact:true})).toBeVisible();
-    await sharing.getByRole("button",{name:"Mostrar tu foto 2 en la publicación",exact:true}).click();
+    await expect(sharing.getByText("2 fotos elegidas",{exact:true})).toBeVisible();
+    await sharing.getByRole("button",{name:"Mostrar tu foto 1 en la publicación",exact:true}).click();
     await expect(sharing.getByText("1 foto elegida",{exact:true})).toBeVisible();
     await sharing.getByRole("textbox",{name:"Texto de la publicación",exact:true}).fill("Qué noche");
     await page.setViewportSize({width:390,height:844});

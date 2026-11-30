@@ -27,14 +27,18 @@ test("photo URL honors consent, audience and blocks on every request",async({pag
     expect(photos).toHaveLength(1);expect(photos[0].status).toBe("ready");
     const url=`/api/experience-photos/${photos[0].id}`,anon=await browser.newContext();contexts.push(anon);
     expect((await anon.request.get(`http://localhost:3000${url}`)).status()).toBe(404);
+    // Las fotos del creador siguen la audiencia del recuerdo (decisiones.md 2026-11-30): al pasar a perfil se ven sin otro paso.
     const sharing=await setExperienceAudience(page,"profile");
     await sharing.press("Escape");
-    expect((await anon.request.get(`http://localhost:3000${url}`)).status()).toBe(404);
-    await expect(page.getByLabel("Mostrar esta foto en el perfil",{exact:true})).not.toBeVisible();
+    await expect.poll(async()=> (await anon.request.get(`http://localhost:3000${url}`)).status()).toBe(200);
     await page.getByRole("button",{name:"Abrir foto completa",exact:true}).click();
     const photoSheet=page.getByRole("dialog",{name:"Abrir foto completa",exact:true});
-    await photoSheet.getByLabel("Mostrar esta foto en el perfil",{exact:true}).click();
-    await expect(photoSheet.getByLabel("Mostrar esta foto en el perfil",{exact:true})).toBeChecked();
+    const visible=photoSheet.getByLabel("Visible donde se vea el recuerdo",{exact:true});
+    await expect(visible).toBeChecked();
+    // Ocultarla la deja solo en el grupo; volver a marcarla la devuelve.
+    await visible.click();await expect(visible).not.toBeChecked();
+    await expect.poll(async()=> (await anon.request.get(`http://localhost:3000${url}`)).status()).toBe(404);
+    await visible.click();await expect(visible).toBeChecked();
     await expect.poll(async()=> (await anon.request.get(`http://localhost:3000${url}`)).status()).toBe(200);
     const response=await anon.request.get(`http://localhost:3000${url}`);expect(response.headers()["cache-control"]).toBe("private, no-store");expect(response.headers()["content-type"]).toBe("image/png");expect(response.headers()["x-content-type-options"]).toBe("nosniff");
     expect(await (await experienceClientRest(`experience_photos?experience_id=eq.${id}&select=author_id,storage_path`)).json()).toEqual([]);

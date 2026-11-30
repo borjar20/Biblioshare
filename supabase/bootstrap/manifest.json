@@ -309,6 +309,7 @@
     "20261010084120_entre_nosotros_groups.sql",
     "20261012181500_wrap_ups_dispatch_kinds_fix.sql",
     "20261013100000_wrap_ups_payload_v2.sql",
-    "20261130120000_experience_publish_body_feed_photos.sql"
+    "20261130120000_experience_publish_body_feed_photos.sql",
+    "20261130130000_experience_creator_photos_follow_audience.sql"
   ]
 }

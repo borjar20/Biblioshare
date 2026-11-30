@@ -10,7 +10,8 @@ import { SheetShell } from "@/components/saga/sheet-shell";
 import { uploadExperiencePhoto } from "@/lib/experiences/photo-actions";
 import { EXPERIENCE_LIMITS, type ExperienceMoment, type ExperienceError } from "@/lib/experiences/types";
 
-export function ExperiencePhotoUpload({ experienceId, moments }: { experienceId: string; moments: ExperienceMoment[] }) {
+// Las fotos de quien crea el recuerdo nacen visibles donde se vea el recuerdo; las de un acompañante, solo en el grupo.
+export function ExperiencePhotoUpload({ experienceId, moments, isCreator = false }: { experienceId: string; moments: ExperienceMoment[]; isCreator?: boolean }) {
   const t = useTranslations("experiences"), router = useRouter(), prefix = useId();
   const [open, setOpen] = useState(false), [pending, start] = useTransition(), [error, setError] = useState<ExperienceError | null>(null);
   const [preview, setPreview] = useState<string | null>(null), [filename, setFilename] = useState("");
@@ -45,7 +46,7 @@ export function ExperiencePhotoUpload({ experienceId, moments }: { experienceId:
             <div className="pb-4"><Field label={t("photoMoment")} htmlFor={`${prefix}-moment`}><Select id={`${prefix}-moment`} name="moment" defaultValue="" className="min-h-11 w-full"><option value="">{t("generalGallery")}</option>{moments.map(moment => <option key={moment.id} value={moment.id}>{moment.title}</option>)}</Select></Field></div>
           </details>}
         </fieldset>
-        <p className="text-xs leading-relaxed text-muted-foreground">{t("album.photoPrivacy")}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{t(isCreator ? "album.photoPrivacyCreator" : "album.photoPrivacy")}</p>
         {error && <p role="alert" className="text-sm text-status-dropped">{t(`errors.${error}`)}</p>}
         <Button type="submit" className="min-h-12 w-full" disabled={pending || !preview}>{pending ? t("saving") : t("uploadPhoto")}</Button>
       </form>

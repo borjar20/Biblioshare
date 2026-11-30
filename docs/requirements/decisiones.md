@@ -8445,3 +8445,18 @@ silencio el consentimiento por foto. Tampoco se muestran en el feed las fotos so
 los participantes: el autor ve la tarjeta tal como la verán sus seguidores. Las fotos de los
 acompañantes siguen dependiendo del permiso de cada uno.
 
+## 2026-11-30 — Cada persona gestiona sus fotos: las del creador siguen al recuerdo
+
+**Cambia** la entrada anterior del mismo día. Con «Quien pueda ver mi perfil», el creador ya
+ha decidido quién ve el recuerdo; pedirle además el permiso de cada foto repetía la decisión
+y dejó ocultas las 9 fotos de MIKU EXPO. Ahora las fotos del creador nacen con
+`share_with_profile=true` y siguen la audiencia del recuerdo, y se pueden ocultar una a una.
+La hoja de compartir las trae marcadas y sirve para dejar fuera las que no se quieran.
+
+**Se mantiene** que las fotos de un acompañante nacen solo para el grupo y solo su autor las
+comparte. Que heredaran la audiencia del creador sería decidir por otra persona sobre una foto
+suya, a menudo con su cara, y romper lo que prometía el aviso al subirla.
+
+**Backfill.** Las fotos existentes del creador pasan a `true`: no había forma de distinguir un
+«no» explícito del valor por defecto, y en prod eran 9 fotos de un único recuerdo.
+
