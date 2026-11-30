@@ -67,5 +67,20 @@ test("sharing a memory lets the author pick its photos and text, and the feed ca
     await viewer.keyboard.press("Escape");
     await expect(photoViewer).toHaveCount(0);
     await expect(photoButton).toBeFocused();
+
+    // Perfil y hub usan la tarjeta del álbum: el mismo mosaico de fotos compartidas, pero toda la
+    // tarjeta es un enlace al recuerdo y no abre el visor.
+    const albumCard=async(target:import("@playwright/test").Page,path:string,name:string)=>{
+      await target.goto(path);
+      const card=target.getByRole("link").filter({has:target.getByRole("heading",{name:`${EXPERIENCE_QA_PREFIX}MIKU EXPO`,exact:true})});
+      await expect(card).toHaveAttribute("href",`/experiencia/${id}`);
+      const cardImages=card.locator('img[src*="/api/experience-photos/"]');
+      await expect(cardImages).toHaveCount(1);
+      await expect(cardImages.first()).toHaveAttribute("src",new RegExp(after[1].id));
+      await expect(card.getByRole("button")).toHaveCount(0);
+      const shot=testInfo.outputPath(`${name}.png`);await card.screenshot({path:shot});await testInfo.attach(name,{path:shot,contentType:"image/png"});
+    };
+    await albumCard(viewer,`/u/${actors[0].username}?tab=experiencias`,"tarjeta-perfil");
+    await albumCard(page,"/experiencias","tarjeta-hub");
   } finally {for(const context of contexts)await context.close();for(const actor of actors){await clearExperienceFixtures(actor.id);await deleteExperienceActor(actor);}}
 });

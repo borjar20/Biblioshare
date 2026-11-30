@@ -104,6 +104,10 @@ foto en el perfil» para los acompañantes. **Texto de la publicación** es opci
 solo se escribe al publicar. En el feed, el texto va encima de la tarjeta y la tarjeta
 solo enseña fotos compartidas, en el mismo mosaico que los momentos del relato: tocar una
 foto abre el visor allí mismo, sin «Opciones»; el resto de la tarjeta lleva al recuerdo.
+Las tarjetas de **Experiencias** (hub) y de la pestaña del perfil usan el mismo mosaico con
+las mismas fotos compartidas (la portada si no hay ninguna), pero toda la tarjeta es un
+enlace al recuerdo y no abre el visor. Un viaje nombra bajo el título sus tres primeros
+momentos («MIKU EXPO · Cena · Museo · +2»), también en el feed.
 
 Delta 2026-10-04, reseñas de momentos en feed y perfil: la cabecera de un post de
 reseña dice «reseñó {momento}» (en minúscula, tras el nombre de quien escribe) en

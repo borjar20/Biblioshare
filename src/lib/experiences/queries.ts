@@ -151,6 +151,17 @@ export async function getProfileExperiences(userId:string,filters:ExperienceFilt
   const rows=data??[],page=rows.slice(0,20),last=page.at(-1);
   return {items:await getExperiencePreviews(client,page),nextCursor:rows.length>20&&last?Buffer.from(JSON.stringify({createdAt:last.created_at,id:last.id})).toString("base64url"):null};
 }
+/** Fotos compartidas de cada experiencia (hasta 5, portada primero), las mismas que enseña el feed:
+ *  share_with_profile y visibles para quien mira. Alimenta el mosaico de las tarjetas del álbum. */
+export async function getExperienceSharedPhotos(experienceIds:string[]):Promise<Map<string,string[]>> {
+  const map=new Map<string,string[]>();
+  if(!experienceIds.length) return map;
+  const client=await createClient();
+  const {data,error}=await client.rpc("get_experience_feed_photos",{p_ids:experienceIds});
+  if(error) throw error;
+  for(const p of (data??[]) as {experienceId:string;id:string}[]) map.set(p.experienceId,[...(map.get(p.experienceId)??[]),p.id]);
+  return map;
+}
 /** Mejor reseña propia por experiencia para la pestaña del perfil: la de nota más alta, y a igualdad la más reciente.
  * Solo las que su autor decidió mostrar en el perfil (share_with_profile): la RLS dejaría ver al propio autor y al
  * grupo también las no compartidas, y el perfil no es el sitio para ellas. Sin `use cache` (depende de la sesión, #437). */

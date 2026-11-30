@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { loginHref } from "@/lib/auth/safe-next";
-import { getExperiences,getExperienceInvitations,getExperienceOwnPhotos,getExperienceCompanions,getExperienceOwnMemberships,parseExperienceFilters } from "@/lib/experiences/queries";
+import { getExperiences,getExperienceInvitations,getExperienceOwnPhotos,getExperienceCompanions,getExperienceOwnMemberships,getExperienceSharedPhotos,parseExperienceFilters } from "@/lib/experiences/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CompassIcon,PlusIcon } from "@/components/ui/icons";
@@ -28,6 +28,7 @@ async function Content({searchParams}:{searchParams:Promise<Record<string,string
   const user=await getCurrentUser();if(!user) redirect(loginHref("/experiencias"));
   const [params,t]=await Promise.all([searchParams,getTranslations("experiences")]);
   const filters=parseExperienceFilters(params),[page,invitations,ownPhotos,companions,memberships]=await Promise.all([getExperiences(filters),getExperienceInvitations(),getExperienceOwnPhotos(typeof params.photosCursor==="string" ? params.photosCursor : undefined),getExperienceCompanions(),getExperienceOwnMemberships()]);
+  const sharedPhotos=await getExperienceSharedPhotos(page.items.map(e=>e.id));
   const filtered=filters.state!=="all"||Boolean(filters.kind||filters.companion);
   // «Ver más»: el orden por fecha pagina por cursor y el orden por nota por offset.
   const more=new URLSearchParams();
@@ -37,7 +38,7 @@ async function Content({searchParams}:{searchParams:Promise<Record<string,string
     <ExperienceInvitations invitations={invitations}/>
     <section aria-labelledby="experience-start-title" className="space-y-3"><div><h2 id="experience-start-title" className="font-serif text-xl font-semibold">{t("album.startPrompt")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("album.startHint")}</p></div><div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{MOMENT_KINDS.map(kind=><Link key={kind} href={`/experiencias/nueva?kind=${kind}`} className="group min-w-0 overflow-hidden rounded-cover border border-border bg-surface transition-colors hover:border-foreground-soft"><ExperienceArtwork kind={kind} compact className="h-20"/><span className="flex min-h-11 items-center justify-center px-2 text-center text-xs font-medium group-hover:text-accent">{t(`kinds.${kind}`)}</span></Link>)}</div></section>
     <ExperienceFiltersBar filters={filters} people={companions} showSort/>
-    {page.items.length ? <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">{page.items.map(experience=><ExperienceCard key={experience.id} experience={experience} viewerId={user.id}/>)}</div> : <EmptyState glyph={<CompassIcon className="h-7 w-7"/>} title={filtered ? t("filteredEmpty") : t("emptyTitle")} message={!filtered ? t("emptyMessage") : undefined} action={filtered ? <Link href="/experiencias" className={buttonVariants("secondary","min-h-11")}>{t("clearFilters")}</Link> : undefined}/>}
+    {page.items.length ? <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">{page.items.map(experience=><ExperienceCard key={experience.id} experience={experience} viewerId={user.id} photoIds={sharedPhotos.get(experience.id)}/>)}</div> : <EmptyState glyph={<CompassIcon className="h-7 w-7"/>} title={filtered ? t("filteredEmpty") : t("emptyTitle")} message={!filtered ? t("emptyMessage") : undefined} action={filtered ? <Link href="/experiencias" className={buttonVariants("secondary","min-h-11")}>{t("clearFilters")}</Link> : undefined}/>}
     {page.nextCursor&&<div className="text-center"><Link href={`/experiencias?${more}`} className={buttonVariants("secondary","min-h-11")}>{t("more")}</Link></div>}
     <div className="space-y-3"><ExperienceOwnMemberships memberships={memberships}/><ExperienceOwnPhotos page={ownPhotos}/></div>
   </div></RouteMessages>;

@@ -116,4 +116,22 @@ describe("favorito, nota en tarjetas y orden del hub", () => {
       expect(screen.queryByRole("button", { name: /^Ver foto/ })).toBeNull();
     });
   });
+  describe("tarjeta del álbum (hub y perfil)", () => {
+    it("enseña el mosaico de fotos compartidas sin botones: toda la tarjeta lleva al recuerdo", () => {
+      const { container } = render(withIntl(<ExperienceCard viewerId={null} experience={{ ...detailFixture({}), coverPhotoId: "cover" }} photoIds={["a", "b", "c", "d"]} />));
+      expect(screen.queryByRole("button")).toBeNull();
+      const link = container.querySelector("a");
+      expect(link?.getAttribute("href")).toBe("/experiencia/experience-1");
+      expect([...link!.querySelectorAll("[data-src]")].map(n => n.getAttribute("data-src"))).toEqual(["/api/experience-photos/a", "/api/experience-photos/b", "/api/experience-photos/c"]);
+      expect(screen.getByText("+1")).toBeTruthy();
+    });
+    it("sin fotos compartidas usa la portada", () => {
+      const { container } = render(withIntl(<ExperienceCard viewerId={null} experience={{ ...detailFixture({}), coverPhotoId: "cover" }} photoIds={[]} />));
+      expect([...container.querySelectorAll("[data-src]")].map(n => n.getAttribute("data-src"))).toEqual(["/api/experience-photos/cover"]);
+    });
+    it("un viaje nombra sus tres primeros momentos y resume el resto", () => {
+      render(withIntl(<ExperienceCard viewerId={null} experience={{ ...detailFixture({ moments: 4 }), shape: "trip" }} />));
+      expect(screen.getByText("Museo · Cena · Concierto · +1")).toBeTruthy();
+    });
+  });
 });
