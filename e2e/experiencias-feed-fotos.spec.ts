@@ -82,5 +82,18 @@ test("sharing a memory lets the author pick its photos and text, and the feed ca
     };
     await albumCard(viewer,`/u/${actors[0].username}?tab=experiencias`,"tarjeta-perfil");
     await albumCard(page,"/experiencias","tarjeta-hub");
+
+    // Detalle en escritorio visto desde fuera del grupo (caso real 2026-11-30): la creadora no muestra su
+    // participación, así que no hay acompañantes visibles. Se nombra a la autora, no sale una caja vacía
+    // y el único momento no repite el título de la portada.
+    await viewer.setViewportSize({width:1440,height:900});
+    await viewer.goto(`/experiencia/${id}`);
+    await expect(viewer.getByRole("heading",{level:1,name:`${EXPERIENCE_QA_PREFIX}MIKU EXPO`,exact:true})).toBeVisible();
+    await expect(viewer.getByRole("link",{name:`Recuerdo de ${actors[0].name}`,exact:true})).toHaveAttribute("href",`/u/${actors[0].username}`);
+    await expect(viewer.getByRole("heading",{name:"Acompañantes",exact:true})).toHaveCount(0);
+    await expect(viewer.getByText("Recuerdo personal",{exact:true})).toHaveCount(0);
+    // Sus fotos son de la galería general y no tiene reseñas: no queda nada que contar bajo «El recuerdo».
+    await expect(viewer.getByRole("heading",{level:2,name:"El recuerdo",exact:true})).toHaveCount(0);
+    const desktopShot=testInfo.outputPath("detalle-visitante-1440.png");await viewer.screenshot({path:desktopShot,fullPage:true});await testInfo.attach("Detalle visto desde fuera, 1440 px",{path:desktopShot,contentType:"image/png"});
   } finally {for(const context of contexts)await context.close();for(const actor of actors){await clearExperienceFixtures(actor.id);await deleteExperienceActor(actor);}}
 });

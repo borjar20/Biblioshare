@@ -8498,3 +8498,19 @@ ilustración y el contador abre la primera foto. Es lo que permite al creador ll
 **Verificación.** Los e2e de este detalle corren solo contra build de producción: en
 `next dev` la página no responde (#1634). Queda abierta la sospecha de un posible «conflict»
 al añadir dos momentos seguidos (#1636).
+
+## 2026-11-30 — El detalle de una experiencia nombra a su autora ante quien no es del grupo
+
+**Contexto.** Visto por otra cuenta, el detalle de un recuerdo cuya creadora no muestra su
+participación («Mostrar mi participación en el perfil» desactivado, el valor por defecto) no
+decía de quién era: la caja «Acompañantes» salía vacía y la línea «Recuerdo personal» parecía
+hablar de quien miraba.
+
+**Decisión.** Para quien no es del grupo (`canContribute=false`), `getExperience` lee la
+identidad del creador en `profile_identities` y el detalle muestra «Recuerdo de {nombre}» con
+enlace a su perfil. No se pide `share_identity`: fuera del grupo el recuerdo solo es visible si
+`audience='profile'` y `can_view_profile(creator_id)` sin bloqueo (`private.can_view_experience`),
+es decir, porque la creadora lo puso en su perfil, y el feed ya la enseña como autora.
+`share_identity` sigue decidiendo si aparece en la lista de acompañantes. La caja
+«Acompañantes» se oculta cuando no hay nadie visible y quien mira no puede añadir.
+

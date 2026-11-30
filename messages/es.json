@@ -524,6 +524,7 @@
     "with": "Con {names}",
     "noDate": "Sin fecha",
     "personal": "Recuerdo personal",
+    "memoryBy": "Recuerdo de <strong>{name}</strong>",
     "emptyTitle": "Tu próxima experiencia empieza aquí",
     "emptyMessage": "Guarda una salida o un plan. Puedes añadir fotos, momentos y acompañantes después.",
     "filteredEmpty": "No hay experiencias con estos filtros",

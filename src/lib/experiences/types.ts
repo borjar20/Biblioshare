@@ -85,6 +85,8 @@ export interface ExperienceDetail extends ExperiencePreview {
   publicationId:string|null;
   interactionTargetId:string|null;
   reviews: ExperienceReview[];
+  /** Quién creó el recuerdo, solo para quien no es del grupo (null para el grupo). */
+  author?: { username: string; displayName: string | null; avatarUrl: string | null } | null;
 }
 export interface ExperienceFilters {
   state?: ExperienceState | "all";

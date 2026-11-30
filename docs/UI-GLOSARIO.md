@@ -150,12 +150,16 @@ experiencia».
 Detalle de la experiencia (2026-11-30): la página abre con la **portada** a sangre, con el título
 y los metadatos sobre fondo sólido, y el contador «N fotos», que abre el **visor**; sin
 portada, la ilustración sigue como portada y el contador abre la primera foto. Bajo ella,
-la tira de miniaturas (sin la portada; «+N» en la cuarta) y el relato. Al salir la portada
+la tira de miniaturas (sin la portada; cuatro en móvil y seis desde tablet, con «+N» en la
+última) y el relato. Bajo la portada, el grupo ve «Con {nombres}» o «Recuerdo personal»;
+quien no es del grupo ve **«Recuerdo de {autora}»**, con enlace a su perfil, y la caja
+«Acompañantes» solo aparece si hay alguien que mostrar. Al salir la portada
 de pantalla aparece la franja «Volver al principio de {título}». El visor es a pantalla
 completa: se pasa con deslizar, flechas o botones, se cierra con Esc o arrastrando hacia
 abajo, y su botón «Opciones» abre **«Opciones de la foto»** (la gestión de una foto:
 portada, perfil, quitar). En el relato, una experiencia de un solo momento no lleva línea
-de tiempo; una escapada sí. Cada momento muestra su marca de presencia («✓ Fui», «No fui»,
+de tiempo ni repite el título, la fecha y el lugar de la portada (y, fuera del grupo, si el
+momento no tiene fotos, nota ni reseñas, no sale «El recuerdo»); una escapada sí. Cada momento muestra su marca de presencia («✓ Fui», «No fui»,
 «Por confirmar» mientras la experiencia no está vivida y «¿Fuiste?» una vez vivida), que
 abre «Tu participación» en ese momento, junto a su título el indicador **«Mi momento»** si
 es tu favorito, un mosaico con sus fotos, la

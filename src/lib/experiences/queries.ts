@@ -136,7 +136,13 @@ export async function getExperience(id:string):Promise<ExperienceDetail|null> {
     client.from("interaction_targets").select("id").eq("kind","experience").eq("source_id",id).maybeSingle(),
   ]);
   if(publication.error)throw publication.error;if(target.error)throw target.error;
-  return {...preview,viewerId,canEdit,canContribute:canEdit||(viewerId!==null&&preview.participants.some(p=>p.userId===viewerId&&p.invitationState==="accepted")),
+  const canContribute=canEdit||(viewerId!==null&&preview.participants.some(p=>p.userId===viewerId&&p.invitationState==="accepted"));
+  // Fuera del grupo el recuerdo solo se ve porque su creador lo compartió en su perfil (can_view_experience
+  // exige poder ver ese perfil), así que nombrarle no revela nada que el feed no enseñe ya.
+  const creator=canContribute ? null : await client.from("profile_identities").select("username,display_name,avatar_url").eq("user_id",root.creator_id).maybeSingle();
+  if(creator?.error) throw creator.error;
+  const author=creator?.data?.username ? {username:creator.data.username,displayName:creator.data.display_name,avatarUrl:creator.data.avatar_url} : null;
+  return {...preview,viewerId,canEdit,canContribute,author,
     publicationId:publication.data,interactionTargetId:target.data?.id??null,reviews,
     attendance:(attendance.data??[]).map(a=>({momentId:a.moment_id,participantId:a.participant_id,state:a.attendance_state as ExperienceDetail["attendance"][number]["state"]})),
     favorites:(favorites.data??[]).map(f=>({userId:f.user_id,momentId:f.moment_id})),

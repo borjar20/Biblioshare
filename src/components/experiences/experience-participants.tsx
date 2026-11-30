@@ -24,6 +24,8 @@ export function ExperienceParticipants({ experience: e }: { experience: Experien
   }
   function close() { setAdding(false); setRemoving(null); setFound(null); setError(null); setUsername(""); setGuest(""); }
 
+  // Fuera del grupo solo se ve a quien muestra su participación: si no hay nadie, la caja no dice nada.
+  if (!e.participants.length && !e.canEdit) return null;
   return <section className="space-y-4 rounded-2xl border border-border bg-surface p-5">
     <h2 className="font-serif text-xl font-semibold">{t("companions")}</h2>
     <ul className="space-y-3">{e.participants.map(person => <li key={person.id} className="flex items-center gap-3">

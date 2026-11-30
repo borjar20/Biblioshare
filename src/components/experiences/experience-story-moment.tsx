@@ -25,20 +25,22 @@ export function ExperienceStoryMoment({ experience: e, moment: m, index, showKin
   const canWrite = Boolean(own) && e.state === "lived" && state === "attended" && !reviews.some(r => r.isAuthor);
   // Mientras la experiencia no está vivida, «sin marcar» es un plan por confirmar, no una pregunta sobre el pasado.
   const stateLabel = state === "attended" ? t("story.attended") : state === "skipped" ? t("story.missed") : e.state === "lived" ? t("story.unknown") : t("attendance.planned");
+  // En un recuerdo de un solo momento la portada ya dice fecha, lugar y título: no se repiten aquí.
+  const single = e.shape === "single", repeatsTitle = single && m.title === e.title;
   return <article id={`moment-${m.id}`} className="min-w-0 scroll-mt-32 space-y-3">
-    <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-      <p className="min-w-0 truncate"><ExperienceDate startsOn={m.startsOn} endsOn={m.endsOn} />{m.placeLabel && <> · {m.placeLabel}</>}</p>
+    {(!single || (state && participation)) && <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+      {!single && <p className="min-w-0 truncate"><ExperienceDate startsOn={m.startsOn} endsOn={m.endsOn} />{m.placeLabel && <> · {m.placeLabel}</>}</p>}
       {state && participation && <button type="button" onClick={() => participation.open(m.id)}
         aria-label={t("story.attendanceLabel", { name: m.title, state: stateLabel })}
-        className={`inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 ${state === "attended" ? "text-green" : "hover:bg-surface-muted"}`}>
+        className={`ml-auto inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 ${state === "attended" ? "text-green" : "hover:bg-surface-muted"}`}>
         {state === "attended" && <CheckIcon aria-hidden className="h-3.5 w-3.5" />}{stateLabel}
       </button>}
-    </div>
-    <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
+    </div>}
+    <div className={repeatsTitle && !favorite && !e.canEdit ? "sr-only" : "flex flex-wrap items-start gap-x-2 gap-y-1"}>
       <div className="min-w-[min(100%,14rem)] flex-1">
         {showKind && <p className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground"><ExperienceKindIcon kind={m.kind} className="h-4 w-4" />{t(`kinds.${m.kind}`)}</p>}
         <div className="flex items-center gap-2">
-          <h3 className="break-words font-serif text-xl font-semibold">{m.title}</h3>
+          <h3 className={repeatsTitle ? "sr-only" : "break-words font-serif text-xl font-semibold"}>{m.title}</h3>
           {favorite && <RibbonIcon role="img" aria-label={t("favorite")} className="h-4 w-4 shrink-0 fill-gold/40 text-gold-ink" />}
         </div>
       </div>

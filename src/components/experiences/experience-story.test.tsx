@@ -27,6 +27,17 @@ describe("relato", () => {
     expect(container.querySelector("ol")).toBeNull();
     expect(screen.getByRole("heading", { level: 3, name: "Museo" })).toBeTruthy();
   });
+  it("un recuerdo de un momento no repite el título, la fecha ni el lugar de la portada", () => {
+    const base = detailFixture({});
+    const e = { ...base, moments: [{ ...base.moments[0], title: base.title, placeLabel: "Palacio de Vistalegre" }] };
+    mount(e);
+    expect(screen.getByRole("heading", { level: 3, name: "Madrid" }).className).toContain("sr-only");
+    expect(screen.queryByText(/Palacio de Vistalegre/)).toBeNull();
+  });
+  it("fuera del grupo, un recuerdo de un momento sin fotos, nota ni reseñas no pinta «El recuerdo»", () => {
+    mount({ ...detailFixture({}), canContribute: false, canEdit: false, participants: [] });
+    expect(screen.queryByRole("heading", { level: 2, name: "El recuerdo" })).toBeNull();
+  });
   it("un viaje pinta un nodo por momento, en orden", () => {
     mount({ ...detailFixture({ moments: 3 }), shape: "trip" });
     const items = within(screen.getByRole("list")).getAllByRole("listitem");

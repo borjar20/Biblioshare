@@ -1,5 +1,7 @@
 "use client";
 import { useId,useState,useTransition } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -30,7 +32,12 @@ export function ExperienceDetail({experience:e}:{experience:Detail}) {
     <div className={HOME_TWO_COL}>
       <div className="min-w-0 space-y-6">
         <ExperienceHero experience={e} actions={e.canEdit&&<ActionMenu label={t("experienceActions")} items={[{key:"edit",label:t("edit"),onSelect:()=>router.push(`/experiencia/${e.id}/editar`)},{key:"delete",label:t("delete"),danger:true,onSelect:()=>{setError(null);setDeleting(true);}}]}/>}/>
-        <div className="flex flex-wrap items-center gap-3"><ExperiencePeople people={e.participants}/><span className="text-sm text-muted-foreground">{people.length ? t("with",{names:people.slice(0,3).join(", ")}) : t("personal")}</span></div>
+        {e.author
+          ? <Link href={`/u/${e.author.username}`} className="inline-flex min-h-11 max-w-full items-center gap-3 text-sm text-muted-foreground hover:text-foreground">
+              <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-surface-muted font-serif">{e.author.avatarUrl ? <Image src={e.author.avatarUrl} alt="" width={36} height={36} className="h-full w-full object-cover"/> : (e.author.displayName??e.author.username).slice(0,1).toLocaleUpperCase("es")}</span>
+              <span className="min-w-0 truncate">{t.rich("memoryBy",{name:e.author.displayName??e.author.username,strong:chunks=><span className="font-medium text-foreground underline decoration-border underline-offset-4">{chunks}</span>})}</span>
+            </Link>
+          : <div className="flex flex-wrap items-center gap-3"><ExperiencePeople people={e.participants}/><span className="text-sm text-muted-foreground">{people.length ? t("with",{names:people.slice(0,3).join(", ")}) : t("personal")}</span></div>}
         <ExperienceLivedAction experience={e}/>
         <ExperiencePhotoStrip experience={e}/>
         <ExperienceStory experience={e}/>

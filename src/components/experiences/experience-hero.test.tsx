@@ -33,14 +33,21 @@ describe("portada a sangre", () => {
     expect(screen.getByRole("dialog", { name: "Fotos de Madrid" })).toBeTruthy();
     expect(screen.getByText("1 / 3")).toBeTruthy();
   });
-  it("la tira excluye la portada y resume con +N a partir de 6 fotos", () => {
-    mount(withPhotos(7));
+  it("la tira excluye la portada: en móvil enseña cuatro y resume con +N, desde md seis", () => {
+    const { container } = mount(withPhotos(7));
     const thumbs = screen.getAllByRole("button", { name: /^Ver foto \d+ de 7$/ });
-    expect(thumbs).toHaveLength(4);
+    expect(thumbs).toHaveLength(6);
     expect(thumbs[0].getAttribute("aria-label")).toBe("Ver foto 2 de 7");
-    expect(screen.getByText("+2")).toBeTruthy();
+    expect(thumbs.slice(4).every(b => b.closest("li")?.className.includes("hidden md:block"))).toBe(true);
+    expect(container.querySelector("[data-strip-more='mobile']")?.textContent).toBe("+2");
+    expect(container.querySelector("[data-strip-more='wide']")).toBeNull();
     fireEvent.click(thumbs[1]);
     expect(screen.getByText("3 / 7")).toBeTruthy();
+  });
+  it("con más de siete fotos la sexta miniatura resume el resto desde md", () => {
+    const { container } = mount(withPhotos(10));
+    expect(container.querySelector("[data-strip-more='mobile']")?.textContent).toBe("+5");
+    expect(container.querySelector("[data-strip-more='wide']")?.textContent).toBe("+3");
   });
   it("con fotos pero sin portada deja la ilustración y el contador abre el visor", () => {
     const e = { ...withPhotos(2), coverPhotoId: null };
