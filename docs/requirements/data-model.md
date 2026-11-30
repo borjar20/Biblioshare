@@ -4514,7 +4514,7 @@ portada primero y luego por `created_at`. No incluye las fotos solo del grupo ni
 el autor, así que la tarjeta del feed es igual para todos. Las fotos se eligen en la hoja
 «Compartir el recuerdo» mediante `experience_set_photo_sharing`, una por foto propia.
 
-Cada persona gestiona sus fotos (dev 2026-11-30, prod pendiente,
+Cada persona gestiona sus fotos (dev y prod 2026-11-30,
 `20261130130000_experience_creator_photos_follow_audience.sql`):
 `experience_reserve_photo` crea con `share_with_profile=true` las fotos de quien creó el
 recuerdo, así que siguen su audiencia: la puerta sigue siendo `can_view_experience`, y
