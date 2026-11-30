@@ -42,7 +42,7 @@ export function ExperienceHero({ experience: e, actions }: { experience: Experie
           </div>
         </div>
         {/* Fundido decorativo al pie de la imagen: el bloque sólido de texto lo solapa desde el flujo normal. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
       </div>
       {/* Metadatos en el flujo normal bajo la imagen: un título largo hace crecer la cabecera en vez de recortarse. */}
       <div className="relative -mt-16 space-y-2 bg-background px-4 pb-4 sm:px-6 sm:pb-6">
