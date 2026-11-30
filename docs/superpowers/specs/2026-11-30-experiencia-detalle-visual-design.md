@@ -225,3 +225,11 @@ Decididos al implementar:
   portada sigue siendo la ilustración.
 - El título y los metadatos van sobre un bloque de fondo sólido, no sobre un degradado: así
   el contraste del texto es fijo en ambos temas.
+- El bloque de metadatos va en el flujo normal bajo la imagen, subido con un margen negativo
+  para solapar el fundido: la imagen conserva su altura y la cabecera crece con el título
+  (hasta 160 caracteres) en vez de recortarlo.
+- El velo de la portada es negro, no `--scrim`.
+- La marca de presencia dice «Por confirmar» mientras la experiencia no está vivida y
+  «¿Fuiste?» una vez vivida.
+- El indicador «Mi momento» va junto al título del momento, no dentro del `h3`, para no
+  ensuciar su nombre accesible.

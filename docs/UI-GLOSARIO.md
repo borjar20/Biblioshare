@@ -150,15 +150,20 @@ de pantalla aparece la franja «Volver al principio de {título}». El visor es 
 completa: se pasa con deslizar, flechas o botones, se cierra con Esc o arrastrando hacia
 abajo, y su botón «Opciones» abre **«Opciones de la foto»** (la gestión de una foto:
 portada, perfil, quitar). En el relato, una experiencia de un solo momento no lleva línea
-de tiempo; una escapada sí. Cada momento muestra su marca de presencia («✓ Fui», «No fui»
-o «¿Fuiste?»), que abre «Tu participación» en ese momento, un mosaico con sus fotos, la
+de tiempo; una escapada sí. Cada momento muestra su marca de presencia («✓ Fui», «No fui»,
+«Por confirmar» mientras la experiencia no está vivida y «¿Fuiste?» una vez vivida), que
+abre «Tu participación» en ese momento, junto a su título el indicador **«Mi momento»** si
+es tu favorito, un mosaico con sus fotos, la
 nota media, la reseña destacada (la propia con texto; si no, la más reciente con texto,
 con su autor o «Tú») y «Reseñar» cuando quien mira puede escribir la suya. **Ver reseñas
 (N)** despliega la lista completa, donde viven «Compartir fuera del grupo» y «Publicar en
 tu actividad» de la reseña propia. **«Tu participación»** es la hoja con dos partes:
 **Tu identidad** (la casilla «Mostrar mi participación en el perfil», que ya no está en la
-barra lateral) y, por cada momento, «Fui», «No fui» o «Por confirmar» y «Mi momento». En el
-editor siguen «Añadir momento» y las acciones de cada momento.
+barra lateral) y, por cada momento, «Fui», «No fui» o «Por confirmar» y «Mi momento». Ahí
+también se ve la asistencia de los demás acompañantes y, para el creador, la de sus
+invitados, y los «Momento de {nombre}» (el favorito de otra persona), que ya no salen en el
+relato. Quien no participa en la experiencia ya no ve quién asistió ni qué momento eligió
+cada uno. En el editor siguen «Añadir momento» y las acciones de cada momento.
 
 Delta 2026-10-03, navegación de la app: **Inicio**, **Biblioteca**,
 **Experiencias**, **Comunidad** y **Buscar** son las entradas principales.

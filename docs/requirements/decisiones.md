@@ -8470,7 +8470,9 @@ visor a pantalla completa y un relato que cuenta, no que pide cosas. Spec:
 **La participación sale del relato.** Marcar «Fui» y «Mi momento» son decisiones de quien mira,
 no parte de lo que pasó. En el relato cada momento solo lleva una marca de presencia
 («✓ Fui», «No fui», «¿Fuiste?») que abre la hoja «Tu participación» en ese momento. Así el
-relato es igual de limpio para el creador, un acompañante y un tercero.
+relato es igual de limpio para el creador, un acompañante y un tercero. Un tercero pierde
+la asistencia y los favoritos que antes salían en línea: es dato de participación, no
+relato, y se decide así a propósito.
 
 **La lista de reseñas se monta al desplegar «Ver reseñas (N)», y «Reseñar» sigue a la vista.**
 La lista completa duplicaba texto y controles (compartir, publicar, denunciar) por cada
