@@ -140,7 +140,7 @@ describe("visitante fuera del grupo", () => {
     author: { username: "alba", displayName: "Alba", avatarUrl: null } };
   it("ve de quién es el recuerdo y no una caja de acompañantes vacía", () => {
     render(<NextIntlClientProvider locale="es" messages={messages}><ExperienceDetail experience={outsider} /></NextIntlClientProvider>);
-    expect(screen.getByRole("link", { name: /Recuerdo de Alba/ }).getAttribute("href")).toBe("/u/alba");
+    expect(screen.getAllByRole("link", { name: /Recuerdo de Alba/ })[0].getAttribute("href")).toBe("/u/alba");
     expect(screen.queryByText("Recuerdo personal")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Acompañantes" })).toBeNull();
   });

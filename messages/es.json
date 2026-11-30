@@ -296,6 +296,7 @@
     "actions": "Acciones del anuncio"
   },
   "experiences": {
+    "facts": { "when": "Cuándo", "where": "Dónde", "photos": "Fotos", "with": "Con", "by": "De", "memory": "Recuerdo", "personal": "Personal" },
     "story": {
       "participation": "Tu participación",
       "identity": "Tu identidad",
