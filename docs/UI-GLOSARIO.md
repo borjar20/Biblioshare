@@ -89,7 +89,7 @@ y «El recorrido» organizan la experiencia y sus momentos; «álbum» describe 
 presentación de las fotos, sin introducir otro contenedor de datos. La creación
 empieza por «¿Qué vas a vivir?» y el nombre; «Añadir fecha o lugar» permite ampliar
 los detalles. «Fechas y privacidad» reúne esos ajustes dentro del recuerdo y
-«Tu participación» agrupa la presencia y las decisiones personales.
+«Tu participación» es la hoja que agrupa la presencia y las decisiones personales (ver el detalle de la experiencia, más abajo).
 **Vivida** sigue siendo el estado de la experiencia y **Fui** la presencia de cada
 persona en un momento: elegir uno no confirma el otro. «Visible dentro del
 recuerdo» y «Visible en el perfil según cada permiso» describen la audiencia sin
@@ -141,6 +141,24 @@ muestran la media visible en dots con «N reseñas» solo cuando hay alguna. En 
 Avisos: «{nombre} reseñó un momento de una experiencia» (solo al grupo; el texto de la
 reseña no viaja en el aviso). Moderación: el tipo de contenido se llama «Reseña de
 experiencia».
+
+Detalle de la experiencia (2026-11-30): la página abre con la **portada** a sangre, con el título
+y los metadatos sobre fondo sólido, y el contador «N fotos», que abre el **visor**; sin
+portada, la ilustración sigue como portada y el contador abre la primera foto. Bajo ella,
+la tira de miniaturas (sin la portada; «+N» en la cuarta) y el relato. Al salir la portada
+de pantalla aparece la franja «Volver al principio de {título}». El visor es a pantalla
+completa: se pasa con deslizar, flechas o botones, se cierra con Esc o arrastrando hacia
+abajo, y su botón «Opciones» abre **«Opciones de la foto»** (la gestión de una foto:
+portada, perfil, quitar). En el relato, una experiencia de un solo momento no lleva línea
+de tiempo; una escapada sí. Cada momento muestra su marca de presencia («✓ Fui», «No fui»
+o «¿Fuiste?»), que abre «Tu participación» en ese momento, un mosaico con sus fotos, la
+nota media, la reseña destacada (la propia con texto; si no, la más reciente con texto,
+con su autor o «Tú») y «Reseñar» cuando quien mira puede escribir la suya. **Ver reseñas
+(N)** despliega la lista completa, donde viven «Compartir fuera del grupo» y «Publicar en
+tu actividad» de la reseña propia. **«Tu participación»** es la hoja con dos partes:
+**Tu identidad** (la casilla «Mostrar mi participación en el perfil», que ya no está en la
+barra lateral) y, por cada momento, «Fui», «No fui» o «Por confirmar» y «Mi momento». En el
+editor siguen «Añadir momento» y las acciones de cada momento.
 
 Delta 2026-10-03, navegación de la app: **Inicio**, **Biblioteca**,
 **Experiencias**, **Comunidad** y **Buscar** son las entradas principales.

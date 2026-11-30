@@ -1,6 +1,6 @@
 # Experiencias — detalle visual: portada, relato y movimiento
 
-> **[Histórico · congelado 2026-11-30 · diseño aprobado, pendiente de implementar]**
+> **[Histórico · congelado 2026-11-30 · implementado en #1635]**
 > El propietario aprobó el diseño por secciones en conversación, con maquetas en el
 > companion visual. El presente lo describe el código; este documento fija el alcance.
 
@@ -200,3 +200,28 @@ pasarse props. `ExperienceDetail` queda como composición de estas piezas.
   solo empieza si el gesto es más vertical que horizontal en los primeros 10 px.
 - **Rendimiento:** con 40 fotos (el máximo), la carga perezosa evita pedirlas todas al
   abrir el visor.
+
+## Ajustes durante la implementación
+
+Decididos al planificar:
+
+- El editor conserva sus controles en el relato: «Añadir momento» junto al título de la
+  sección y el menú de cada momento junto a su título (se pliegan bajo el título en pantallas
+  estrechas).
+- «Reseñar» sigue visible en el momento cuando quien mira puede escribir la suya; la lista
+  completa va en «Ver reseñas (N)» y solo se monta al desplegarla.
+- La nota media del momento usa `ExperienceRating`, no dots sueltos.
+- La reseña destacada enseña el nombre de su autor («Tú» si es la propia).
+- La tira excluye la portada y se muestra con al menos una foto más; con más de 4, la cuarta
+  miniatura lleva «+N».
+- El contador de la portada dice «N fotos», no «1 / N»; el «3 / 9» vive en el visor.
+
+Decididos al implementar:
+
+- La identidad se fusionó en la hoja «Tu participación» («Tu identidad»): la casilla
+  «Mostrar mi participación en el perfil» salió de la barra lateral, que tenía su propia
+  sección «Tu participación» (dos cosas con el mismo nombre).
+- Sin portada, el contador «N fotos» sigue abriendo el visor (en la primera foto) y la
+  portada sigue siendo la ilustración.
+- El título y los metadatos van sobre un bloque de fondo sólido, no sobre un degradado: así
+  el contraste del texto es fijo en ambos temas.

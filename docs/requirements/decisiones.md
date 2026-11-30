@@ -8460,3 +8460,39 @@ suya, a menudo con su cara, y romper lo que prometía el aviso al subirla.
 **Backfill.** Las fotos existentes del creador pasan a `true`: no había forma de distinguir un
 «no» explícito del valor por defecto, y en prod eran 9 fotos de un único recuerdo.
 
+
+## 2026-11-30 — Detalle de experiencia: fotos primero, relato limpio y participación aparte
+
+**Decide** que `/experiencia/[id]` se lea como un álbum: portada a sangre, tira de fotos,
+visor a pantalla completa y un relato que cuenta, no que pide cosas. Spec:
+`docs/superpowers/specs/2026-11-30-experiencia-detalle-visual-design.md`.
+
+**La participación sale del relato.** Marcar «Fui» y «Mi momento» son decisiones de quien mira,
+no parte de lo que pasó. En el relato cada momento solo lleva una marca de presencia
+(«✓ Fui», «No fui», «¿Fuiste?») que abre la hoja «Tu participación» en ese momento. Así el
+relato es igual de limpio para el creador, un acompañante y un tercero.
+
+**La lista de reseñas se monta al desplegar «Ver reseñas (N)», y «Reseñar» sigue a la vista.**
+La lista completa duplicaba texto y controles (compartir, publicar, denunciar) por cada
+momento aunque casi nadie la abre; el relato enseña solo la reseña destacada. «Reseñar» no
+se esconde en la lista porque es la acción que lleva a escribir (también desde «Reseñar
+ahora», que ancla en `#moment-…`) y no debe depender de desplegar nada.
+
+**La identidad se mueve a la hoja.** La casilla «Mostrar mi participación en el perfil»
+estaba en la barra lateral bajo otra sección también llamada «Tu participación»: dos cosas con
+el mismo nombre. Ahora hay un nombre y un lugar: la hoja «Tu participación», con «Tu
+identidad» arriba y los momentos debajo. El consentimiento no cambia, solo dónde se pide.
+
+**El movimiento es solo CSS y va bajo `motion-safe`.** Pulso al pasar a «Fui», cinta de «Mi
+momento», fundidos y portada ligada al scroll: sin librerías, ninguna pasa de 300 ms y quien
+pide movimiento reducido no ve nada decorativo. La franja «Volver al principio» sí aparece
+siempre: es navegación, no adorno.
+
+**El contador «N fotos» de la portada abre el visor también sin portada.** Con foto de
+portada el contador abre el visor en ella; sin portada, la portada sigue siendo la
+ilustración y el contador abre la primera foto. Es lo que permite al creador llegar al visor
+(y a «Opciones de la foto») sin haber elegido portada.
+
+**Verificación.** Los e2e de este detalle corren solo contra build de producción: en
+`next dev` la página no responde (#1634). Queda abierta la sospecha de un posible «conflict»
+al añadir dos momentos seguidos (#1636).
