@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ExperienceDetail, ExperiencePhoto } from "@/lib/experiences/types";
 import { MomentAttendance } from "./moment-attendance";
 import { ExperienceFiltersBar } from "./experience-filters";
 import { ExperienceGallery } from "./experience-gallery";
+import { PhotoViewerProvider } from "./experience-photo-viewer";
 import { ExperiencePublication } from "./experience-publication";
 
 const actions = vi.hoisted(() => ({
@@ -32,6 +33,10 @@ const detail: ExperienceDetail = {
   moments: [moment], participants: [own], viewerId: "viewer", canEdit: true, canContribute: true,
   attendance: [{ momentId: moment.id, participantId: own.id, state: "planned" }], favorites: [], photos: [photo], publicationId: null, interactionTargetId: null, rating: null, momentRatings: {}, reviews: [],
 };
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+});
 beforeEach(() => {
   vi.clearAllMocks();
   for (const action of [actions.attendance, actions.guestAttendance, actions.photoSharing, actions.cover, actions.deletePhoto, actions.publish, actions.unpublish, actions.updateExperience]) action.mockResolvedValue({ ok: true, data: {} });
@@ -111,6 +116,14 @@ describe("álbum y consentimiento fotográfico", () => {
     expect(visible.checked).toBe(true);
     fireEvent.click(visible);
     await waitFor(() => expect(actions.photoSharing).toHaveBeenCalledWith(photo.id, false));
+  });
+  it("dentro del visor, tocar la foto abre el visor y «Opciones» abre la hoja de la foto", async () => {
+    const managed = { ...detail, photos: [{ ...photo, shareWithProfile: true }] };
+    render(<PhotoViewerProvider photos={managed.photos} title={managed.title} moments={managed.moments}><ExperienceGallery experience={managed} /></PhotoViewerProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "openPhoto" }));
+    fireEvent.click(screen.getByRole("button", { name: "viewer.options" }));
+    expect(screen.getByRole("dialog", { name: "viewer.optionsTitle" })).toBeTruthy();
+    expect(within(screen.getByRole("dialog", { name: "viewer.optionsTitle" })).getByRole("checkbox", { name: "sharePhotoCreator" })).toBeTruthy();
   });
   it("no muestra el permiso ni las acciones de autor en una foto ajena sin permiso de gestión", () => {
     render(<ExperienceGallery experience={{ ...detail, photos: [{ ...photo, isAuthor: false, canManage: false, authorId: null }] }} />);
