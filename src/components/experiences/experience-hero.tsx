@@ -16,6 +16,7 @@ export function ExperienceHero({ experience: e, actions }: { experience: Experie
   const ref = useRef<HTMLElement>(null), [past, setPast] = useState(false);
   const kind = e.moments[0]?.kind ?? "other";
   const cover = e.coverPhotoId && e.photos.some(p => p.id === e.coverPhotoId) ? e.coverPhotoId : null;
+  const first = cover ?? e.photos[0]?.id ?? null;
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -29,20 +30,21 @@ export function ExperienceHero({ experience: e, actions }: { experience: Experie
       <div className="relative h-[min(60svh,125vw)] bg-surface-muted md:aspect-video md:h-auto">
         {cover
           ? <button type="button" aria-label={t("hero.openPhotos", { name: e.title })} className="absolute inset-0 block h-full w-full" onClick={event => viewer?.open(cover, event.currentTarget)}>
-              <Image src={`/api/experience-photos/${cover}`} alt="" fill unoptimized priority className={`object-cover ${styles.heroImage}`} sizes="(min-width:1024px) 60vw, 100vw" />
+              <Image src={`/api/experience-photos/${cover}`} alt="" fill unoptimized preload className={`object-cover ${styles.heroImage}`} sizes="(min-width:1024px) 60vw, 100vw" />
             </button>
           : <ExperienceArtwork kind={kind} className="absolute inset-0 h-full w-full" />}
         <div aria-hidden className={`pointer-events-none absolute inset-0 bg-black opacity-0 ${styles.heroVeil}`} />
-        {/* Degradado opaco bajo el texto: el contraste no depende del color de la foto. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-background from-35% via-background/80 to-transparent" />
-        <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-          <Link href="/experiencias" className={`inline-flex min-h-11 items-center gap-2 px-3 text-sm ${chip}`}><ArrowLeftIcon aria-hidden className="h-4 w-4" />{t("back")}</Link>
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+          <Link href="/experiencias" className={`pointer-events-auto inline-flex min-h-11 items-center gap-2 px-3 text-sm ${chip}`}><ArrowLeftIcon aria-hidden className="h-4 w-4" />{t("back")}</Link>
           <div className="flex items-center gap-2">
-            {cover && <button type="button" aria-label={t("hero.openPhotos", { name: e.title })} className={`min-h-11 px-3 text-sm tabular-nums ${chip}`} onClick={event => viewer?.open(cover, event.currentTarget)}>{t("hero.photoCount", { count: e.photos.length })}</button>}
-            {actions && <div className={chip}>{actions}</div>}
+            {first && <button type="button" className={`pointer-events-auto min-h-11 px-3 text-sm tabular-nums ${chip}`} onClick={event => viewer?.open(first, event.currentTarget)}>{t("hero.photoCount", { count: e.photos.length })}</button>}
+            {actions && <div className={`pointer-events-auto ${chip}`}>{actions}</div>}
           </div>
         </div>
-        <div className="absolute inset-x-0 bottom-0 space-y-2 p-4 sm:p-6">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0">
+          {/* Fundido decorativo sobre un bloque sólido: el contraste del texto no depende de la foto. */}
+          <div aria-hidden className="h-16 bg-gradient-to-t from-background to-transparent" />
+          <div className="pointer-events-auto space-y-2 bg-background px-4 pb-4 sm:px-6 sm:pb-6">
           <div className="flex flex-wrap items-center gap-2 text-xs text-foreground-soft">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-1.5"><ExperienceKindIcon kind={kind} className="h-3.5 w-3.5" />{e.shape === "trip" ? t("trip") : t(`kinds.${kind}`)}</span>
             <span className="inline-flex items-center gap-1.5"><span aria-hidden className={`h-1.5 w-1.5 rounded-full ${e.state === "lived" ? "bg-green" : e.state === "cancelled" ? "bg-status-dropped" : "bg-gold"}`} />{t(`states.${e.state}`)}</span>
@@ -51,6 +53,7 @@ export function ExperienceHero({ experience: e, actions }: { experience: Experie
           <h1 className="break-words font-serif text-3xl font-semibold leading-tight lg:text-4xl">{e.title}</h1>
           {e.shape === "single" && e.moments[0]?.placeLabel && <p className="text-sm text-foreground-soft">{e.moments[0].placeLabel}</p>}
           <ExperienceRating rating={e.rating} size="md" />
+          </div>
         </div>
       </div>
     </header>

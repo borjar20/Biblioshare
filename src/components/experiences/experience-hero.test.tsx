@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { ExperiencePhoto } from "@/lib/experiences/types";
+import type { ExperienceDetail, ExperiencePhoto } from "@/lib/experiences/types";
 import { ExperienceHero } from "./experience-hero";
 import { ExperiencePhotoStrip } from "./experience-photo-strip";
 import { PhotoViewerProvider } from "./experience-photo-viewer";
@@ -18,7 +18,7 @@ beforeAll(() => {
 afterEach(cleanup);
 const photo = (id: string): ExperiencePhoto => ({ id, momentId: null, mimeType: "image/png", createdAt: "2026-10-03T10:00:00Z", shareWithProfile: true, authorId: null, authorName: null, canManage: false, isAuthor: false });
 const withPhotos = (n: number) => ({ ...detailFixture({}), coverPhotoId: "p1", photos: Array.from({ length: n }, (_, i) => photo(`p${i + 1}`)) });
-const mount = (e: ReturnType<typeof withPhotos>) => render(withIntl(<PhotoViewerProvider photos={e.photos} title={e.title} moments={e.moments}><ExperienceHero experience={e} /><ExperiencePhotoStrip experience={e} /></PhotoViewerProvider>));
+const mount = (e: ExperienceDetail) => render(withIntl(<PhotoViewerProvider photos={e.photos} title={e.title} moments={e.moments}><ExperienceHero experience={e} /><ExperiencePhotoStrip experience={e} /></PhotoViewerProvider>));
 
 describe("portada a sangre", () => {
   it("sin fotos no ofrece abrir el visor ni pinta tira", () => {
@@ -41,6 +41,13 @@ describe("portada a sangre", () => {
     expect(screen.getByText("+2")).toBeTruthy();
     fireEvent.click(thumbs[1]);
     expect(screen.getByText("3 / 7")).toBeTruthy();
+  });
+  it("con fotos pero sin portada deja la ilustración y el contador abre el visor", () => {
+    const e = { ...withPhotos(2), coverPhotoId: null };
+    mount(e);
+    expect(screen.queryByRole("button", { name: "Ver fotos de Madrid" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "2 fotos" }));
+    expect(screen.getByText("1 / 2")).toBeTruthy();
   });
   it("muestra la franja del título cuando la portada sale de pantalla", () => {
     mount(withPhotos(1));
