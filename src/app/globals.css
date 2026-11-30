@@ -1281,3 +1281,8 @@ body {
 button.home-draw-tile { font:inherit; color:inherit; cursor:pointer; text-align:left; }
 /* Con la partida abierta no hay dos mascotas en pantalla. */
 html[data-sorteo-open] [data-testid="pet-companion"] { display:none; }
+
+/* Detalle de experiencia: respuesta al marcar y franja del título (≤ 300 ms). */
+@keyframes xp-pulse { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes xp-ribbon { 0% { transform: scale(.85); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes xp-fade { from { opacity: 0; } to { opacity: 1; } }

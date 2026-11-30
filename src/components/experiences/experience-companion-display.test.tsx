@@ -134,3 +134,19 @@ describe("acompañantes de la tarjeta del feed", () => {
     expect(screen.getByText(/^Con /).textContent).toBe("Con Acompañante");
   });
 });
+
+describe("visitante fuera del grupo", () => {
+  const outsider: Detail = { ...experience, viewerId: "visitante", audience: "profile", canContribute: false, participants: [],
+    author: { username: "alba", displayName: "Alba", avatarUrl: null } };
+  it("ve de quién es el recuerdo y no una caja de acompañantes vacía", () => {
+    render(<NextIntlClientProvider locale="es" messages={messages}><ExperienceDetail experience={outsider} /></NextIntlClientProvider>);
+    expect(screen.getAllByRole("link", { name: /Recuerdo de Alba/ })[0].getAttribute("href")).toBe("/u/alba");
+    expect(screen.queryByText("Recuerdo personal")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Acompañantes" })).toBeNull();
+  });
+  it("la autora sigue viendo su caja de acompañantes aunque esté sola", () => {
+    render(<NextIntlClientProvider locale="es" messages={messages}><ExperienceDetail experience={{ ...experience, viewerId: "alba", canEdit: true, participants: [organizer] }} /></NextIntlClientProvider>);
+    expect(screen.getByRole("heading", { name: "Acompañantes" })).toBeTruthy();
+    expect(screen.getByText("Recuerdo personal")).toBeTruthy();
+  });
+});

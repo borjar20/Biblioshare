@@ -8,6 +8,8 @@ export type AttendanceState = "planned" | "attended" | "skipped";
 export type ExperienceError = "unauthenticated" | "forbidden" | "not_found" | "invalid" | "conflict" | "limit" | "too_large" | "unsupported_image" | "unknown";
 export type ExperienceResult<T> = { ok: true; data: T } | { ok: false; error: ExperienceError };
 export const EXPERIENCE_LIMITS = { title: 160, place: 240, guest: 80, moments: 50, participants: 30, photos: 40, photoBytes: 2 * 1024 * 1024, reviewBody: 4000, placeToken: 2048 } as const;
+/** Mismo límite que posts_body_check. */
+export const EXPERIENCE_POST_BODY_MAX=2000;
 export interface CreateExperienceInput {
   title: string;
   state: "planned" | "lived";
@@ -83,6 +85,8 @@ export interface ExperienceDetail extends ExperiencePreview {
   publicationId:string|null;
   interactionTargetId:string|null;
   reviews: ExperienceReview[];
+  /** Quién creó el recuerdo, solo para quien no es del grupo (null para el grupo). */
+  author?: { username: string; displayName: string | null; avatarUrl: string | null } | null;
 }
 export interface ExperienceFilters {
   state?: ExperienceState | "all";

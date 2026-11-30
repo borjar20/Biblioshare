@@ -112,7 +112,7 @@ test("collapsed optional details survive creation, editing and contextual audien
     expect(await (await experienceRest(`experiences?id=eq.${id}&select=title,shape,state,audience,starts_on,ends_on`)).json()).toEqual([{title,shape:"single",state:"lived",audience:"profile",starts_on:"2026-11-05",ends_on:"2026-11-06"}]);
     expect(await (await experienceRest(`posts?anchor_type=eq.experience&anchor_id=eq.${id}&select=id`)).json()).toEqual([]);
     await sharing.press("Escape");
-    const row=page.locator("li").filter({has:page.getByRole("heading",{level:3,name:title,exact:true})});
+    const row=page.locator("article").filter({has:page.getByRole("heading",{level:3,name:title,exact:true})});
     await row.getByRole("button",{name:"Editar momento",exact:true}).click();
     const momentSheet=page.getByRole("dialog",{name:"Editar momento",exact:true});
     await expect(momentSheet.getByLabel("Lugar",{exact:true})).toBeHidden();

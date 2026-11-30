@@ -296,6 +296,20 @@
     "actions": "Acciones del anuncio"
   },
   "experiences": {
+    "facts": { "when": "Cuándo", "where": "Dónde", "photos": "Fotos", "with": "Con", "by": "De", "memory": "Recuerdo", "personal": "Personal" },
+    "story": {
+      "participation": "Tu participación",
+      "identity": "Tu identidad",
+      "participationCount": "Tu participación · {count} de {total} momentos",
+      "attended": "Fui",
+      "missed": "No fui",
+      "unknown": "¿Fuiste?",
+      "attendanceLabel": "Tu asistencia a {name}: {state}",
+      "reviews": "Ver reseñas ({count})",
+      "hideReviews": "Ocultar reseñas",
+      "writeReview": "Reseñar",
+      "you": "Tú"
+    },
     "album": {
       "captureIntro": "Empieza por lo que vas a vivir. Las personas y las fotos llegan después.",
       "chooseKind": "¿Qué vas a vivir?",
@@ -311,6 +325,7 @@
       "photoPreview": "Vista previa de la foto elegida",
       "photoFormat": "JPEG, PNG o WebP. Hasta 2 MiB.",
       "photoPrivacy": "Empieza visible solo dentro del grupo. Mostrarla en tu perfil es una decisión aparte.",
+      "photoPrivacyCreator": "Se verá donde se vea el recuerdo. Puedes ocultarla después para dejarla solo en el grupo.",
       "photoAssociation": "¿A qué momento pertenece?",
       "startPrompt": "¿Qué te apetece vivir?",
       "startHint": "Empieza por el plan. Las personas y las fotos llegan después.",
@@ -336,6 +351,13 @@
     "unpublish": "Quitar publicación del feed",
     "viewPublication": "Ver publicación",
     "publishAudienceHint": "Elige «Quien pueda ver mi perfil» para compartir en el feed.",
+    "publicationPhotos": "Fotos que se verán",
+    "publicationPhotosHint": "Tus fotos se ven donde se ve el recuerdo. Desmarca las que quieras dejar solo en el grupo. Las de tus acompañantes las comparte cada uno.",
+    "publicationPhotoToggle": "Mostrar tu foto {n} en la publicación",
+    "publicationPhotosCount": "{count, plural, =0 {Ninguna foto: se verá la ilustración del recuerdo.} one {# foto elegida} other {# fotos elegidas}}",
+    "publicationText": "Texto de la publicación",
+    "publicationTextPlaceholder": "Opcional. Cuenta algo de este recuerdo.",
+    "savePhotos": "Guardar fotos",
     "sharedMemory": "Compartió una experiencia",
     "reviews": {
       "title": "Reseñas",
@@ -380,6 +402,8 @@
     "photoHint": "JPEG, PNG o WebP. Hasta 2 MiB. Empieza visible solo dentro del grupo.",
     "sharePhoto": "Mostrar esta foto en el perfil",
     "sharePhotoHint": "Compartir la foto no muestra tu identidad si no has dado permiso para aparecer.",
+    "sharePhotoCreator": "Visible donde se vea el recuerdo",
+    "sharePhotoHintCreator": "Tus fotos siguen la visibilidad del recuerdo. Desmárcala para dejarla solo en el grupo.",
     "photoActions": "Acciones de la foto",
     "cover": "Portada",
     "setCover": "Usar como portada",
@@ -390,6 +414,25 @@
     "generalGallery": "Galería general",
     "emptyGallery": "Las fotos que compartáis aparecerán aquí.",
     "openPhoto": "Abrir foto completa",
+    "side": { "label": "Sobre este recuerdo", "rating": "Nota del recuerdo" },
+    "hero": {
+      "openPhotos": "Ver fotos de {name}",
+      "photoCount": "{count, plural, one {# foto} other {# fotos}}",
+      "backToTop": "Volver al principio de {name}",
+      "allPhotos": "Ver las {count} fotos"
+    },
+    "strip": {
+      "open": "Ver foto {index} de {total}"
+    },
+    "viewer": {
+      "title": "Fotos de {name}",
+      "counter": "{index} / {total}",
+      "previous": "Foto anterior",
+      "next": "Foto siguiente",
+      "close": "Cerrar",
+      "options": "Opciones",
+      "optionsTitle": "Opciones de la foto"
+    },
     "outsidePhotos": "Fotos fuera de un grupo",
     "outsidePhotoHint": "Puedes eliminar tus aportaciones aunque hayas dejado de tener acceso al recuerdo.",
     "ownPhotoAlt": "Tu foto del {date}",
@@ -484,6 +527,7 @@
     "with": "Con {names}",
     "noDate": "Sin fecha",
     "personal": "Recuerdo personal",
+    "memoryBy": "Recuerdo de <strong>{name}</strong>",
     "emptyTitle": "Tu próxima experiencia empieza aquí",
     "emptyMessage": "Guarda una salida o un plan. Puedes añadir fotos, momentos y acompañantes después.",
     "filteredEmpty": "No hay experiencias con estos filtros",

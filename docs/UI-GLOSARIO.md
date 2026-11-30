@@ -89,13 +89,25 @@ y «El recorrido» organizan la experiencia y sus momentos; «álbum» describe 
 presentación de las fotos, sin introducir otro contenedor de datos. La creación
 empieza por «¿Qué vas a vivir?» y el nombre; «Añadir fecha o lugar» permite ampliar
 los detalles. «Fechas y privacidad» reúne esos ajustes dentro del recuerdo y
-«Tu participación» agrupa la presencia y las decisiones personales.
+«Tu participación» es la hoja que agrupa la presencia y las decisiones personales (ver el detalle de la experiencia, más abajo).
 **Vivida** sigue siendo el estado de la experiencia y **Fui** la presencia de cada
 persona en un momento: elegir uno no confirma el otro. «Visible dentro del
 recuerdo» y «Visible en el perfil según cada permiso» describen la audiencia sin
 sustituir el consentimiento individual de identidad y fotos. «Revisar mis
 participaciones» y «Revisar mis fotos» mantienen el acceso a la gestión de
 aportaciones propias cuando ya no se puede abrir el recuerdo.
+
+En «Compartir el recuerdo», **Fotos que se verán** lista las fotos propias. Las de quien
+crea el recuerdo vienen marcadas; desmarcar una la deja solo en el grupo. En la galería,
+esa casilla se llama «Visible donde se vea el recuerdo» para el creador y «Mostrar esta
+foto en el perfil» para los acompañantes. **Texto de la publicación** es opcional y
+solo se escribe al publicar. En el feed, el texto va encima de la tarjeta y la tarjeta
+solo enseña fotos compartidas, en el mismo mosaico que los momentos del relato: tocar una
+foto abre el visor allí mismo, sin «Opciones»; el resto de la tarjeta lleva al recuerdo.
+Las tarjetas de **Experiencias** (hub) y de la pestaña del perfil usan el mismo mosaico con
+las mismas fotos compartidas (la portada si no hay ninguna), pero toda la tarjeta es un
+enlace al recuerdo y no abre el visor. Un viaje nombra bajo el título sus tres primeros
+momentos («MIKU EXPO · Cena · Museo · +2»), también en el feed.
 
 Delta 2026-10-04, reseñas de momentos en feed y perfil: la cabecera de un post de
 reseña dice «reseñó {momento}» (en minúscula, tras el nombre de quien escribe) en
@@ -134,6 +146,49 @@ muestran la media visible en dots con «N reseñas» solo cuando hay alguna. En 
 Avisos: «{nombre} reseñó un momento de una experiencia» (solo al grupo; el texto de la
 reseña no viaja en el aviso). Moderación: el tipo de contenido se llama «Reseña de
 experiencia».
+
+Detalle de la experiencia (2026-11-30): la página abre con la **portada** a sangre, con el título
+y los metadatos sobre fondo sólido, y el contador «N fotos», que abre el **visor**; sin
+portada, la ilustración sigue como portada y el contador abre la primera foto. Bajo ella,
+la tira de miniaturas (sin la portada; cuatro en móvil y seis desde tablet, con «+N» en la
+última) y el relato. Bajo la portada, el grupo ve «Con {nombres}» o «Recuerdo personal»;
+quien no es del grupo ve **«Recuerdo de {autora}»**, con enlace a su perfil, y la caja
+«Acompañantes» solo aparece si hay alguien que mostrar. Al salir la portada
+de pantalla aparece la franja «Volver al principio de {título}». El visor es a pantalla
+completa: se pasa con deslizar, flechas o botones, se cierra con Esc o arrastrando hacia
+abajo, y su botón «Opciones» abre **«Opciones de la foto»** (la gestión de una foto:
+portada, perfil, quitar). En el relato, una experiencia de un solo momento no lleva línea
+de tiempo ni repite el título, la fecha y el lugar de la portada (y, fuera del grupo, si el
+momento no tiene fotos, nota ni reseñas, no sale «El recuerdo»); una escapada sí. Cada momento muestra su marca de presencia («✓ Fui», «No fui»,
+«Por confirmar» mientras la experiencia no está vivida y «¿Fuiste?» una vez vivida), que
+abre «Tu participación» en ese momento, junto a su título el indicador **«Mi momento»** si
+es tu favorito, un mosaico con sus fotos, la
+nota media, la reseña destacada (la propia con texto; si no, la más reciente con texto,
+con su autor o «Tú») y «Reseñar» cuando quien mira puede escribir la suya. **Ver reseñas
+(N)** despliega la lista completa, donde viven «Compartir fuera del grupo» y «Publicar en
+tu actividad» de la reseña propia. **«Tu participación»** es la hoja con dos partes:
+**Tu identidad** (la casilla «Mostrar mi participación en el perfil», que ya no está en la
+barra lateral) y, por cada momento, «Fui», «No fui» o «Por confirmar» y «Mi momento». Ahí
+también se ve la asistencia de los demás acompañantes y, para el creador, la de sus
+invitados, y los «Momento de {nombre}» (el favorito de otra persona), que ya no salen en el
+relato. Quien no participa en la experiencia ya no ve quién asistió ni qué momento eligió
+cada uno. En el editor siguen «Añadir momento» y las acciones de cada momento.
+
+Detalle de la experiencia en escritorio (2026-11-30): desde 1024 px la cabecera es un
+**mosaico** de 440 px: la portada a la izquierda, con el título encima, y hasta cuatro
+miniaturas a la derecha («Ver foto N de M»); si hay más de cuatro, la cuarta dice «Ver las N
+fotos» y abre el visor. Con el mosaico la tira de miniaturas desaparece (en móvil y tablet
+sigue igual). Desde 768 px, bajo la cabecera, una **ficha** de datos: «Cuándo», «Dónde»,
+«Fotos» y, según quién mira, «Con» (el grupo), «De» (quien no es del grupo) o «Recuerdo» con
+«Personal»; omite las casillas sin dato. La barra lateral pasa a ser una sola tarjeta,
+**«Sobre este recuerdo»**, que desde 1024 px se queda fija al bajar, por debajo de la franja
+«Volver al principio»: la nota del recuerdo, los acompañantes, «Tu participación», «Marcar
+como vivida» («Lo vivimos»), «Compartir el recuerdo» y «Reportar experiencia», según quién
+mira; «Tu participación» y «Lo vivimos» están en la tarjeta solo desde 1024 px y por debajo
+siguen donde estaban (tras la línea de autoría y al final del relato). Sin nada que mostrar,
+la tarjeta no existe. En móvil cierra la página bajo el relato. Desde 768 px el contador
+«N fotos» de la portada desaparece (lo ofrece la casilla «Fotos» de la ficha) y, desde 1024 px,
+la galería completa pasa a cuatro columnas sin foto destacada.
 
 Delta 2026-10-03, navegación de la app: **Inicio**, **Biblioteca**,
 **Experiencias**, **Comunidad** y **Buscar** son las entradas principales.

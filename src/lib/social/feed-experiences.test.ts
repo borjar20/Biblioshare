@@ -52,3 +52,11 @@ it("maps a review post in post detail too",async()=>{
   const detail=await getPostEvent(sb.client,null,"p5");
   expect(detail?.event).toHaveProperty("review.momentTitle","Concierto");
 });
+it("attaches the shared photos to each experience post, cover first as the RPC returns them",async()=>{
+  const sb=fakeSupabase({posts:[{id:"xp",author_id:FAKE_ACTOR_ID,kind:"experience",anchor_type:"experience",anchor_id:root,created_at:"2026-10-02T11:00:00Z"}],experiences:[rootRow],experienceFeedPhotos:[{experienceId:root,id:"cover"},{experienceId:root,id:"second"},{experienceId:"other",id:"x"}]});
+  const entry=(await getFeed(sb.client,"viewer",{})).events[0];if(entry?.source!=="experience")throw new Error("Wrong source");
+  expect(entry.event.photoIds).toEqual(["cover","second"]);
+  const bare=fakeSupabase({posts:[{id:"xp",author_id:FAKE_ACTOR_ID,kind:"experience",anchor_type:"experience",anchor_id:root,created_at:"2026-10-02T11:00:00Z"}],experiences:[rootRow]});
+  const plain=(await getFeed(bare.client,"viewer",{})).events[0];if(plain?.source!=="experience")throw new Error("Wrong source");
+  expect(plain.event.photoIds).toEqual([]);
+});

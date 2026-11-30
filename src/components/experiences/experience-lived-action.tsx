@@ -18,7 +18,7 @@ export function ExperienceLivedAction({experience:e}:{experience:ExperienceDetai
   if(!e.canEdit||((e.state!=="planned"||lived)&&step==="closed")) return null;
   const first=e.moments.find(m=>checked.includes(m.id));
   return <>
-    {step==="closed"&&<Button className="min-h-11 self-start" disabled={pending} onClick={()=>{setError(null);start(async()=>{const r=await updateExperience(e.id,e.revision,{title:e.title,shape:e.shape,state:"lived",audience:e.audience,startsOn:e.startsOn,endsOn:e.endsOn});if(!r.ok) setError(r.error);else {setLived(true);setStep("attendance");}});}}>{t("lived.action")}</Button>}
+    {step==="closed"&&<Button className="min-h-11" disabled={pending} onClick={()=>{setError(null);start(async()=>{const r=await updateExperience(e.id,e.revision,{title:e.title,shape:e.shape,state:"lived",audience:e.audience,startsOn:e.startsOn,endsOn:e.endsOn});if(!r.ok) setError(r.error);else {setLived(true);setStep("attendance");}});}}>{t("lived.action")}</Button>}
     {error&&step==="closed"&&<div role="alert" className="space-y-2 text-sm text-status-dropped"><p>{t(`errors.${error}`)}</p>{error==="conflict"&&<Button variant="secondary" className="min-h-11" onClick={()=>router.refresh()}>{t("refresh")}</Button>}</div>}
     {step!=="closed"&&<SheetShell title={t("lived.title")} onClose={()=>{setStep("closed");router.refresh();}}>
       {step==="attendance"?<form className="space-y-4" onSubmit={event=>{event.preventDefault();setError(null);start(async()=>{for(const id of checked){const r=await setMomentAttendance(id,"attended");if(!r.ok){setError(r.error);return;}}setStep("done");router.refresh();});}}>

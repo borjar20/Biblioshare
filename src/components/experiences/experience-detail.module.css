@@ -1,0 +1,10 @@
+/* La portada se recoge al salir de pantalla. Sin soporte de animaciones ligadas al
+   scroll se queda quieta: no hay sustituto en JS a propósito. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .heroImage { animation: hero-recede linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    .heroVeil { animation: hero-veil linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  }
+}
+@keyframes hero-recede { to { transform: scale(1.08); } }
+@keyframes hero-veil { from { opacity: 0; } to { opacity: .55; } }

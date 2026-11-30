@@ -136,7 +136,13 @@ export async function getExperience(id:string):Promise<ExperienceDetail|null> {
     client.from("interaction_targets").select("id").eq("kind","experience").eq("source_id",id).maybeSingle(),
   ]);
   if(publication.error)throw publication.error;if(target.error)throw target.error;
-  return {...preview,viewerId,canEdit,canContribute:canEdit||(viewerId!==null&&preview.participants.some(p=>p.userId===viewerId&&p.invitationState==="accepted")),
+  const canContribute=canEdit||(viewerId!==null&&preview.participants.some(p=>p.userId===viewerId&&p.invitationState==="accepted"));
+  // Fuera del grupo el recuerdo solo se ve porque su creador lo compartió en su perfil (can_view_experience
+  // exige poder ver ese perfil), así que nombrarle no revela nada que el feed no enseñe ya.
+  const creator=canContribute ? null : await client.from("profile_identities").select("username,display_name,avatar_url").eq("user_id",root.creator_id).maybeSingle();
+  if(creator?.error) throw creator.error;
+  const author=creator?.data?.username ? {username:creator.data.username,displayName:creator.data.display_name,avatarUrl:creator.data.avatar_url} : null;
+  return {...preview,viewerId,canEdit,canContribute,author,
     publicationId:publication.data,interactionTargetId:target.data?.id??null,reviews,
     attendance:(attendance.data??[]).map(a=>({momentId:a.moment_id,participantId:a.participant_id,state:a.attendance_state as ExperienceDetail["attendance"][number]["state"]})),
     favorites:(favorites.data??[]).map(f=>({userId:f.user_id,momentId:f.moment_id})),
@@ -150,6 +156,17 @@ export async function getProfileExperiences(userId:string,filters:ExperienceFilt
   if(error)throw error;
   const rows=data??[],page=rows.slice(0,20),last=page.at(-1);
   return {items:await getExperiencePreviews(client,page),nextCursor:rows.length>20&&last?Buffer.from(JSON.stringify({createdAt:last.created_at,id:last.id})).toString("base64url"):null};
+}
+/** Fotos compartidas de cada experiencia (hasta 5, portada primero), las mismas que enseña el feed:
+ *  share_with_profile y visibles para quien mira. Alimenta el mosaico de las tarjetas del álbum. */
+export async function getExperienceSharedPhotos(experienceIds:string[]):Promise<Map<string,string[]>> {
+  const map=new Map<string,string[]>();
+  if(!experienceIds.length) return map;
+  const client=await createClient();
+  const {data,error}=await client.rpc("get_experience_feed_photos",{p_ids:experienceIds});
+  if(error) throw error;
+  for(const p of (data??[]) as {experienceId:string;id:string}[]) map.set(p.experienceId,[...(map.get(p.experienceId)??[]),p.id]);
+  return map;
 }
 /** Mejor reseña propia por experiencia para la pestaña del perfil: la de nota más alta, y a igualdad la más reciente.
  * Solo las que su autor decidió mostrar en el perfil (share_with_profile): la RLS dejaría ver al propio autor y al

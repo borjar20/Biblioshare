@@ -8426,3 +8426,117 @@ En «Valoraciones por episodio», el control «Información por episodio» alter
 La guía pública de episodios requiere elegir temporada y capítulo antes de mostrar su ficha. Las temporadas de más de 50 capítulos se consultan por tramos de 50 y permiten buscar por número o título en la temporada completa.
 
 La guía usa tarjetas de temporada y botones de episodio. La rejilla muestra una temporada a la vez en series con más de 10 temporadas, más de 100 capítulos o numeración de episodio superior a 50. Comparte con la guía la búsqueda y los tramos de 50.
+
+## 2026-11-30 — Recuerdos en el feed: el autor elige las fotos al publicar
+
+**Problema.** Un recuerdo compartido en el feed salía con la ilustración genérica aunque tuviera
+fotos: cada foto empieza visible solo dentro del grupo y nada al publicar lo mencionaba. El
+post tampoco admitía texto. Caso real: 9 fotos, ninguna con «Mostrar esta foto en el perfil».
+
+**Decisión.** La hoja «Compartir el recuerdo» muestra las fotos propias para marcar cuáles se
+verán. Al publicar, se aplica primero ese permiso, foto a foto, y después se crea el post con
+un texto opcional. Con la publicación hecha, se pueden cambiar las fotos sin republicar; el
+texto solo se escribe al crear el post. La tarjeta del feed usa solo fotos compartidas
+(`get_experience_feed_photos`): la portada si está compartida o, si no, la primera; luego una
+tira de hasta 4.
+
+**Descartado.** Que publicar compartiera la portada implícitamente, porque se saltaba en
+silencio el consentimiento por foto. Tampoco se muestran en el feed las fotos solo del grupo a
+los participantes: el autor ve la tarjeta tal como la verán sus seguidores. Las fotos de los
+acompañantes siguen dependiendo del permiso de cada uno.
+
+## 2026-11-30 — Cada persona gestiona sus fotos: las del creador siguen al recuerdo
+
+**Cambia** la entrada anterior del mismo día. Con «Quien pueda ver mi perfil», el creador ya
+ha decidido quién ve el recuerdo; pedirle además el permiso de cada foto repetía la decisión
+y dejó ocultas las 9 fotos de MIKU EXPO. Ahora las fotos del creador nacen con
+`share_with_profile=true` y siguen la audiencia del recuerdo, y se pueden ocultar una a una.
+La hoja de compartir las trae marcadas y sirve para dejar fuera las que no se quieran.
+
+**Se mantiene** que las fotos de un acompañante nacen solo para el grupo y solo su autor las
+comparte. Que heredaran la audiencia del creador sería decidir por otra persona sobre una foto
+suya, a menudo con su cara, y romper lo que prometía el aviso al subirla.
+
+**Backfill.** Las fotos existentes del creador pasan a `true`: no había forma de distinguir un
+«no» explícito del valor por defecto, y en prod eran 9 fotos de un único recuerdo.
+
+
+## 2026-11-30 — Detalle de experiencia: fotos primero, relato limpio y participación aparte
+
+**Decide** que `/experiencia/[id]` se lea como un álbum: portada a sangre, tira de fotos,
+visor a pantalla completa y un relato que cuenta, no que pide cosas. Spec:
+`docs/superpowers/specs/2026-11-30-experiencia-detalle-visual-design.md`.
+
+**La participación sale del relato.** Marcar «Fui» y «Mi momento» son decisiones de quien mira,
+no parte de lo que pasó. En el relato cada momento solo lleva una marca de presencia
+(«✓ Fui», «No fui», «¿Fuiste?») que abre la hoja «Tu participación» en ese momento. Así el
+relato es igual de limpio para el creador, un acompañante y un tercero. Un tercero pierde
+la asistencia y los favoritos que antes salían en línea: es dato de participación, no
+relato, y se decide así a propósito.
+
+**La lista de reseñas se monta al desplegar «Ver reseñas (N)», y «Reseñar» sigue a la vista.**
+La lista completa duplicaba texto y controles (compartir, publicar, denunciar) por cada
+momento aunque casi nadie la abre; el relato enseña solo la reseña destacada. «Reseñar» no
+se esconde en la lista porque es la acción que lleva a escribir (también desde «Reseñar
+ahora», que ancla en `#moment-…`) y no debe depender de desplegar nada.
+
+**La identidad se mueve a la hoja.** La casilla «Mostrar mi participación en el perfil»
+estaba en la barra lateral bajo otra sección también llamada «Tu participación»: dos cosas con
+el mismo nombre. Ahora hay un nombre y un lugar: la hoja «Tu participación», con «Tu
+identidad» arriba y los momentos debajo. El consentimiento no cambia, solo dónde se pide.
+
+**El movimiento es solo CSS y va bajo `motion-safe`.** Pulso al pasar a «Fui», cinta de «Mi
+momento», fundidos y portada ligada al scroll: sin librerías, ninguna pasa de 300 ms y quien
+pide movimiento reducido no ve nada decorativo. La franja «Volver al principio» sí aparece
+siempre: es navegación, no adorno.
+
+**El contador «N fotos» de la portada abre el visor también sin portada.** Con foto de
+portada el contador abre el visor en ella; sin portada, la portada sigue siendo la
+ilustración y el contador abre la primera foto. Es lo que permite al creador llegar al visor
+(y a «Opciones de la foto») sin haber elegido portada.
+
+**Verificación.** Los e2e de este detalle corren solo contra build de producción: en
+`next dev` la página no responde (#1634). Queda abierta la sospecha de un posible «conflict»
+al añadir dos momentos seguidos (#1636).
+
+## 2026-11-30 — El detalle de una experiencia nombra a su autora ante quien no es del grupo
+
+**Contexto.** Visto por otra cuenta, el detalle de un recuerdo cuya creadora no muestra su
+participación («Mostrar mi participación en el perfil» desactivado, el valor por defecto) no
+decía de quién era: la caja «Acompañantes» salía vacía y la línea «Recuerdo personal» parecía
+hablar de quien miraba.
+
+**Decisión.** Para quien no es del grupo (`canContribute=false`), `getExperience` lee la
+identidad del creador en `profile_identities` y el detalle muestra «Recuerdo de {nombre}» con
+enlace a su perfil. No se pide `share_identity`: fuera del grupo el recuerdo solo es visible si
+`audience='profile'` y `can_view_profile(creator_id)` sin bloqueo (`private.can_view_experience`),
+es decir, porque la creadora lo puso en su perfil, y el feed ya la enseña como autora.
+`share_identity` sigue decidiendo si aparece en la lista de acompañantes. La caja
+«Acompañantes» se oculta cuando no hay nadie visible y quien mira no puede añadir.
+
+## 2026-11-30 — Detalle de experiencia en escritorio: mosaico, ficha y tarjeta lateral
+
+**Contexto.** En escritorio el detalle de una experiencia era una columna estrecha de móvil con
+una barra lateral que, para quien no era del grupo, salía casi vacía, y la cabecera existía dos
+veces (portada con título en móvil, otra distinta en escritorio).
+
+**Decisión.**
+- **Una sola cabecera responsive** en lugar de dos: desde `lg` es un mosaico de 440 px (portada
+  con el título encima y hasta cuatro miniaturas); por debajo es la portada de siempre.
+- **Una fila de datos («ficha») sustituye a la línea «Con…» desde `md`:** «Cuándo», «Dónde»,
+  «Fotos» y «Con» / «De» / «Recuerdo». Bajo `md` sigue la línea de siempre.
+- **Una tarjeta lateral («Sobre este recuerdo») sustituye al `aside`.** El motivo: la columna
+  estaba vacía para quien no es del grupo; reunir nota, acompañantes y acciones en una caja fija
+  da algo que enseñar y se omite entera si no hay nada.
+- **«Tu participación» y «Lo vivimos» viven en la tarjeta solo desde `lg`** y bajo `lg` siguen en
+  su sitio (tras la línea de autoría y al final del relato), con `lg:hidden` / `hidden lg:block`:
+  dos instancias, nunca visibles a la vez, para que en móvil las acciones del creador y del grupo
+  no queden hundidas al final de la página.
+- **Regla de título largo:** más de 48 caracteres baja el `h1` a `lg:text-3xl` con
+  `line-clamp-4`, para que quepa en la portada de 440 px.
+- **La comprobación a 390 px es estructural:** las miniaturas del mosaico y la tira muestran las
+  mismas fotos, así que los ids pedidos no delatan una descarga de más; el e2e comprueba que son
+  `loading="lazy"` dentro de un bloque `display:none` y que solo se piden la portada y la tira.
+
+**Consecuencias.** No cambia el modelo de datos ni la RLS. Detalle y ajustes de la
+implementación en `docs/superpowers/specs/2026-11-30-experiencia-escritorio-design.md`.

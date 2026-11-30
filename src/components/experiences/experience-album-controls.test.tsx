@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ExperienceDetail, ExperiencePhoto } from "@/lib/experiences/types";
 import { MomentAttendance } from "./moment-attendance";
 import { ExperienceFiltersBar } from "./experience-filters";
 import { ExperienceGallery } from "./experience-gallery";
+import { PhotoViewerProvider } from "./experience-photo-viewer";
 import { ExperiencePublication } from "./experience-publication";
 
 const actions = vi.hoisted(() => ({
@@ -32,6 +33,10 @@ const detail: ExperienceDetail = {
   moments: [moment], participants: [own], viewerId: "viewer", canEdit: true, canContribute: true,
   attendance: [{ momentId: moment.id, participantId: own.id, state: "planned" }], favorites: [], photos: [photo], publicationId: null, interactionTargetId: null, rating: null, momentRatings: {}, reviews: [],
 };
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+});
 beforeEach(() => {
   vi.clearAllMocks();
   for (const action of [actions.attendance, actions.guestAttendance, actions.photoSharing, actions.cover, actions.deletePhoto, actions.publish, actions.unpublish, actions.updateExperience]) action.mockResolvedValue({ ok: true, data: {} });
@@ -84,8 +89,10 @@ describe("filtros secundarios", () => {
 });
 
 describe("álbum y consentimiento fotográfico", () => {
+  // Acompañante: su foto nace solo para el grupo y decide él si se muestra en el perfil.
+  const companion = { ...detail, canEdit: false };
   it("abre la foto antes de mostrar su permiso y comparte únicamente la fotografía propia elegida", async () => {
-    render(<ExperienceGallery experience={detail} />);
+    render(<ExperienceGallery experience={companion} />);
     expect(screen.queryByRole("checkbox", { name: "sharePhoto" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "openPhoto" }));
     const dialog = screen.getByRole("dialog");
@@ -94,10 +101,29 @@ describe("álbum y consentimiento fotográfico", () => {
     expect(actions.publish).not.toHaveBeenCalled();
   });
   it("actualiza el permiso de una foto abierta cuando llega la revisión nueva del servidor", () => {
-    const view = render(<ExperienceGallery experience={detail} />);
+    const view = render(<ExperienceGallery experience={companion} />);
     fireEvent.click(screen.getByRole("button", { name: "openPhoto" }));
-    view.rerender(<ExperienceGallery experience={{ ...detail, photos: [{ ...photo, shareWithProfile: true }] }} />);
+    view.rerender(<ExperienceGallery experience={{ ...companion, photos: [{ ...photo, shareWithProfile: true }] }} />);
     expect((within(screen.getByRole("dialog")).getByRole("checkbox", { name: "sharePhoto" }) as HTMLInputElement).checked).toBe(true);
+  });
+  it("al creador le explica que su foto sigue la visibilidad del recuerdo y le deja ocultarla", async () => {
+    render(<ExperienceGallery experience={{ ...detail, photos: [{ ...photo, shareWithProfile: true }] }} />);
+    fireEvent.click(screen.getByRole("button", { name: "openPhoto" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).queryByRole("checkbox", { name: "sharePhoto" })).toBeNull();
+    expect(within(dialog).getByText("sharePhotoHintCreator")).toBeTruthy();
+    const visible = within(dialog).getByRole("checkbox", { name: "sharePhotoCreator" }) as HTMLInputElement;
+    expect(visible.checked).toBe(true);
+    fireEvent.click(visible);
+    await waitFor(() => expect(actions.photoSharing).toHaveBeenCalledWith(photo.id, false));
+  });
+  it("dentro del visor, tocar la foto abre el visor y «Opciones» abre la hoja de la foto", async () => {
+    const managed = { ...detail, photos: [{ ...photo, shareWithProfile: true }] };
+    render(<PhotoViewerProvider photos={managed.photos} title={managed.title} moments={managed.moments}><ExperienceGallery experience={managed} /></PhotoViewerProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "openPhoto" }));
+    fireEvent.click(screen.getByRole("button", { name: "viewer.options" }));
+    expect(screen.getByRole("dialog", { name: "viewer.optionsTitle" })).toBeTruthy();
+    expect(within(screen.getByRole("dialog", { name: "viewer.optionsTitle" })).getByRole("checkbox", { name: "sharePhotoCreator" })).toBeTruthy();
   });
   it("no muestra el permiso ni las acciones de autor en una foto ajena sin permiso de gestión", () => {
     render(<ExperienceGallery experience={{ ...detail, photos: [{ ...photo, isAuthor: false, canManage: false, authorId: null }] }} />);
@@ -130,7 +156,7 @@ describe("publicación contextual", () => {
     view.rerender(<ExperiencePublication experience={{ ...detail, audience: "profile", revision: 8 }} />);
     expect((screen.getByRole("button", { name: "publish" }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "publish" }));
-    await waitFor(() => expect(actions.publish).toHaveBeenCalledWith(detail.id));
+    await waitFor(() => expect(actions.publish).toHaveBeenCalledWith(detail.id, ""));
   });
   it("abre las opciones de compartir y exige audiencia de perfil sin cambiarla automáticamente", () => {
     render(<ExperiencePublication experience={detail} />);
@@ -145,6 +171,40 @@ describe("publicación contextual", () => {
     expect(actions.publish).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "publication" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "publish" }));
-    await waitFor(() => expect(actions.publish).toHaveBeenCalledWith(detail.id));
+    await waitFor(() => expect(actions.publish).toHaveBeenCalledWith(detail.id, ""));
+  });
+  it("comparte las fotos propias elegidas antes de publicar y manda el texto", async () => {
+    const other: ExperiencePhoto = { ...photo, id: "photo-2", authorId: "friend", authorName: "Ana", isAuthor: false, canManage: true };
+    render(<ExperiencePublication experience={{ ...detail, audience: "profile", photos: [photo, other] }} />);
+    fireEvent.click(screen.getByRole("button", { name: "publication" }));
+    // Solo se ofrecen las fotos propias: el permiso de la foto de Ana es suyo.
+    const toggles = screen.getAllByRole("button", { name: /^publicationPhotoToggle/ });
+    expect(toggles).toHaveLength(1);
+    fireEvent.click(toggles[0]);
+    expect(toggles[0].getAttribute("aria-pressed")).toBe("true");
+    fireEvent.change(screen.getByRole("textbox", { name: "publicationText" }), { target: { value: "  Qué noche  " } });
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "publish" }));
+    await waitFor(() => expect(actions.publish).toHaveBeenCalledWith(detail.id, "  Qué noche  "));
+    expect(actions.photoSharing).toHaveBeenCalledWith("photo-1", true);
+    expect(actions.photoSharing.mock.invocationCallOrder[0]).toBeLessThan(actions.publish.mock.invocationCallOrder[0]);
+  });
+  it("no publica si falla compartir una foto", async () => {
+    actions.photoSharing.mockResolvedValue({ ok: false, error: "forbidden" });
+    render(<ExperiencePublication experience={{ ...detail, audience: "profile" }} />);
+    fireEvent.click(screen.getByRole("button", { name: "publication" }));
+    fireEvent.click(screen.getByRole("button", { name: /^publicationPhotoToggle/ }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "publish" }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("errors.forbidden"));
+    expect(actions.publish).not.toHaveBeenCalled();
+  });
+  it("con la publicación hecha, cambia las fotos sin volver a publicar", async () => {
+    render(<ExperiencePublication experience={{ ...detail, audience: "profile", publicationId: "post-1", photos: [{ ...photo, shareWithProfile: true }] }} />);
+    fireEvent.click(screen.getByRole("button", { name: "publication" }));
+    expect(screen.queryByRole("textbox", { name: "publicationText" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "savePhotos" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^publicationPhotoToggle/ }));
+    fireEvent.click(screen.getByRole("button", { name: "savePhotos" }));
+    await waitFor(() => expect(actions.photoSharing).toHaveBeenCalledWith("photo-1", false));
+    expect(actions.publish).not.toHaveBeenCalled();
   });
 });

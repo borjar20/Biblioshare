@@ -204,7 +204,9 @@ type FeedEventDraft = Omit<FeedEvent, "interactionTarget" | "postId"> & {
   } | null;
 };
 
-export type ExperienceFeedEvent = Pick<FeedEvent,"id"|"postId"|"actorId"|"actorUsername"|"actorDisplayName"|"actorAvatarUrl"|"eventDate"|"orderDate"|"sortDate"|"interactionTarget"|"reactionCount"|"viewerReacted"|"commentCount"|"comments"|"reactions"|"viewerCanDelete"> & {kind:"experience";experience:ExperiencePreview;body:string|null;review:ExperienceFeedReview|null};
+export type ExperienceFeedEvent = Pick<FeedEvent,"id"|"postId"|"actorId"|"actorUsername"|"actorDisplayName"|"actorAvatarUrl"|"eventDate"|"orderDate"|"sortDate"|"interactionTarget"|"reactionCount"|"viewerReacted"|"commentCount"|"comments"|"reactions"|"viewerCanDelete"> & {kind:"experience";experience:ExperiencePreview;body:string|null;review:ExperienceFeedReview|null;
+  /** Fotos con «Mostrar en el perfil» que el lector puede ver, portada primero (máx. 5). Iguales para todos, también para el autor. */
+  photoIds:string[]};
 /** Reseña de momento de un post `experience_review` (kind del evento sigue siendo "experience"; `review` lo distingue). */
 export interface ExperienceFeedReview {id:string;momentId:string;momentTitle:string;rating:number|null;body:string|null}
 type ExperienceFeedDraft=Omit<ExperienceFeedEvent,"interactionTarget"|"postId"> & Pick<FeedEventDraft,"interactionTarget"|"postId">;
@@ -821,7 +823,14 @@ async function resolvePostDrafts(supabase:SupabaseServerClient,rows:PostRow[],re
     loadWrapUpShares(supabase,wraps),
   ]);
   if(roots.error)throw roots.error;if(actors.error)throw actors.error;if(reviews.error)throw reviews.error;
-  const previews=await getExperiencePreviews(supabase,roots.data??[]);
+  const rootIds=(roots.data??[]).map(r=>r.id);
+  const [previews,feedPhotos]=await Promise.all([
+    getExperiencePreviews(supabase,roots.data??[]),
+    rootIds.length?supabase.rpc("get_experience_feed_photos",{p_ids:rootIds}):Promise.resolve({data:[],error:null}),
+  ]);
+  if(feedPhotos.error)throw feedPhotos.error;
+  const photosByRoot=new Map<string,string[]>();
+  for(const p of (feedPhotos.data??[]) as {experienceId:string;id:string}[])photosByRoot.set(p.experienceId,[...(photosByRoot.get(p.experienceId)??[]),p.id]);
   const byId=new Map(previews.map(e=>[e.id,e])),byActor=new Map((actors.data??[]).map(a=>[a.user_id,a]));
   const reviewById=new Map(((reviews.data??[]) as ReviewRow[]).map(r=>[r.id,r]));
   const experiences:ExperienceFeedDraft[]=xp.flatMap(row=>{
@@ -832,7 +841,7 @@ async function resolvePostDrafts(supabase:SupabaseServerClient,rows:PostRow[],re
       const moment=experience.moments.find(m=>m.id===r.moment_id);if(!moment)return [];
       review={id:r.id,momentId:r.moment_id,momentTitle:moment.title,rating:r.rating,body:r.body};
     }
-    return [{id:`posts:${row.id}`,postId:row.id,kind:"experience",experience,body:row.body,review,actorId:row.author_id,actorUsername:actor.username,actorDisplayName:actor.display_name,actorAvatarUrl:actor.avatar_url,eventDate:row.created_at,orderDate:row.created_at,sortDate:row.created_at,interactionTarget:{targetType:"post",targetId:row.id,interactionTargetId:null},reactionCount:0,viewerReacted:false,commentCount:0,comments:[],reactions:emptyReactions()}];
+    return [{id:`posts:${row.id}`,postId:row.id,kind:"experience",experience,body:row.body,review,photoIds:photosByRoot.get(experience.id)??[],actorId:row.author_id,actorUsername:actor.username,actorDisplayName:actor.display_name,actorAvatarUrl:actor.avatar_url,eventDate:row.created_at,orderDate:row.created_at,sortDate:row.created_at,interactionTarget:{targetType:"post",targetId:row.id,interactionTargetId:null},reactionCount:0,viewerReacted:false,commentCount:0,comments:[],reactions:emptyReactions()}];
   });
   const wrapUps:WrapUpFeedDraft[]=wraps.flatMap(row=>{
     const summary=shares.get(row.anchor_id),actor=byActor.get(row.author_id);if(!summary||!actor?.username)return [];

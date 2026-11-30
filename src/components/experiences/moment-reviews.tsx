@@ -20,7 +20,7 @@ function ReviewBody({review}:{review:ExperienceReview}) {
   return <div className="space-y-1"><p className={`whitespace-pre-wrap break-words text-sm ${long&&!open?"line-clamp-4":""}`}>{review.body}</p>{long&&<button type="button" aria-expanded={open} className="min-h-11 text-xs underline underline-offset-4" onClick={()=>setOpen(v=>!v)}>{t(open?"reviews.readLess":"reviews.readMore")}</button>}</div>;
 }
 
-function ReviewSheet({moment:m,review,onClose}:{moment:ExperienceMoment;review?:ExperienceReview;onClose:()=>void}) {
+export function ReviewSheet({moment:m,review,onClose}:{moment:ExperienceMoment;review?:ExperienceReview;onClose:()=>void}) {
   const t=useTranslations("experiences"),router=useRouter(),id=useId();
   const [rating,setRating]=useState<number|null>(review?.rating??null),[body,setBody]=useState(review?.body??"");
   const [error,setError]=useState<ExperienceError|null>(null),[pending,start]=useTransition(),[confirmDelete,setConfirmDelete]=useState(false);
@@ -56,7 +56,7 @@ function OwnReviewControls({experience:e,review}:{experience:ExperienceDetail;re
   </div>;
 }
 
-export function MomentReviews({experience:e,moment:m}:{experience:ExperienceDetail;moment:ExperienceMoment}) {
+export function MomentReviews({experience:e,moment:m,hideWriteAction=false}:{experience:ExperienceDetail;moment:ExperienceMoment;hideWriteAction?:boolean}) {
   const t=useTranslations("experiences"),router=useRouter();
   const [editing,setEditing]=useState(false),[deleting,setDeleting]=useState(false),[deleteError,setDeleteError]=useState<ExperienceError|null>(null),[pending,start]=useTransition();
   const reviews=e.reviews.filter(r=>r.momentId===m.id),own=reviews.find(r=>r.isAuthor),others=reviews.filter(r=>!r.isAuthor);
@@ -71,7 +71,7 @@ export function MomentReviews({experience:e,moment:m}:{experience:ExperienceDeta
         ? <p className="text-xs text-muted-foreground">{t("reviews.needAttendance",{name:m.title})}</p>
         : own
           ? <article className="space-y-2 rounded-cover bg-surface-muted p-3"><div className="flex items-center justify-between gap-2">{own.rating!==null?<RatingDots value={own.rating} size="sm"/>:<span/>}<ActionMenu label={t("reviews.actions",{name:m.title})} items={[{key:"edit",label:t("reviews.edit"),onSelect:()=>setEditing(true)},{key:"delete",label:t("reviews.delete"),danger:true,onSelect:()=>{setDeleteError(null);setDeleting(true);}}]}/></div><ReviewBody review={own}/><OwnReviewControls experience={e} review={own}/></article>
-          : <Button variant="secondary" className="min-h-11" onClick={()=>setEditing(true)}>{t("reviews.write")}</Button>)}
+          : !hideWriteAction&&<Button variant="secondary" className="min-h-11" onClick={()=>setEditing(true)}>{t("reviews.write")}</Button>)}
     {others.length>0&&<ul className="space-y-3">{others.map(r=><li key={r.id} className="space-y-1.5"><div className="flex items-center gap-2"><UserAvatar name={authorName(r)} avatarUrl={r.authorAvatarUrl} size={24}/><span className="min-w-0 truncate text-sm font-medium">{authorName(r)}</span>{r.rating!==null&&<RatingDots value={r.rating} size="sm"/>}{e.viewerId&&<span className="ml-auto"><ReviewReport id={r.id}/></span>}</div><ReviewBody review={r}/></li>)}</ul>}
     {!own&&!others.length&&e.state==="lived"&&<p className="text-xs text-muted-foreground">{t("reviews.empty")}</p>}
     {editing&&<ReviewSheet moment={m} review={own} onClose={()=>setEditing(false)}/>}
