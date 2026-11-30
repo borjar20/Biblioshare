@@ -296,6 +296,10 @@
     "actions": "Acciones del anuncio"
   },
   "experiences": {
+    "story": {
+      "participation": "Tu participación",
+      "participationCount": "Tu participación · {count} de {total} momentos"
+    },
     "album": {
       "captureIntro": "Empieza por lo que vas a vivir. Las personas y las fotos llegan después.",
       "chooseKind": "¿Qué vas a vivir?",

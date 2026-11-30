@@ -8,11 +8,11 @@ import {SheetShell} from "@/components/saga/sheet-shell";
 import {setMomentAttendance,setGuestAttendance} from "@/lib/experiences/participant-actions";
 import type {ExperienceDetail,ExperienceMoment,ExperienceError,AttendanceState} from "@/lib/experiences/types";
 function AttendanceChoices({label,value,disabled,onChange}:{label:string;value:AttendanceState;disabled:boolean;onChange:(state:AttendanceState)=>void}) {
-  const t=useTranslations("experiences"),name=useId();
+  const t=useTranslations("experiences"),name=useId(),[pulse,setPulse]=useState<AttendanceState|null>(null);
   return <fieldset disabled={disabled} className="min-w-0"><legend className="mb-2 text-xs text-muted-foreground">{label}</legend>
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">{(["planned","attended","skipped"] as const).map(state=><label key={state} className="relative cursor-pointer">
-      <input type="radio" name={name} value={state} checked={value===state} onChange={()=>onChange(state)} className="peer sr-only"/>
-      <span className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-disabled:cursor-wait peer-disabled:opacity-60 ${value===state ? "border-foreground bg-foreground text-background" : "border-border bg-surface hover:bg-surface-muted"}`}>
+      <input type="radio" name={name} value={state} checked={value===state} onChange={()=>{setPulse(state);onChange(state);}} className="peer sr-only"/>
+      <span className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-disabled:cursor-wait peer-disabled:opacity-60 ${value===state ? "border-foreground bg-foreground text-background" : "border-border bg-surface hover:bg-surface-muted"}${value===state&&pulse===state&&state==="attended" ? " motion-safe:animate-[xp-pulse_220ms_ease-out]" : ""}`}>
         {value===state&&<CheckIcon aria-hidden className="h-3.5 w-3.5"/>}{t(`attendance.${state}`)}
       </span>
     </label>)}</div>
