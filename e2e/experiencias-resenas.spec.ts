@@ -71,7 +71,8 @@ test("unattending with a review asks to delete it",async({page})=>{
   await loginExperienceUser(page,organizer);
   await page.goto(`/experiencia/${id}`);
   await expect(page.getByText("Repetiría",{exact:true})).toBeVisible();
-  const skipped=page.getByRole("radiogroup",{name:/^Tu presencia en /}).getByRole("radio",{name:"No fui",exact:true});
+  await page.getByRole("button",{name:/^Tu participación/}).click();
+  const skipped=page.getByRole("dialog",{name:"Tu participación",exact:true}).getByRole("radiogroup",{name:/^Tu presencia en /}).getByRole("radio",{name:"No fui",exact:true});
   await skipped.focus();await skipped.press("Space");
   const confirm=page.getByRole("dialog",{name:"Borrar tu reseña",exact:true});
   await expect(confirm.getByText(/se borrará junto con su publicación/)).toBeVisible();

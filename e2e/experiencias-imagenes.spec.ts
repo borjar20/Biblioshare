@@ -32,7 +32,8 @@ test("photo URL honors consent, audience and blocks on every request",async({pag
     await sharing.press("Escape");
     await expect.poll(async()=> (await anon.request.get(`http://localhost:3000${url}`)).status()).toBe(200);
     await page.getByRole("button",{name:"Abrir foto completa",exact:true}).click();
-    const photoSheet=page.getByRole("dialog",{name:"Abrir foto completa",exact:true});
+    await page.getByRole("dialog",{name:`Fotos de ${EXPERIENCE_QA_PREFIX}Fotos con permiso`,exact:true}).getByRole("button",{name:"Opciones",exact:true}).click();
+    const photoSheet=page.getByRole("dialog",{name:"Opciones de la foto",exact:true});
     const visible=photoSheet.getByLabel("Visible donde se vea el recuerdo",{exact:true});
     await expect(visible).toBeChecked();
     // Ocultarla la deja solo en el grupo; volver a marcarla la devuelve.

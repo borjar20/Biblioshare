@@ -38,6 +38,8 @@ test("a published review reaches outsiders and disappears when sharing is withdr
     const identity=page.getByRole("checkbox",{name:"Mostrar mi participación en el perfil",exact:true});
     // Controlled checkboxes: they turn on once the refreshed projection agrees.
     await identity.click();await expect(identity).toBeChecked();
+    // Los controles de la reseña propia viven en la lista desplegable del momento.
+    await page.getByRole("button",{name:"Ver reseñas (1)",exact:true}).click();
     const share=page.getByRole("checkbox",{name:"Compartir fuera del grupo",exact:true});
     await share.click();await expect(share).toBeChecked();
     await page.getByRole("button",{name:"Publicar en tu actividad",exact:true}).click();
