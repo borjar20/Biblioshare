@@ -179,12 +179,12 @@ Detalle de la experiencia en escritorio (2026-11-30): desde 1024 px la cabecera 
 miniaturas a la derecha («Ver foto N de M»); si hay más de cuatro, la cuarta dice «Ver las N
 fotos» y abre el visor. Con el mosaico la tira de miniaturas desaparece (en móvil y tablet
 sigue igual). Desde 768 px, bajo la cabecera, una **ficha** de datos: «Cuándo», «Dónde»,
-«Fotos» y, según quién mira, «Con» (el grupo), «De» (quien no es del grupo) o «Recuerdo» con «Personal»; omite las casillas sin dato. La barra
-lateral pasa a ser una sola tarjeta, **«Sobre este recuerdo»**, que desde 1024 px se queda
-fija al bajar, por debajo de la franja «Volver al principio»: la nota del recuerdo, los
-acompañantes, «Tu participación», «Marcar como vivida» («Lo vivimos»), «Compartir el recuerdo»
-y «Reportar experiencia», según quién mira. Sin nada que mostrar, la tarjeta no existe.
-En móvil cierra la página bajo el relato.
+«Fotos» y, según quién mira, «Con» (el grupo), «De» (quien no es del grupo) o «Recuerdo» con
+«Personal»; omite las casillas sin dato. La barra lateral pasa a ser una sola tarjeta,
+**«Sobre este recuerdo»**, que desde 1024 px se queda fija al bajar, por debajo de la franja
+«Volver al principio»: la nota del recuerdo, los acompañantes, «Tu participación», «Marcar
+como vivida» («Lo vivimos»), «Compartir el recuerdo» y «Reportar experiencia», según quién
+mira. Sin nada que mostrar, la tarjeta no existe. En móvil cierra la página bajo el relato.
 
 Delta 2026-10-03, navegación de la app: **Inicio**, **Biblioteca**,
 **Experiencias**, **Comunidad** y **Buscar** son las entradas principales.

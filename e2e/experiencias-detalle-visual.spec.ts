@@ -110,11 +110,18 @@ test("the detail leads with the cover, tells the trip as a story and opens photo
         // La tarjeta fija sigue a la vista, no queda bajo la franja y su menú no se recorta.
         await page.evaluate(()=>window.scrollTo(0,0));
         await page.mouse.wheel(0,1500);
+        // El scroll es asíncrono: espera a que se estabilice al final de la página (la fixture
+        // solo da ~840 px de recorrido a 900 px de alto) y bien pasado el inicio de la tarjeta.
+        let lastY=-1;
+        await expect.poll(async()=>{const {y,max}=await page.evaluate(()=>({y:window.scrollY,max:document.documentElement.scrollHeight-window.innerHeight}));const stable=y===lastY&&y>500&&y>=max-1;lastY=y;return stable;},{intervals:[150],timeout:10000}).toBe(true);
         const card=page.getByRole("complementary",{name:"Sobre este recuerdo"});
         await expect(card).toBeInViewport();
         await expect(back).toBeVisible();
         const strip=await back.boundingBox(),box=await card.boundingBox();
         expect(box!.y,"la tarjeta queda bajo la franja «Volver al principio»").toBeGreaterThanOrEqual(strip!.y+strip!.height-1);
+        const stickyTop=await card.evaluate(el=>parseFloat(getComputedStyle(el).top));
+        expect(Number.isFinite(stickyTop),"la tarjeta tiene un top fijo (sticky)").toBe(true);
+        expect(Math.abs(box!.y-stickyTop),"la tarjeta está pegada en su posición sticky").toBeLessThanOrEqual(2);
         testInfo.annotations.push({type:`tarjeta ${viewport.width}px`,description:`top ${box!.y}, franja bottom ${strip!.y+strip!.height}`});
         await card.getByRole("button",{name:"Acciones de Lucía",exact:true}).click();
         const menu=page.getByRole("menu");
@@ -138,7 +145,6 @@ test("the detail leads with the cover, tells the trip as a story and opens photo
       page.off("request",onRequest);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
       const shot=testInfo.outputPath(`detalle-${viewport.width}.png`);await page.screenshot({path:shot,fullPage:true});await testInfo.attach(`Detalle ${viewport.width}px`,{path:shot,contentType:"image/png"});
-      if(process.env.DETALLE_SHOT_DIR&&viewport.width===1440) (await import("node:fs")).copyFileSync(shot,`${process.env.DETALLE_SHOT_DIR}/detalle-1440.png`);
     }
   } finally {await clearExperienceFixtures(owner.id);await deleteExperienceActor(owner);}
 });

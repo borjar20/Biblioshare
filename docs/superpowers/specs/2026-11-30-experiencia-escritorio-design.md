@@ -136,10 +136,11 @@ Ficha → relato (sin cambios) → galería completa (sin cambios). La línea «
 ## 7. Riesgos
 
 - **Imágenes en móvil:** las miniaturas del mosaico existen en el DOM en móvil; `loading="lazy"`
-  dentro de `display:none` evita la descarga en Chromium y Safari, pero se verifica en el e2e
-  que a 390 px solo se pide la portada.
+  dentro de `display:none` evita la descarga en Chromium y Safari. El e2e a 390 px lo comprueba
+  de forma estructural (miniaturas `lazy` dentro de un bloque `display:none`; solo se piden la
+  portada y las fotos de la tira); ver «Ajustes durante la implementación».
 - **Tarjeta fija más alta que la ventana:** con muchos acompañantes la tarjeta puede superar
-  la altura; lleva `lg:max-h-[calc(100svh-var(--topbar-h)-2rem)] lg:overflow-y-auto`.
+  la altura; lleva `lg:max-h-[calc(100svh-var(--topbar-h)-4.5rem)] lg:overflow-y-auto`.
 
 ## Ajustes durante la implementación
 
