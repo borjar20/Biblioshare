@@ -4870,6 +4870,7 @@ export type Database = {
         Returns: Json
       }
       get_experience_cover_photos: { Args: { p_ids: string[] }; Returns: Json }
+      get_experience_feed_photos: { Args: { p_ids: string[] }; Returns: Json }
       get_experience_orphan_photos: {
         Args: never
         Returns: {
@@ -4889,7 +4890,7 @@ export type Database = {
         Returns: boolean
       }
       admin_moderation_photo: { Args: { p_photo_id: string }; Returns: Json }
-      experience_publish: { Args: { p_id: string }; Returns: Json }
+      experience_publish: { Args: { p_body?: string; p_id: string }; Returns: Json }
       experience_report: {
         Args: { p_details?: string; p_id: string; p_reason: string }
         Returns: Json

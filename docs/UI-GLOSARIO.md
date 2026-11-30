@@ -97,6 +97,11 @@ sustituir el consentimiento individual de identidad y fotos. «Revisar mis
 participaciones» y «Revisar mis fotos» mantienen el acceso a la gestión de
 aportaciones propias cuando ya no se puede abrir el recuerdo.
 
+En «Compartir el recuerdo», **Fotos que se verán** lista las fotos propias. Marcar una
+equivale a «Mostrar esta foto en el perfil». **Texto de la publicación** es opcional y
+solo se escribe al publicar. En el feed, el texto va encima de la tarjeta y la tarjeta
+solo enseña fotos compartidas.
+
 Delta 2026-10-04, reseñas de momentos en feed y perfil: la cabecera de un post de
 reseña dice «reseñó {momento}» (en minúscula, tras el nombre de quien escribe) en
 vez de «Compartió una experiencia»; debajo de la tarjeta, la nota en dots y el texto

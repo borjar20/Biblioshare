@@ -8426,3 +8426,22 @@ En «Valoraciones por episodio», el control «Información por episodio» alter
 La guía pública de episodios requiere elegir temporada y capítulo antes de mostrar su ficha. Las temporadas de más de 50 capítulos se consultan por tramos de 50 y permiten buscar por número o título en la temporada completa.
 
 La guía usa tarjetas de temporada y botones de episodio. La rejilla muestra una temporada a la vez en series con más de 10 temporadas, más de 100 capítulos o numeración de episodio superior a 50. Comparte con la guía la búsqueda y los tramos de 50.
+
+## 2026-11-30 — Recuerdos en el feed: el autor elige las fotos al publicar
+
+**Problema.** Un recuerdo compartido en el feed salía con la ilustración genérica aunque tuviera
+fotos: cada foto empieza visible solo dentro del grupo y nada al publicar lo mencionaba. El
+post tampoco admitía texto. Caso real: 9 fotos, ninguna con «Mostrar esta foto en el perfil».
+
+**Decisión.** La hoja «Compartir el recuerdo» muestra las fotos propias para marcar cuáles se
+verán. Al publicar, se aplica primero ese permiso, foto a foto, y después se crea el post con
+un texto opcional. Con la publicación hecha, se pueden cambiar las fotos sin republicar; el
+texto solo se escribe al crear el post. La tarjeta del feed usa solo fotos compartidas
+(`get_experience_feed_photos`): la portada si está compartida o, si no, la primera; luego una
+tira de hasta 4.
+
+**Descartado.** Que publicar compartiera la portada implícitamente, porque se saltaba en
+silencio el consentimiento por foto. Tampoco se muestran en el feed las fotos solo del grupo a
+los participantes: el autor ve la tarjeta tal como la verán sus seguidores. Las fotos de los
+acompañantes siguen dependiendo del permiso de cada uno.
+

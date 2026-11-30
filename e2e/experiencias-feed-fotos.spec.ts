@@ -1,0 +1,58 @@
+import {test,expect} from "@playwright/test";
+import {clearExperienceFixtures,experienceActor,deleteExperienceActor,experienceRest,loginExperienceUser,EXPERIENCE_QA_PREFIX,setExperienceAudience} from "./support/experience-fixtures";
+test.use({actionTimeout:20_000});
+const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/a9sAAAAASUVORK5CYII=","base64");
+async function upload(page:import("@playwright/test").Page) {
+  const sheet=page.getByRole("dialog",{name:"Añadir foto",exact:true});
+  // En dev el primer clic puede llegar antes de hidratar: reintenta hasta que abra la hoja.
+  await expect(async()=>{await page.getByRole("button",{name:"Añadir foto",exact:true}).click();await expect(sheet).toBeVisible({timeout:3_000});}).toPass({timeout:60_000});
+  await sheet.getByLabel("Imagen",{exact:true}).setInputFiles({name:"recuerdo.png",mimeType:"image/png",buffer:png});
+  await expect(sheet.getByRole("img",{name:"Vista previa de la foto elegida",exact:true})).toBeVisible();
+  await sheet.getByRole("button",{name:"Subir foto",exact:true}).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+}
+// Caso real (2026-11-30): un recuerdo con 9 fotos salía en el feed con la ilustración genérica porque
+// ninguna foto tenía permiso de perfil, y el post no admitía texto.
+test("sharing a memory lets the author pick its photos and text, and the feed card shows exactly those",async({page,browser},testInfo)=>{
+  test.setTimeout(240_000);
+  const actors=[] as Awaited<ReturnType<typeof experienceActor>>[],contexts=[] as Awaited<ReturnType<typeof browser.newContext>>[];
+  try {
+    actors.push(await experienceActor("Flufli",true));actors.push(await experienceActor("Visitante del feed",true));
+    await clearExperienceFixtures(actors[0].id);await loginExperienceUser(page,actors[0]);
+    await page.goto("/experiencias/nueva");await page.getByRole("textbox",{name:"Nombre *",exact:true}).fill(`${EXPERIENCE_QA_PREFIX}MIKU EXPO`);
+    await page.getByRole("button",{name:"Guardar experiencia",exact:true}).click();await expect(page).toHaveURL(/\/experiencia\/[0-9a-f-]+$/);
+    const id=page.url().split("/").at(-1)!;
+    await upload(page);await upload(page);
+    const photos=await (await experienceRest(`experience_photos?experience_id=eq.${id}&select=id,share_with_profile&order=created_at`)).json() as {id:string;share_with_profile:boolean}[];
+    expect(photos.map(p=>p.share_with_profile)).toEqual([false,false]);
+
+    const sharing=await setExperienceAudience(page,"profile");
+    await expect(sharing.getByText("Fotos que se verán",{exact:true})).toBeVisible();
+    await expect(sharing.getByText("Ninguna foto: se verá la ilustración del recuerdo.",{exact:true})).toBeVisible();
+    await sharing.getByRole("button",{name:"Mostrar tu foto 2 en la publicación",exact:true}).click();
+    await expect(sharing.getByText("1 foto elegida",{exact:true})).toBeVisible();
+    await sharing.getByRole("textbox",{name:"Texto de la publicación",exact:true}).fill("Qué noche");
+    await page.setViewportSize({width:390,height:844});
+    const sheetShot=testInfo.outputPath("hoja-compartir.png");await page.screenshot({path:sheetShot});await testInfo.attach("Hoja de compartir",{path:sheetShot,contentType:"image/png"});
+    await sharing.getByRole("button",{name:"Compartir en el feed",exact:true}).click();
+    await expect(sharing).not.toBeVisible();
+
+    const posts=await (await experienceRest(`posts?anchor_type=eq.experience&anchor_id=eq.${id}&select=id,body`)).json() as {id:string;body:string}[];
+    expect(posts).toEqual([{id:posts[0].id,body:"Qué noche"}]);
+    const after=await (await experienceRest(`experience_photos?experience_id=eq.${id}&select=id,share_with_profile&order=created_at`)).json() as {id:string;share_with_profile:boolean}[];
+    expect(after.map(p=>p.share_with_profile)).toEqual([false,true]);
+
+    const visitor=await browser.newContext({viewport:{width:390,height:844}});contexts.push(visitor);const viewer=await visitor.newPage();await loginExperienceUser(viewer,actors[1]);
+    await viewer.goto(`/post/${posts[0].id}`);
+    await expect(viewer.getByText("Qué noche",{exact:true})).toBeVisible();
+    const images=viewer.locator('article img[src*="/api/experience-photos/"]');
+    await expect(images).toHaveCount(1);
+    await expect(images.first()).toHaveAttribute("src",new RegExp(after[1].id));
+    await expect.poll(()=>images.first().evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
+    // El nombre del autor ocupa una sola línea en móvil (antes se partía letra a letra).
+    const name=viewer.locator("article").getByRole("link",{name:actors[0].name,exact:true}).first();
+    const box=await name.boundingBox();expect(box?.height??99).toBeLessThan(28);
+    expect(await viewer.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    const feedShot=testInfo.outputPath("tarjeta-feed-movil.png");await viewer.screenshot({path:feedShot,fullPage:true});await testInfo.attach("Tarjeta del feed en móvil",{path:feedShot,contentType:"image/png"});
+  } finally {for(const context of contexts)await context.close();for(const actor of actors){await clearExperienceFixtures(actor.id);await deleteExperienceActor(actor);}}
+});

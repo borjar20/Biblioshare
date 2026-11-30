@@ -4503,6 +4503,17 @@ el guard rechaza INSERT directo. `experience_unpublish` conserva el recuerdo.
 Los posts, targets de comentarios/reacciones y notificaciones consultan el acceso
 actual a la raíz: privacidad, bloqueo o retirada revocan también descendientes.
 
+Texto y fotos de la publicación (dev y prod 2026-11-30,
+`20261130120000_experience_publish_body_feed_photos.sql`): `experience_publish(p_id,
+p_body default null)` guarda el texto recortado en `posts.body` (vacío → null, más de
+2000 → 22023) solo al crear el post; si ya existe, no lo toca. La firma de un argumento
+desaparece, pero el default mantiene válidas las llamadas con solo `p_id`.
+`get_experience_feed_photos(p_ids uuid[])` (≤100 raíces, anon/authenticated) devuelve
+hasta 5 fotos por raíz con `share_with_profile` y `can_view_experience_photo`, la
+portada primero y luego por `created_at`. No incluye las fotos solo del grupo ni para
+el autor, así que la tarjeta del feed es igual para todos. Las fotos se eligen en la hoja
+«Compartir el recuerdo» mediante `experience_set_photo_sharing`, una por foto propia.
+
 `get_profile_experiences` excluye invitaciones pendientes; Vividas requiere
 asistencia propia confirmada. Un tercero solo ve raíces profile, con consentimiento
 individual para acompañantes y perfil visible. El creador aparece en su propio

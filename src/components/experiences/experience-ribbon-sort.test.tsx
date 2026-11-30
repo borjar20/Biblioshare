@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), usePathname: () => "/experiencias" }));
 vi.mock("@/lib/experiences/participant-actions", () => ({ setFavorite: vi.fn() }));
 vi.mock("@/lib/social/post-actions", () => ({ deletePost: vi.fn() }));
-vi.mock("next/image", () => ({ default: ({ alt }: { alt: string }) => <span role="img" aria-label={alt} /> }));
+vi.mock("next/image", () => ({ default: ({ alt, src }: { alt: string; src: string }) => <span role="img" aria-label={alt} data-src={src} /> }));
 import type { ExperienceFeedEvent } from "@/lib/social/feed";
 import { MomentFavorite } from "./moment-favorite";
 import { ExperienceCard } from "./experience-card";
@@ -68,5 +68,21 @@ describe("favorito, nota en tarjetas y orden del hub", () => {
     expect(screen.getByText(/reseñó Museo/i).className).toContain("first-letter:uppercase");
     rerender(withIntl(<ExperienceFeedCard event={event} viewerLoggedIn knownUsernames={[]} />));
     expect(screen.getByText(/reseñó Museo/i).className).not.toContain("first-letter:uppercase");
+  });
+
+  it("feed card shows only the shared photos: cover from the first one, the rest in a strip, text above", () => {
+    const e = { ...detailFixture({}), coverPhotoId: "group-only" };
+    const event = { id: "ev", postId: null, actorId: "viewer", actorUsername: "flufli", actorDisplayName: "Flufli", actorAvatarUrl: null, eventDate: "2026-10-04T10:00:00Z", orderDate: "2026-10-04T10:00:00Z", sortDate: "2026-10-04T10:00:00Z", interactionTarget: null, reactionCount: 0, viewerReacted: false, commentCount: 0, comments: [], reactions: [], viewerCanDelete: false, kind: "experience", experience: e, body: "Qué noche", review: null, photoIds: ["a", "b", "c"] } as unknown as ExperienceFeedEvent;
+    const { container, rerender } = render(withIntl(<ExperienceFeedCard event={event} viewerLoggedIn knownUsernames={[]} />));
+    const srcs = [...container.querySelectorAll("[data-src]")].map(n => n.getAttribute("data-src"));
+    expect(srcs).toEqual(["/api/experience-photos/a", "/api/experience-photos/b", "/api/experience-photos/c"]);
+    const text = screen.getByText("Qué noche");
+    const card = container.querySelector(`a[href="/experiencia/${e.id}"]`)!;
+    expect(text.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Sin fotos compartidas no se cuela la portada solo del grupo: ilustración.
+    rerender(withIntl(<ExperienceFeedCard event={{ ...event, photoIds: [] }} viewerLoggedIn knownUsernames={[]} />));
+    expect(container.querySelector("[data-src]")).toBeNull();
+    // El nombre va en su propia línea, separado del rótulo.
+    expect(screen.getByRole("link", { name: "Flufli" }).parentElement?.className).toContain("flex-col");
   });
 });

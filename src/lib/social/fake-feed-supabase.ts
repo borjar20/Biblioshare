@@ -66,6 +66,8 @@ export type FakeFeedData = {
    * no poniéndola.
    */
   experienceMomentReviews?: FakeRow[];
+  /** Respuesta de get_experience_feed_photos: [{experienceId,id}], ya filtrada como la RPC. */
+  experienceFeedPhotos?: {experienceId:string;id:string}[];
   /**
    * Resúmenes públicos de wrap-ups publicados (posts `wrap_up`). Se aplica
    * `.in()`: la RLS (`can_view_profile`) que oculta uno se modela no poniéndolo.
@@ -409,7 +411,7 @@ export function fakeSupabase(rows: FakeFeedData = {}): FakeFeedSupabase {
   const client = {
     auth: { getUser: async () => ({ data: { user: null } }) },
     rpc: async (name: string) => ({
-      data: name === "joint_viewing_accepted_counts" ? jointCounts : [],
+      data: name === "joint_viewing_accepted_counts" ? jointCounts : name === "get_experience_feed_photos" ? rows.experienceFeedPhotos ?? [] : [],
       error: null,
     }),
     from: (table: string) => query(table),

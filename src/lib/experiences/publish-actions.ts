@@ -1,16 +1,18 @@
 "use server";
-import type {ExperienceResult} from "./types";
+import {EXPERIENCE_POST_BODY_MAX,type ExperienceResult} from "./types";
 import {createClient} from "@/lib/supabase/server";
 import {revalidateExperiences} from "@/lib/reactivity/revalidate";
 import {notifyFollowersOfPost} from "@/lib/social/notify-followers";
 import {isExperienceId} from "./validation";
 import {experienceMutation,experienceSqlError} from "./mutation";
-export async function publishExperience(id:string):Promise<ExperienceResult<{id:string}>> {
+/** body: texto opcional del post (≤2000, se recorta; vacío = sin texto). Solo cuenta al crear la publicación. */
+export async function publishExperience(id:string,body?:string|null):Promise<ExperienceResult<{id:string}>> {
   try {
     const client=await createClient();const {data:{user}}=await client.auth.getUser();
     if(!user)return {ok:false,error:"unauthenticated"};
-    if(!isExperienceId(id))return {ok:false,error:"invalid"};
-    const result=await client.rpc("experience_publish",{p_id:id});
+    const text=typeof body==="string"?body.trim():"";
+    if(!isExperienceId(id)||text.length>EXPERIENCE_POST_BODY_MAX)return {ok:false,error:"invalid"};
+    const result=await client.rpc("experience_publish",text?{p_id:id,p_body:text}:{p_id:id});
     if(result.error)return {ok:false,error:experienceSqlError(result.error.code)};
     const data=result.data as {id:string;created:boolean;actorId:string;targetId:string};
     if(!isExperienceId(data?.id))return {ok:false,error:"unknown"};

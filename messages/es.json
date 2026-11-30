@@ -336,6 +336,13 @@
     "unpublish": "Quitar publicación del feed",
     "viewPublication": "Ver publicación",
     "publishAudienceHint": "Elige «Quien pueda ver mi perfil» para compartir en el feed.",
+    "publicationPhotos": "Fotos que se verán",
+    "publicationPhotosHint": "Las que marques se mostrarán en tu perfil y en la publicación. Las de tus acompañantes las comparte cada uno.",
+    "publicationPhotoToggle": "Mostrar tu foto {n} en la publicación",
+    "publicationPhotosCount": "{count, plural, =0 {Ninguna foto: se verá la ilustración del recuerdo.} one {# foto elegida} other {# fotos elegidas}}",
+    "publicationText": "Texto de la publicación",
+    "publicationTextPlaceholder": "Opcional. Cuenta algo de este recuerdo.",
+    "savePhotos": "Guardar fotos",
     "sharedMemory": "Compartió una experiencia",
     "reviews": {
       "title": "Reseñas",

@@ -1659,3 +1659,8 @@ commit;
 begin;
 \ir migrations/20261013100000_wrap_ups_payload_v2.sql
 commit;
+
+-- 20261130120000_experience_publish_body_feed_photos
+begin;
+\ir migrations/20261130120000_experience_publish_body_feed_photos.sql
+commit;
