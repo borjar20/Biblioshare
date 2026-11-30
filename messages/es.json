@@ -416,7 +416,8 @@
     "hero": {
       "openPhotos": "Ver fotos de {name}",
       "photoCount": "{count, plural, one {# foto} other {# fotos}}",
-      "backToTop": "Volver al principio de {name}"
+      "backToTop": "Volver al principio de {name}",
+      "allPhotos": "Ver las {count} fotos"
     },
     "strip": {
       "open": "Ver foto {index} de {total}"
