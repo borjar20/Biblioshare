@@ -130,6 +130,18 @@ describe("visor de fotos", () => {
     expect(screen.getByText("3 / 3")).toBeTruthy();
     expect(next.disabled).toBe(true);
   });
+  it("al llegar a un extremo con el botón enfocado, el foco sigue en el diálogo y las flechas funcionan", () => {
+    openB();
+    const next = screen.getByRole("button", { name: "Foto siguiente" }) as HTMLButtonElement;
+    next.focus();
+    fireEvent.click(next);
+    expect(screen.getByText("3 / 3")).toBeTruthy();
+    expect(next.disabled).toBe(true);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document.activeElement as Element, { key: "ArrowLeft" });
+    expect(screen.getByText("2 / 3")).toBeTruthy();
+  });
   it("el evento cancel del diálogo cierra", () => {
     openB();
     fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));

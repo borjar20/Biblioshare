@@ -37,7 +37,7 @@ export function PhotoViewerProvider({ photos, title, moments, children }: { phot
 
 function PhotoViewer({ photos, title, moments, start, onClose, onOptions }: { photos: ExperiencePhoto[]; title: string; moments: ExperienceMoment[]; start: number; onClose: () => void; onOptions: (id: string) => void }) {
   const t = useTranslations("experiences");
-  const dialog = useRef<HTMLDialogElement>(null), track = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null), prevBtn = useRef<HTMLButtonElement>(null), nextBtn = useRef<HTMLButtonElement>(null), track = useRef<HTMLDivElement>(null);
   const [rawCurrent, setCurrent] = useState(start), [drag, setDrag] = useState(0);
   const current = Math.max(0, Math.min(photos.length - 1, rawCurrent));
   const gesture = useRef<{ id: number; x: number; y: number; axis: "x" | "y" | null } | null>(null);
@@ -51,13 +51,16 @@ function PhotoViewer({ photos, title, moments, start, onClose, onOptions }: { ph
   function go(i: number) {
     const next = Math.max(0, Math.min(photos.length - 1, i));
     setCurrent(next);
+    // Al llegar a un extremo el botón enfocado queda deshabilitado: el foco pasa al diálogo para que sigan las flechas.
+    const active = document.activeElement;
+    if ((next === 0 || next === photos.length - 1) && active instanceof HTMLButtonElement && dialog.current?.contains(active) && (active === prevBtn.current || active === nextBtn.current)) dialog.current.focus();
     const tr = track.current;
     if (tr && tr.clientWidth) tr.scrollTo?.({ left: next * tr.clientWidth, behavior: reducedMotion() ? "auto" : "smooth" });
   }
   const photo = photos[current];
   const momentTitle = photo?.momentId ? moments.find(m => m.id === photo.momentId)?.title : null;
-  return <dialog ref={dialog} aria-label={t("viewer.title", { name: title })}
-    className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-white backdrop:bg-transparent"
+  return <dialog ref={dialog} tabIndex={-1} aria-label={t("viewer.title", { name: title })}
+    className="fixed inset-0 m-0 h-dvh outline-none max-h-none w-screen max-w-none bg-transparent p-0 text-white backdrop:bg-transparent"
     onCancel={event => { event.preventDefault(); dismiss(); }}
     onKeyDown={event => {
       if (event.key === "ArrowRight") { event.preventDefault(); go(current + 1); }
@@ -101,9 +104,9 @@ function PhotoViewer({ photos, title, moments, start, onClose, onOptions }: { ph
         </div>)}
       </div>
       <div className="flex min-h-16 items-center justify-between gap-3 p-3 text-sm">
-        <button type="button" aria-label={t("viewer.previous")} disabled={current === 0} onClick={() => go(current - 1)} className="hidden min-h-11 min-w-11 place-items-center rounded-full bg-black/50 disabled:opacity-30 sm:grid"><ChevronLeftIcon aria-hidden className="h-5 w-5" /></button>
+        <button ref={prevBtn} type="button" aria-label={t("viewer.previous")} disabled={current === 0} onClick={() => go(current - 1)} className="hidden min-h-11 min-w-11 place-items-center rounded-full bg-black/50 disabled:opacity-30 sm:grid"><ChevronLeftIcon aria-hidden className="h-5 w-5" /></button>
         <p className="min-w-0 flex-1 text-center text-white/80">{[momentTitle, photo?.authorName && t("photoAuthor", { name: photo.authorName })].filter(Boolean).join(" · ")}</p>
-        <button type="button" aria-label={t("viewer.next")} disabled={current === photos.length - 1} onClick={() => go(current + 1)} className="hidden min-h-11 min-w-11 place-items-center rounded-full bg-black/50 disabled:opacity-30 sm:grid"><ChevronRightIcon aria-hidden className="h-5 w-5" /></button>
+        <button ref={nextBtn} type="button" aria-label={t("viewer.next")} disabled={current === photos.length - 1} onClick={() => go(current + 1)} className="hidden min-h-11 min-w-11 place-items-center rounded-full bg-black/50 disabled:opacity-30 sm:grid"><ChevronRightIcon aria-hidden className="h-5 w-5" /></button>
       </div>
     </div>
   </dialog>;
