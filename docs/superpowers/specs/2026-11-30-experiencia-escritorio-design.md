@@ -65,7 +65,7 @@ una etiqueta pequeña y el valor en serif.
 | Cuándo | `ExperienceDate` | no hay fecha |
 | Dónde | lugar del momento (recuerdo de uno) · «{count} momentos» (viaje) | recuerdo de uno sin lugar |
 | Fotos | «{count} fotos»; la casilla es un botón que abre el visor en la primera | no hay fotos |
-| Con / De | grupo: avatares y «Con {nombres}» o «Recuerdo personal»; fuera: avatar y «Recuerdo de {autora}» con enlace | nunca |
+| Con / De / Recuerdo | grupo con acompañantes: «Con» y avatares con nombres; sin acompañantes: «Recuerdo» · «Personal»; fuera: «De» y «Recuerdo de {autora}» con enlace | nunca |
 
 Las casillas presentes se reparten el ancho (`grid-cols-[repeat(auto-fit,minmax(0,1fr))]`).
 Debajo de `md` no se pinta: la línea «Con…» / «Recuerdo de…» actual sigue en móvil.
@@ -73,7 +73,7 @@ Debajo de `md` no se pinta: la línea «Con…» / «Recuerdo de…» actual sig
 ### 2.3 Tarjeta lateral (`ExperienceSideCard`)
 
 Sustituye al `<aside>` actual. Una caja (`rounded-card border bg-surface p-5`), fija al hacer
-scroll desde `lg` (`lg:sticky lg:top-[calc(var(--topbar-h)+1rem)]`). Secciones separadas por
+scroll desde `lg` (`lg:sticky lg:top-[calc(var(--topbar-h)+3.5rem)]`, bajo la franja «Volver al principio»). Secciones separadas por
 un filete, cada una solo si tiene contenido:
 
 1. **Nota del recuerdo** (solo desde `lg`, y solo si `e.rating`): media grande en serif con
@@ -110,10 +110,11 @@ Ficha → relato (sin cambios) → galería completa (sin cambios). La línea «
 
 ## 4. Copy nuevo (es, namespace `experiences`)
 
-- `facts.when`: «Cuándo» · `facts.where`: «Dónde» · `facts.photos`: «Fotos» ·
-  `facts.with`: «Con» · `facts.by`: «De»
-- `hero.allPhotos`: «Ver las {count} fotos»
-- `side.rating`: «Nota del recuerdo» · `side.reviews`: «{count, plural, one {# reseña} other {# reseñas}}»
+- `facts.when` «Cuándo» · `facts.where` «Dónde» · `facts.photos` «Fotos» · `facts.with` «Con» ·
+  `facts.by` «De» · `facts.memory` «Recuerdo» · `facts.personal` «Personal»
+- `hero.allPhotos` «Ver las {count} fotos»
+- `side.label` «Sobre este recuerdo» · `side.rating` «Nota del recuerdo» (el número de reseñas
+  lo pinta `ExperienceRating`)
 
 ## 5. Accesibilidad
 
