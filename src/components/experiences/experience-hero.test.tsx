@@ -57,4 +57,15 @@ describe("portada a sangre", () => {
     act(() => observe([{ isIntersecting: true }]));
     expect(screen.queryByRole("button", { name: "Volver al principio de Madrid" })).toBeNull();
   });
+  it("un título de 160 caracteres se pinta entero y fuera de la capa de imagen de altura fija", () => {
+    const title = "T".repeat(160);
+    const e = { ...withPhotos(1), title };
+    mount(e);
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.textContent).toBe(title);
+    const imageLayer = document.querySelector("header > div");
+    expect(imageLayer?.className).toContain("aspect-video");
+    expect(imageLayer?.contains(h1)).toBe(false);
+    expect(h1.closest("header")).toBeTruthy();
+  });
 });

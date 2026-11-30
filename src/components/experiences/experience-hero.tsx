@@ -41,20 +41,19 @@ export function ExperienceHero({ experience: e, actions }: { experience: Experie
             {actions && <div className={`pointer-events-auto ${chip}`}>{actions}</div>}
           </div>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0">
-          {/* Fundido decorativo sobre un bloque sólido: el contraste del texto no depende de la foto. */}
-          <div aria-hidden className="h-16 bg-gradient-to-t from-background to-transparent" />
-          <div className="pointer-events-auto space-y-2 bg-background px-4 pb-4 sm:px-6 sm:pb-6">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-foreground-soft">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-1.5"><ExperienceKindIcon kind={kind} className="h-3.5 w-3.5" />{e.shape === "trip" ? t("trip") : t(`kinds.${kind}`)}</span>
-            <span className="inline-flex items-center gap-1.5"><span aria-hidden className={`h-1.5 w-1.5 rounded-full ${e.state === "lived" ? "bg-green" : e.state === "cancelled" ? "bg-status-dropped" : "bg-gold"}`} />{t(`states.${e.state}`)}</span>
-            <span aria-hidden>·</span><ExperienceDate startsOn={e.startsOn} endsOn={e.endsOn} />
-          </div>
-          <h1 className="break-words font-serif text-3xl font-semibold leading-tight lg:text-4xl">{e.title}</h1>
-          {e.shape === "single" && e.moments[0]?.placeLabel && <p className="text-sm text-foreground-soft">{e.moments[0].placeLabel}</p>}
-          <ExperienceRating rating={e.rating} size="md" />
-          </div>
+        {/* Fundido decorativo al pie de la imagen: el bloque sólido de texto lo solapa desde el flujo normal. */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent" />
+      </div>
+      {/* Metadatos en el flujo normal bajo la imagen: un título largo hace crecer la cabecera en vez de recortarse. */}
+      <div className="relative -mt-16 space-y-2 bg-background px-4 pb-4 sm:px-6 sm:pb-6">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-foreground-soft">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-1.5"><ExperienceKindIcon kind={kind} className="h-3.5 w-3.5" />{e.shape === "trip" ? t("trip") : t(`kinds.${kind}`)}</span>
+          <span className="inline-flex items-center gap-1.5"><span aria-hidden className={`h-1.5 w-1.5 rounded-full ${e.state === "lived" ? "bg-green" : e.state === "cancelled" ? "bg-status-dropped" : "bg-gold"}`} />{t(`states.${e.state}`)}</span>
+          <span aria-hidden>·</span><ExperienceDate startsOn={e.startsOn} endsOn={e.endsOn} />
         </div>
+        <h1 className="break-words font-serif text-3xl font-semibold leading-tight lg:text-4xl">{e.title}</h1>
+        {e.shape === "single" && e.moments[0]?.placeLabel && <p className="text-sm text-foreground-soft">{e.moments[0].placeLabel}</p>}
+        <ExperienceRating rating={e.rating} size="md" />
       </div>
     </header>
     {past && <button type="button" aria-label={t("hero.backToTop", { name: e.title })}

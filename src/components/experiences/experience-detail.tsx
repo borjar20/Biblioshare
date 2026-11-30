@@ -36,7 +36,7 @@ export function ExperienceDetail({experience:e}:{experience:Detail}) {
         <ExperienceStory experience={e}/>
         <ExperienceGallery experience={e}/>
       </div>
-      <aside className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:self-start">
+      <aside className="min-w-0 space-y-4 lg:sticky lg:top-[calc(var(--topbar-h)+3.5rem)] lg:self-start">
         <ExperienceParticipants experience={e}/>
         <ExperiencePublication experience={e}/>
         {e.viewerId&&e.viewerId!==e.creatorId&&e.interactionTargetId&&<ExperienceReport id={e.id}/>}
