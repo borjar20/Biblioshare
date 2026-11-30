@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -13,10 +12,10 @@ import { featuredReview } from "./featured-review";
 import { MomentActions } from "./moment-editor";
 import { MomentReviews, ReviewSheet } from "./moment-reviews";
 import { ownParticipant, useParticipation } from "./experience-participation";
-import { usePhotoViewer } from "./experience-photo-viewer";
+import { ExperiencePhotoMosaic } from "./experience-photo-mosaic";
 
 export function ExperienceStoryMoment({ experience: e, moment: m, index, showKind }: { experience: ExperienceDetail; moment: ExperienceMoment; index: number; showKind: boolean }) {
-  const t = useTranslations("experiences"), viewer = usePhotoViewer(), participation = useParticipation();
+  const t = useTranslations("experiences"), participation = useParticipation();
   const [showReviews, setShowReviews] = useState(false), [writing, setWriting] = useState(false);
   const own = e.canContribute ? ownParticipant(e) : undefined;
   const state = own ? e.attendance.find(a => a.momentId === m.id && a.participantId === own.id)?.state ?? "planned" : null;
@@ -26,7 +25,6 @@ export function ExperienceStoryMoment({ experience: e, moment: m, index, showKin
   const canWrite = Boolean(own) && e.state === "lived" && state === "attended" && !reviews.some(r => r.isAuthor);
   // Mientras la experiencia no está vivida, «sin marcar» es un plan por confirmar, no una pregunta sobre el pasado.
   const stateLabel = state === "attended" ? t("story.attended") : state === "skipped" ? t("story.missed") : e.state === "lived" ? t("story.unknown") : t("attendance.planned");
-  const open = (id: string, el: HTMLElement) => viewer?.open(id, el);
   return <article id={`moment-${m.id}`} className="min-w-0 scroll-mt-32 space-y-3">
     <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
       <p className="min-w-0 truncate"><ExperienceDate startsOn={m.startsOn} endsOn={m.endsOn} />{m.placeLabel && <> · {m.placeLabel}</>}</p>
@@ -46,16 +44,9 @@ export function ExperienceStoryMoment({ experience: e, moment: m, index, showKin
       </div>
       {e.canEdit && <div className="ml-auto"><MomentActions experience={e} moment={m} index={index} /></div>}
     </div>
-    {photos.length === 1 && <button type="button" aria-label={t("strip.open", { index: e.photos.findIndex(p => p.id === photos[0].id) + 1, total: e.photos.length })} onClick={event => open(photos[0].id, event.currentTarget)} className="relative block aspect-[4/3] w-full overflow-hidden rounded-cover bg-surface-muted">
-      <Image src={`/api/experience-photos/${photos[0].id}`} alt={t("photoAlt", { name: m.title })} fill unoptimized className="object-cover" sizes="(min-width:1024px) 640px, 100vw" />
-    </button>}
-    {photos.length > 1 && <div className="grid aspect-[3/2] grid-cols-3 grid-rows-2 gap-1 overflow-hidden rounded-cover">
-      {photos.slice(0, 3).map((p, i) => <button key={p.id} type="button" aria-label={t("strip.open", { index: e.photos.findIndex(x => x.id === p.id) + 1, total: e.photos.length })} onClick={event => open(p.id, event.currentTarget)}
-        className={`relative overflow-hidden bg-surface-muted ${i === 0 ? "col-span-2 row-span-2" : ""} ${photos.length === 2 && i === 1 ? "row-span-2" : ""}`}>
-        <Image src={`/api/experience-photos/${p.id}`} alt={t("photoAlt", { name: m.title })} fill unoptimized className="object-cover" sizes="(min-width:1024px) 420px, 66vw" />
-        {i === 2 && photos.length > 3 && <span aria-hidden className="absolute inset-0 grid place-items-center bg-black/55 font-semibold text-white">+{photos.length - 3}</span>}
-      </button>)}
-    </div>}
+    <ExperiencePhotoMosaic photoIds={photos.map(p => p.id)} alt={t("photoAlt", { name: m.title })}
+      label={id => t("strip.open", { index: e.photos.findIndex(p => p.id === id) + 1, total: e.photos.length })}
+      sizes={{ large: "(min-width:1024px) 420px, 66vw", small: "(min-width:1024px) 210px, 33vw" }} />
     <ExperienceRating rating={e.momentRatings[m.id] ?? null} />
     {featured && <figure className="space-y-1.5 border-l-2 border-accent/60 pl-3">
       <figcaption className="flex items-center gap-2 text-xs text-muted-foreground"><span className="font-medium text-foreground">{featured.isAuthor ? t("story.you") : featured.authorName ?? featured.authorUsername ?? t("companion")}</span>{featured.rating !== null && <RatingDots value={featured.rating} size="sm" />}</figcaption>

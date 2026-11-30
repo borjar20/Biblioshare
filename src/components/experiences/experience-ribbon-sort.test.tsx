@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), usePathname: () => "/experiencias" }));
 vi.mock("@/lib/experiences/participant-actions", () => ({ setFavorite: vi.fn() }));
 vi.mock("@/lib/social/post-actions", () => ({ deletePost: vi.fn() }));
@@ -12,6 +12,10 @@ import { ExperienceFiltersBar } from "./experience-filters";
 import { ExperienceFeedCard } from "@/components/social/experience-feed-card";
 import { withIntl, detailFixture } from "./test-helpers";
 afterEach(cleanup);
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+});
 
 describe("favorito, nota en tarjetas y orden del hub", () => {
   it("favorite uses the ribbon, never a star", () => {
@@ -84,5 +88,32 @@ describe("favorito, nota en tarjetas y orden del hub", () => {
     expect(container.querySelector("[data-src]")).toBeNull();
     // El nombre va en su propia línea, separado del rótulo.
     expect(screen.getByRole("link", { name: "Flufli" }).parentElement?.className).toContain("flex-col");
+  });
+
+  describe("tarjeta del feed con visor", () => {
+    const feedEvent = (photoIds: string[]) => ({ id: "ev", postId: null, actorId: "viewer", actorUsername: "flufli", actorDisplayName: "Flufli", actorAvatarUrl: null, eventDate: "2026-10-04T10:00:00Z", orderDate: "2026-10-04T10:00:00Z", sortDate: "2026-10-04T10:00:00Z", interactionTarget: null, reactionCount: 0, viewerReacted: false, commentCount: 0, comments: [], reactions: [], viewerCanDelete: false, kind: "experience", experience: detailFixture({}), body: null, review: null, photoIds }) as unknown as ExperienceFeedEvent;
+    it("tocar una foto abre el visor en ella sin salir del feed y sin «Opciones»", () => {
+      render(withIntl(<ExperienceFeedCard event={feedEvent(["a", "b", "c"])} viewerLoggedIn knownUsernames={[]} />));
+      const photo = screen.getByRole("button", { name: "Ver foto 2 de 3" });
+      expect(photo.closest("a")).toBeNull();
+      fireEvent.click(photo);
+      const viewer = screen.getByRole("dialog", { name: "Fotos de Madrid" });
+      expect(within(viewer).getByText("2 / 3")).toBeTruthy();
+      expect(within(viewer).queryByRole("button", { name: "Opciones" })).toBeNull();
+    });
+    it("el título sigue llevando al recuerdo", () => {
+      render(withIntl(<ExperienceFeedCard event={feedEvent(["a"])} viewerLoggedIn knownUsernames={[]} />));
+      expect(screen.getByRole("heading", { level: 2, name: "Madrid" }).closest("a")?.getAttribute("href")).toBe("/experiencia/experience-1");
+    });
+    it("con más de tres fotos enseña tres y resume el resto con «+N»", () => {
+      const { container } = render(withIntl(<ExperienceFeedCard event={feedEvent(["a", "b", "c", "d", "e"])} viewerLoggedIn knownUsernames={[]} />));
+      expect(screen.getAllByRole("button", { name: /^Ver foto \d de 5$/ })).toHaveLength(3);
+      expect(screen.getByText("+2")).toBeTruthy();
+      expect(container.querySelectorAll("[data-src]")).toHaveLength(3);
+    });
+    it("sin fotos, la ilustración lleva al recuerdo y no hay botones de foto", () => {
+      render(withIntl(<ExperienceFeedCard event={feedEvent([])} viewerLoggedIn knownUsernames={[]} />));
+      expect(screen.queryByRole("button", { name: /^Ver foto/ })).toBeNull();
+    });
   });
 });

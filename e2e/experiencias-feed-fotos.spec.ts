@@ -56,5 +56,16 @@ test("sharing a memory lets the author pick its photos and text, and the feed ca
     const box=await name.boundingBox();expect(box?.height??99).toBeLessThan(28);
     expect(await viewer.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     const feedShot=testInfo.outputPath("tarjeta-feed-movil.png");await viewer.screenshot({path:feedShot,fullPage:true});await testInfo.attach("Tarjeta del feed en móvil",{path:feedShot,contentType:"image/png"});
+    // La foto abre el visor sin salir del feed; Esc lo cierra y el foco vuelve a la foto.
+    const photoButton=viewer.locator("article").getByRole("button",{name:"Ver foto 1 de 1",exact:true});
+    const photoViewer=viewer.getByRole("dialog",{name:`Fotos de ${EXPERIENCE_QA_PREFIX}MIKU EXPO`,exact:true});
+    await expect(async()=>{await photoButton.click();await expect(photoViewer).toBeVisible({timeout:3_000});}).toPass({timeout:30_000});
+    await expect(photoViewer.getByText("1 / 1",{exact:true})).toBeVisible();
+    await expect(photoViewer.getByRole("button",{name:"Opciones",exact:true})).toHaveCount(0);
+    await expect(viewer).toHaveURL(new RegExp(`/post/${posts[0].id}$`));
+    const viewerShot=testInfo.outputPath("visor-feed-movil.png");await viewer.screenshot({path:viewerShot});await testInfo.attach("Visor desde el feed",{path:viewerShot,contentType:"image/png"});
+    await viewer.keyboard.press("Escape");
+    await expect(photoViewer).toHaveCount(0);
+    await expect(photoButton).toBeFocused();
   } finally {for(const context of contexts)await context.close();for(const actor of actors){await clearExperienceFixtures(actor.id);await deleteExperienceActor(actor);}}
 });
