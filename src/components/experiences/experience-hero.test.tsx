@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { ExperiencePhoto } from "@/lib/experiences/types";
+import { ExperienceHero } from "./experience-hero";
+import { ExperiencePhotoStrip } from "./experience-photo-strip";
+import { PhotoViewerProvider } from "./experience-photo-viewer";
+import { detailFixture, withIntl } from "./test-helpers";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), usePathname: () => "/experiencia/x" }));
+vi.mock("next/image", () => ({ default: ({ src, alt }: { src: string; alt: string }) => <span role="img" aria-label={alt} data-src={src} /> }));
+let observe: (entries: { isIntersecting: boolean }[]) => void = () => {};
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+  vi.stubGlobal("IntersectionObserver", class { constructor(cb: typeof observe) { observe = cb; } observe() {} disconnect() {} });
+});
+afterEach(cleanup);
+const photo = (id: string): ExperiencePhoto => ({ id, momentId: null, mimeType: "image/png", createdAt: "2026-10-03T10:00:00Z", shareWithProfile: true, authorId: null, authorName: null, canManage: false, isAuthor: false });
+const withPhotos = (n: number) => ({ ...detailFixture({}), coverPhotoId: "p1", photos: Array.from({ length: n }, (_, i) => photo(`p${i + 1}`)) });
+const mount = (e: ReturnType<typeof withPhotos>) => render(withIntl(<PhotoViewerProvider photos={e.photos} title={e.title} moments={e.moments}><ExperienceHero experience={e} /><ExperiencePhotoStrip experience={e} /></PhotoViewerProvider>));
+
+describe("portada a sangre", () => {
+  it("sin fotos no ofrece abrir el visor ni pinta tira", () => {
+    mount({ ...detailFixture({}), coverPhotoId: null, photos: [] });
+    expect(screen.getByRole("heading", { level: 1, name: "Madrid" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ver fotos de Madrid" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Ver foto / })).toBeNull();
+  });
+  it("la portada abre el visor en ella", () => {
+    mount(withPhotos(3));
+    fireEvent.click(screen.getAllByRole("button", { name: "Ver fotos de Madrid" })[0]);
+    expect(screen.getByRole("dialog", { name: "Fotos de Madrid" })).toBeTruthy();
+    expect(screen.getByText("1 / 3")).toBeTruthy();
+  });
+  it("la tira excluye la portada y resume con +N a partir de 6 fotos", () => {
+    mount(withPhotos(7));
+    const thumbs = screen.getAllByRole("button", { name: /^Ver foto \d+ de 7$/ });
+    expect(thumbs).toHaveLength(4);
+    expect(thumbs[0].getAttribute("aria-label")).toBe("Ver foto 2 de 7");
+    expect(screen.getByText("+2")).toBeTruthy();
+    fireEvent.click(thumbs[1]);
+    expect(screen.getByText("3 / 7")).toBeTruthy();
+  });
+  it("muestra la franja del título cuando la portada sale de pantalla", () => {
+    mount(withPhotos(1));
+    expect(screen.queryByRole("button", { name: "Volver al principio de Madrid" })).toBeNull();
+    act(() => observe([{ isIntersecting: false }]));
+    expect(screen.getByRole("button", { name: "Volver al principio de Madrid" })).toBeTruthy();
+    act(() => observe([{ isIntersecting: true }]));
+    expect(screen.queryByRole("button", { name: "Volver al principio de Madrid" })).toBeNull();
+  });
+});

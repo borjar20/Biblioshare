@@ -400,6 +400,14 @@
     "generalGallery": "Galería general",
     "emptyGallery": "Las fotos que compartáis aparecerán aquí.",
     "openPhoto": "Abrir foto completa",
+    "hero": {
+      "openPhotos": "Ver fotos de {name}",
+      "photoCount": "{count, plural, one {# foto} other {# fotos}}",
+      "backToTop": "Volver al principio de {name}"
+    },
+    "strip": {
+      "open": "Ver foto {index} de {total}"
+    },
     "viewer": {
       "title": "Fotos de {name}",
       "counter": "{index} / {total}",
