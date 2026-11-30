@@ -35,12 +35,12 @@ export function ExperienceStoryMoment({ experience: e, moment: m, index, showKin
         {state === "attended" && <CheckIcon aria-hidden className="h-3.5 w-3.5" />}{t(`story.${stateKey}`)}
       </button>}
     </div>
-    <div className="flex items-start gap-2">
-      <div className="min-w-0 flex-1">
+    <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
+      <div className="min-w-[min(100%,14rem)] flex-1">
         {showKind && <p className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground"><ExperienceKindIcon kind={m.kind} className="h-4 w-4" />{t(`kinds.${m.kind}`)}</p>}
         <h3 className="flex items-center gap-2 break-words font-serif text-xl font-semibold">{m.title}{favorite && <RibbonIcon role="img" aria-label={t("story.favorite")} className="h-4 w-4 shrink-0 fill-gold/40 text-gold-ink" />}</h3>
       </div>
-      {e.canEdit && <MomentActions experience={e} moment={m} index={index} />}
+      {e.canEdit && <div className="ml-auto"><MomentActions experience={e} moment={m} index={index} /></div>}
     </div>
     {photos.length === 1 && <button type="button" aria-label={t("strip.open", { index: e.photos.findIndex(p => p.id === photos[0].id) + 1, total: e.photos.length })} onClick={event => open(photos[0].id, event.currentTarget)} className="relative block aspect-[4/3] w-full overflow-hidden rounded-cover bg-surface-muted">
       <Image src={`/api/experience-photos/${photos[0].id}`} alt={t("photoAlt", { name: m.title })} fill unoptimized className="object-cover" sizes="(min-width:1024px) 640px, 100vw" />

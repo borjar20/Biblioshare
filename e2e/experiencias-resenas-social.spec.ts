@@ -34,10 +34,11 @@ test("a published review reaches outsiders and disappears when sharing is withdr
     await expect(sheet).not.toBeVisible();
     await expect(page.getByText(body,{exact:true})).toBeVisible();
     // Outside the group the review needs the author's public identity as well.
-    await page.locator("summary",{hasText:"Tu participación"}).click();
+    await page.getByRole("button",{name:/^Tu participación/}).first().click();
     const identity=page.getByRole("checkbox",{name:"Mostrar mi participación en el perfil",exact:true});
     // Controlled checkboxes: they turn on once the refreshed projection agrees.
     await identity.click();await expect(identity).toBeChecked();
+    await page.getByRole("dialog",{name:"Tu participación",exact:true}).press("Escape");
     // Los controles de la reseña propia viven en la lista desplegable del momento.
     await page.getByRole("button",{name:"Ver reseñas (1)",exact:true}).click();
     const share=page.getByRole("checkbox",{name:"Compartir fuera del grupo",exact:true});

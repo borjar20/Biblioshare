@@ -30,13 +30,10 @@ describe("añadir personas al recuerdo",()=>{
     await waitFor(()=>expect(h.guest).toHaveBeenCalledWith("memory","Luis"));
     expect(h.identity).not.toHaveBeenCalled();
   });
-  it("plegar la participación no cambia el consentimiento ni dispara una escritura",()=>{
+  it("la identidad vive en «Tu participación», no en la lista de acompañantes",()=>{
     const {container}=show();
-    const details=container.querySelector("details")!;
-    expect(details).toBeTruthy();
-    details.open=true;
-    expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
-    details.open=false;
+    expect(container.querySelector("details")).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
     expect(h.identity).not.toHaveBeenCalled();
   });
 });

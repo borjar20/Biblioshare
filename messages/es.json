@@ -298,6 +298,7 @@
   "experiences": {
     "story": {
       "participation": "Tu participación",
+      "identity": "Tu identidad",
       "participationCount": "Tu participación · {count} de {total} momentos",
       "attended": "Fui",
       "missed": "No fui",
