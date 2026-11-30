@@ -298,7 +298,16 @@
   "experiences": {
     "story": {
       "participation": "Tu participación",
-      "participationCount": "Tu participación · {count} de {total} momentos"
+      "participationCount": "Tu participación · {count} de {total} momentos",
+      "attended": "Fui",
+      "missed": "No fui",
+      "unknown": "¿Fuiste?",
+      "attendanceLabel": "Tu asistencia a {name}: {state}",
+      "reviews": "Ver reseñas ({count})",
+      "hideReviews": "Ocultar reseñas",
+      "writeReview": "Reseñar",
+      "you": "Tú",
+      "favorite": "Tu momento"
     },
     "album": {
       "captureIntro": "Empieza por lo que vas a vivir. Las personas y las fotos llegan después.",
