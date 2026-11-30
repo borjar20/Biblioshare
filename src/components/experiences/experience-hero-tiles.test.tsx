@@ -45,6 +45,7 @@ describe("miniaturas de la cabecera", () => {
   it("con más de cinco fotos la cuarta miniatura invita a verlas todas", () => {
     mount(withPhotos(7), ids(6));
     expect(screen.getByText("Ver las 7 fotos")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ver las 7 fotos" })).toBeTruthy();
   });
   it("con tres miniaturas la primera ocupa el ancho de la columna", () => {
     mount(withPhotos(4), ids(3));

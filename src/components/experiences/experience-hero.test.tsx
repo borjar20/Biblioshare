@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ExperienceDetail, ExperiencePhoto } from "@/lib/experiences/types";
 import { ExperienceHero } from "./experience-hero";
@@ -35,7 +35,7 @@ describe("portada a sangre", () => {
   });
   it("la tira excluye la portada: en móvil enseña cuatro y resume con +N, desde md seis", () => {
     const { container } = mount(withPhotos(7));
-    const thumbs = screen.getAllByRole("button", { name: /^Ver foto \d+ de 7$/ });
+    const thumbs = within(container.querySelector("ul")!).getAllByRole("button", { name: /^Ver foto \d+ de 7$/ });
     expect(thumbs).toHaveLength(6);
     expect(thumbs[0].getAttribute("aria-label")).toBe("Ver foto 2 de 7");
     expect(thumbs.slice(4).every(b => b.closest("li")?.className.includes("hidden md:block"))).toBe(true);
@@ -70,9 +70,29 @@ describe("portada a sangre", () => {
     mount(e);
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(h1.textContent).toBe(title);
-    const imageLayer = document.querySelector("header > div");
+    const imageLayer = document.querySelector("header > div > div");
     expect(imageLayer?.className).toContain("aspect-video");
     expect(imageLayer?.contains(h1)).toBe(false);
     expect(h1.closest("header")).toBeTruthy();
+  });
+  it("desde lg la cabecera se parte en portada y miniaturas sin repetir el título", () => {
+    const { container } = mount(withPhotos(4));
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    const header = container.querySelector("header")!;
+    expect(header.className).toContain("lg:grid-cols-[2fr_1fr]");
+    expect(header.querySelectorAll("button[aria-label^='Ver foto ']")).toHaveLength(3);
+  });
+  it("solo con portada la cabecera no reserva columna de miniaturas", () => {
+    const { container } = mount(withPhotos(1));
+    expect(container.querySelector("header")!.className).not.toContain("lg:grid-cols-[2fr_1fr]");
+  });
+  it("la fecha y el lugar de la cabecera se esconden desde md, donde los dice la ficha", () => {
+    const base = withPhotos(1);
+    mount({ ...base, moments: [{ ...base.moments[0], placeLabel: "Vistalegre" }] });
+    expect(screen.getByText("Vistalegre").className).toContain("md:hidden");
+  });
+  it("la tira se oculta desde lg", () => {
+    const { container } = mount(withPhotos(3));
+    expect(container.querySelector("ul")!.className).toContain("lg:hidden");
   });
 });

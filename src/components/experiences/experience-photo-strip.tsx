@@ -14,7 +14,7 @@ export function ExperiencePhotoStrip({ experience: e }: { experience: Experience
   if (!rest.length) return null;
   const more = (shown: number) => rest.length - shown;
   const badge = "absolute inset-0 place-items-center bg-black/55 text-base font-semibold text-white";
-  return <ul className="grid grid-cols-4 gap-1.5 md:grid-cols-6">
+  return <ul className="grid grid-cols-4 gap-1.5 md:grid-cols-6 lg:hidden">
     {rest.slice(0, WIDE).map((p, i) => {
       const index = e.photos.findIndex(x => x.id === p.id) + 1;
       return <li key={p.id} className={i >= MOBILE ? "hidden md:block" : undefined}><button type="button" aria-label={t("strip.open", { index, total: e.photos.length })}

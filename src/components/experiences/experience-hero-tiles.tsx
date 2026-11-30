@@ -23,7 +23,7 @@ export function ExperienceHeroTiles({ experience: e, rest }: { experience: Exper
   return <div className={`hidden min-h-0 gap-1.5 lg:grid ${GRID[layout]}`}>
     {ids.map((id, i) => {
       const index = e.photos.findIndex(p => p.id === id) + 1;
-      return <button key={id} type="button" aria-label={t("strip.open", { index, total: e.photos.length })}
+      return <button key={id} type="button" aria-label={i === MAX - 1 && more > 0 ? t("hero.allPhotos", { count: e.photos.length }) : t("strip.open", { index, total: e.photos.length })}
         onClick={event => viewer?.open(id, event.currentTarget)}
         className={`group relative min-h-0 overflow-hidden bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${layout === "three" && i === 0 ? "col-span-2" : ""}`}>
         <Image src={`/api/experience-photos/${id}`} alt="" fill unoptimized loading="lazy" sizes="(min-width:1024px) 320px, 1px"
