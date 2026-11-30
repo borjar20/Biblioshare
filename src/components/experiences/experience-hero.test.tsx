@@ -75,6 +75,16 @@ describe("portada a sangre", () => {
     expect(imageLayer?.contains(h1)).toBe(false);
     expect(h1.closest("header")).toBeTruthy();
   });
+  it("un título largo baja de tamaño en el mosaico de escritorio y se recorta a cuatro líneas", () => {
+    mount({ ...withPhotos(1), title: "T".repeat(160) });
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.className).toContain("lg:text-3xl");
+    expect(h1.className).toContain("lg:line-clamp-4");
+  });
+  it("un título corto conserva el tamaño grande en el mosaico de escritorio", () => {
+    mount(withPhotos(1));
+    expect(screen.getByRole("heading", { level: 1, name: "Madrid" }).className).toContain("lg:text-5xl");
+  });
   it("desde lg la cabecera se parte en portada y miniaturas sin repetir el título", () => {
     const { container } = mount(withPhotos(4));
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
