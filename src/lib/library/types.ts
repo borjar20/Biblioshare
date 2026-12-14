@@ -14,6 +14,8 @@ export type LibraryItem = {
   notes: string | null;
   title: string;
   coverUrl: string | null;
+  genres?: string[] | null;
+  backdropUrl?: string | null;
   subtitle: string | null;
   // Book-only metadata (null for movies/series). See docs/REQUIREMENTS.md §7.1.
   publisher: string | null;

@@ -28,6 +28,7 @@ export type TodayEntry = {
   focusLabel: string;
   /** Lo que se anuncia al subirla al destacado («Dune, ahora en el destacado»). */
   announceLabel: string;
+  scene?: import("@/lib/home/scene").Scene;
   workType?: string;
   summary?: ReactNode;
   quickAction?: ReactNode;
@@ -136,7 +137,7 @@ export function TodayPicker({
       </div>
   );
   if (featured.workType) return (
-    <LiveFocus media={featured.workType} focus={focus} shelves={shelves}
+    <LiveFocus scene={featured.scene} media={featured.workType} focus={focus} shelves={shelves}
       entries={entries} selected={featured.id} pick={pick} />
   );
   return panelLabels && featured.summary ? (

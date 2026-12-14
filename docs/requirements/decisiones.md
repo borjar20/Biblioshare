@@ -8437,3 +8437,10 @@ Los planes de cine y las recomendaciones llegan como cartas privadas a seguidore
 La pregunta rota semanalmente y el duelo elige dos películas entre las 80 primeras del catálogo por fecha de alta e identificador. La edición cambia a medianoche de Madrid. El recuento incluye el voto propio y los visibles del círculo. Mostrar las respuestas tras participar es una regla de interfaz. La visibilidad en base de datos depende de la relación de seguimiento.
 
 La Gaceta destaca hasta cuatro conversaciones de los siete últimos días entre las primeras 20 entradas del feed sin filtros. Se omiten los textos de las reseñas en las vistas previas. Las lecturas dependen de la sesión y se cargan bajo Suspense. La reutilización del feed con React.cache se limita a la petición.
+
+
+## 2026-12-14 — Escenarios y actividades del Inicio
+
+La portada reserva la misma altura para títulos de una o varias líneas. Las películas y series usan el fondo de TMDB del catálogo cuando está disponible. Si falta o falla, se utiliza una de cinco escenas locales. El género y el título orientan la elección y el identificador de obra mantiene estable la variación de color y composición. Esta decisión no requiere consultas externas de metadatos ni cambios de esquema.
+
+Los diálogos del Inicio reutilizan la paleta y los materiales de «Sacar un lomo». La pregunta y las cartas ofrecen una balda de cuatro portadas por página con búsqueda y barajado local. El duelo muestra el reparto de votos del círculo y las sagas se recorren de una en una. Los atajos de cine rellenan el horario y requieren confirmar el envío.

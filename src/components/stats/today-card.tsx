@@ -109,13 +109,15 @@ export async function TodayCard({
           <div className="home-focus-reveal"><p className="today-card-nth font-mono text-[9px] tracking-[0.1em] uppercase text-[var(--acc)]">
             {tPasses(`nth.${item.itemType}`, { n: item.rereadCount + 1 })}
           </p></div>
-          <Link
-            href={itemHref(item.itemType, item.itemId)}
-            title={item.title}
-            className="today-card-title mt-[3px] block font-serif text-base leading-tight font-semibold text-foreground hover:underline"
-          >
-            {item.title}
-          </Link>
+          <div className="today-title-slot">
+            <Link
+              href={itemHref(item.itemType, item.itemId)}
+              title={item.title}
+              className="today-card-title mt-[3px] block font-serif text-base leading-tight font-semibold text-foreground hover:underline"
+            >
+              {item.title}
+            </Link>
+          </div>
 
           <div className="home-focus-reveal"><p className="today-card-meta font-mono text-[10.5px] text-muted-foreground">
             {[

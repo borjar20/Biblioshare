@@ -41,6 +41,7 @@ export function digest(entries: FeedEntry[], viewer: string, now: number) {
     avatar: e.actorAvatarUrl,
     post: e.postId!,
     title: e.itemTitle,
+    coverUrl: e.itemCoverUrl ?? null,
     itemType: e.itemType,
     itemId: e.itemId,
     comments: e.commentCount,

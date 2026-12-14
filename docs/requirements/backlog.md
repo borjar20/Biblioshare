@@ -72,6 +72,7 @@
 - [x] Publicar código de PR #1452: merge 9e3d45b5 y smoke público de rutas/enlaces del 2026-10-07; #1449 cerrada.
 - [ ] Observar el siguiente enriquecimiento diario (#1451); evidencia en
   `docs/testing/2026-10-07-novedades-quality.md`.
+- [x] Estabilizar la cabecera entre obras, incorporar escenarios según el catálogo y rediseñar los diálogos de Inicio con los materiales de «Sacar un lomo».
 - [x] Implementar el Inicio con portada interactiva, actividad del círculo, Buzón, La Gaceta, pregunta y duelo diarios, continuidad de sagas y filtros de «Sacar un lomo». Verificado en local con Supabase de desarrollo el 14/12/2026.
 - [x] Implementar y verificar localmente el rediseño Paper de Inicio y Novedades (#1450).
 - [x] Añadir calendario lateral por mes/día, acceso directo a información limitada y

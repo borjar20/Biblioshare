@@ -122,7 +122,11 @@ export async function loadCommunity(userId: string) {
     available: !letters.error && !choices.error,
     pet: pet?.hidden ? null : pet,
     guest: guest && visitor ? { ...guest, id: visitor.id } : null,
-    contacts: followers.map((p) => ({ id: p.userId, name: p.displayName || p.username })),
+    contacts: followers.map((p) => ({
+      id: p.userId,
+      name: p.displayName || p.username,
+      avatar: p.avatarUrl,
+    })),
     library: (library.data ?? []).flatMap((r) => {
       const work = resolve(r);
       return work ? [{ ...work, status: r.status }] : [];

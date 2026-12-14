@@ -113,6 +113,7 @@ for (const width of [320, 390, 768]) test(`resúmenes, obra elegida, crónica fi
     expect(box.x).toBeGreaterThanOrEqual(heroBox.x);
     expect(box.x + box.width).toBeLessThanOrEqual(heroBox.x + heroBox.width);
   }
+  const actionsY = (await register.boundingBox())!.y - heroBox.y;
   await fold.click();
   await expect(fold).toHaveAttribute("aria-expanded", "false");
   await expect(hero.locator(".today-card-cover")).toBeHidden();
@@ -125,6 +126,9 @@ for (const width of [320, 390, 768]) test(`resúmenes, obra elegida, crónica fi
   await shelf.getByRole("button", { name: "Poner " + books[1].title + " arriba", exact: true }).click();
   await expect(hero.locator(".today-card-title")).toHaveText(books[1].title);
   await expect(register).toHaveAttribute("href", "/sesion/" + passes[1]);
+  const changed = (await hero.boundingBox())!;
+  expect(changed.height).toBeCloseTo(heroBox.height, 0);
+  expect((await register.boundingBox())!.y - changed.y).toBeCloseTo(actionsY, 0);
   await expect(hero.locator('.live-dots [aria-pressed="true"]')).toHaveAccessibleName("Poner " + books[1].title + " arriba");
   await toggle.click();
   await expect(shelf).toBeHidden();
