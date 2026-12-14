@@ -18,6 +18,7 @@ vi.mock("next/cache", () => ({
 }));
 
 import {
+  revalidateCommunity,
   revalidateFeed,
   revalidateItemPage,
   revalidateAllItemPages,
@@ -48,6 +49,11 @@ function calls() {
 }
 
 describe("revalidate helpers", () => {
+  it("actualiza Comunidad sin invalidar los clubes al cambiar un seguimiento", () => {
+    revalidateCommunity();
+    expect(calls()).toEqual(["/comunidad"]);
+  });
+
   it("revalidateFeed revalida el feed de inicio", () => {
     revalidateFeed();
     expect(calls()).toEqual(["/"]);

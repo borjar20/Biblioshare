@@ -2,11 +2,11 @@
 
 import { deliverMarginNotices } from "@/lib/margin/deliver";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { notify } from "./notifications";
 import { usersAreBlocked } from "./block-state";
 import {
+  revalidateCommunity,
   revalidateFeed,
   revalidateProfilePages,
   revalidateSocialBurrows,
@@ -20,7 +20,7 @@ import {
 // Revalida todas las páginas de perfil: los contadores y el estado del botón
 // aparecen en varias (perfil propio y ajeno). Mismo patrón que toggleFavorite.
 function revalidateProfiles() {
-  revalidatePath("/comunidad");
+  revalidateCommunity();
   revalidateProfilePages();
   revalidateSocialBurrows();
 }
