@@ -1,3 +1,4 @@
+import { sceneFor } from "@/lib/home/scene";
 import { HomeCover } from "@/components/home/home-cover";
 import Image from "next/image";
 import Link from "next/link";
@@ -168,6 +169,7 @@ export async function TodayBlock({ userId }: { userId: string }) {
         entries={passes.map((pass) => ({
           id: pass.item.entryId,
           workType: pass.item.itemType,
+          scene: sceneFor(pass.item),
           focusLabel: t("focusMini", { title: pass.item.title }),
           announceLabel: t("focusedMini", { title: pass.item.title }),
           summary: <span>{pass.item.title}</span>,

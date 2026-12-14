@@ -1,5 +1,6 @@
 "use client";
 
+import { Landscape } from "./landscape";
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronDownIcon, ChevronUpIcon, LibraryIcon } from "@/components/ui/icons";
@@ -7,6 +8,7 @@ import type { TodayEntry } from "@/components/stats/today-picker";
 
 export function LiveFocus({
   media,
+  scene,
   focus,
   shelves,
   entries,
@@ -14,6 +16,7 @@ export function LiveFocus({
   pick,
 }: {
   media: string;
+  scene?: TodayEntry["scene"];
   focus: ReactNode;
   shelves: ReactNode;
   entries: TodayEntry[];
@@ -27,6 +30,7 @@ export function LiveFocus({
   return (
     <>
       <div className="live-focus" data-media={media} data-small={small}>
+        {scene && <Landscape key={selected} scene={scene} />}
         {focus}
         <button
           type="button"
@@ -60,7 +64,9 @@ export function LiveFocus({
         type="button"
         ref={toggle}
         className="live-toggle"
-        onKeyDown={(event) => { if (event.key === "Escape") setExpanded(false); }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setExpanded(false);
+        }}
         aria-expanded={expanded}
         aria-controls="live-shelves"
         onClick={() => setExpanded(!expanded)}
@@ -69,12 +75,16 @@ export function LiveFocus({
         {t("more")}
         <ChevronDownIcon className="size-4" />
       </button>
-      <div id="live-shelves" className="live-shelves" hidden={!expanded}
+      <div
+        id="live-shelves"
+        className="live-shelves"
+        hidden={!expanded}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || event.defaultPrevented) return;
           setExpanded(false);
           toggle.current?.focus();
-        }}>
+        }}
+      >
         {shelves}
       </div>
     </>

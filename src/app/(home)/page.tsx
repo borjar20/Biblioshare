@@ -1,4 +1,5 @@
 import "./live.css";
+import "./desk.css";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";

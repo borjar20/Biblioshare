@@ -17,6 +17,8 @@ type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 type CatalogMeta = {
   title: string;
   coverUrl: string | null;
+  genres: string[] | null;
+  backdropUrl: string | null;
   subtitle: string | null;
   publisher: string | null;
   pageCount: number | null;
@@ -80,19 +82,19 @@ async function hydrateItemBatch(
     idsByType.book.length
       ? supabase
           .from("books")
-          .select("id, title, author, cover_url, publisher, total_pages")
+          .select("id, title, author, cover_url, publisher, total_pages, genres")
           .in("id", idsByType.book)
       : Promise.resolve({ data: [] }),
     idsByType.movie.length
       ? supabase
           .from("movies")
-          .select("id, title, cover_url")
+          .select("id, title, cover_url, genres, backdrop_url")
           .in("id", idsByType.movie)
       : Promise.resolve({ data: [] }),
     idsByType.series.length
       ? supabase
           .from("series")
-          .select("id, title, cover_url, total_episodes, tmdb_status")
+          .select("id, title, cover_url, total_episodes, tmdb_status, genres, backdrop_url")
           .in("id", idsByType.series)
       : Promise.resolve({ data: [] }),
     // Las páginas son un dato de la TIRADA, no de la obra: la búsqueda ya no
@@ -122,6 +124,8 @@ async function hydrateItemBatch(
     catalogByKey.set(`book:${row.id}`, {
       title: row.title ?? UNTITLED_FALLBACK,
       coverUrl: row.cover_url,
+      genres: row.genres,
+      backdropUrl: null,
       subtitle: row.author,
       publisher: row.publisher,
       pageCount: row.total_pages,
@@ -133,6 +137,8 @@ async function hydrateItemBatch(
     catalogByKey.set(`movie:${row.id}`, {
       title: row.title ?? UNTITLED_FALLBACK,
       coverUrl: row.cover_url,
+      genres: row.genres,
+      backdropUrl: row.backdrop_url,
       subtitle: null,
       publisher: null,
       pageCount: null,
@@ -144,6 +150,8 @@ async function hydrateItemBatch(
     catalogByKey.set(`series:${row.id}`, {
       title: row.title ?? UNTITLED_FALLBACK,
       coverUrl: row.cover_url,
+      genres: row.genres,
+      backdropUrl: row.backdrop_url,
       subtitle: null,
       publisher: null,
       pageCount: null,
@@ -301,6 +309,8 @@ async function hydrateItemBatch(
         notes: notesByItem.get(itemKey) ?? null,
         title: meta.title,
         coverUrl: meta.coverUrl,
+        genres: meta.genres,
+        backdropUrl: meta.backdropUrl,
         subtitle: meta.subtitle,
         publisher: meta.publisher,
         pageCount,

@@ -75,7 +75,6 @@ it("retira la acción al guardar la siguiente obra", async () => {
   expect(screen.queryByText("prepare")).toBeNull();
 });
 
-
 it("permite desplegar y volver a recoger los accesos móviles", () => {
   const toggle = screen.getByRole("button", { name: "tools" });
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -85,11 +84,66 @@ it("permite desplegar y volver a recoger los accesos móviles", () => {
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
 });
 
-
 it("conserva el título mientras carga una portada y si falla la imagen", () => {
   const { container } = render(<HomeCover url="/ejemplo.jpg" title="El jardín" sizes="68px" />);
   expect(screen.getByText("El jardín")).toBeTruthy();
   fireEvent.error(container.querySelector("img")!);
   expect(container.querySelector("img")).toBeNull();
   expect(screen.getByText("El jardín")).toBeTruthy();
+});
+
+it("permite buscar, barajar y elegir una obra para la pregunta sin perder el texto", async () => {
+  cleanup();
+  const library = Array.from({ length: 6 }, (_, i) => ({
+    ...work,
+    itemId: String(i),
+    title: "Órbita " + i,
+    status: "planned" as const,
+  }));
+  render(<CommunityDesk viewer="viewer" data={{ ...data, library }} />);
+  const dialog = document.querySelector("dialog")!;
+  dialog.showModal = () => {
+    dialog.open = true;
+  };
+  fireEvent.click(screen.getByText("question"));
+  fireEvent.click(screen.getByText("shuffle"));
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "orbita 5" } });
+  fireEvent.click(screen.getByRole("button", { name: "Órbita 5" }));
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Me encantó" } });
+  fireEvent.click(screen.getByText("swap"));
+  fireEvent.click(screen.getByRole("button", { name: "Órbita 5" }));
+  actions.save.mockResolvedValueOnce(true);
+  fireEvent.click(screen.getByText("answer"));
+  await screen.findByText("ok");
+  expect(Object.fromEntries(actions.save.mock.calls[0][0])).toMatchObject({
+    kind: "answer",
+    work: "movie:5",
+    body: "Me encantó",
+  });
+});
+
+it("la entrada de cine conserva la película y propone la hora sin enviar al elegir", () => {
+  cleanup();
+  render(
+    <CommunityDesk
+      viewer="viewer"
+      data={{
+        ...data,
+        contacts: [{ id: "bob", name: "Beto", avatar: null }],
+        library: [{ ...work, status: "planned" }],
+      }}
+    />,
+  );
+  const dialog = document.querySelector("dialog")!;
+  dialog.showModal = () => {
+    dialog.open = true;
+  };
+  fireEvent.click(screen.getByText("plans"));
+  fireEvent.click(screen.getByRole("button", { name: /tomorrow/ }));
+  fireEvent.click(screen.getByText("Beto"));
+  const values = new FormData(dialog.querySelector("form")!);
+  expect(values.get("id")).toBe("bob");
+  expect(values.get("work")).toBe("movie:a");
+  expect(values.get("when")).toBe("2026-12-15T21:00");
+  expect(actions.save).not.toHaveBeenCalled();
 });
