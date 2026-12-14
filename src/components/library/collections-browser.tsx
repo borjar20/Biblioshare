@@ -13,7 +13,7 @@ import { NewCollectionButton } from "./new-collection-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { InboxIcon, SearchIcon } from "@/components/ui/icons";
 import { segClass } from "@/lib/ui/control-classes";
-import { TILE_GRID_COLS } from "@/lib/ui/layout";
+import { ViewSwitch } from "./library-views";
 
 // Rejilla de Colecciones con búsqueda y orden. Filtrado en CLIENTE, igual que
 // `CollectionItems` (el detalle de una colección): las colecciones llegan todas
@@ -25,14 +25,13 @@ import { TILE_GRID_COLS } from "@/lib/ui/layout";
 // campos con el mismo nombre en pestañas hermanas se confunden solos (y hay un
 // e2e que distingue las dos pestañas justo por ese selector).
 export function CollectionsBrowser({ cards }: { cards: CollectionCardData[] }) {
+  const view = useTranslations("library.display");
   const t = useTranslations("collection");
+  const [compact, compactSet] = useState(true);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<CollectionBrowseSort>("custom");
 
-  const shown = useMemo(
-    () => browseCollections(cards, query, sort),
-    [cards, query, sort],
-  );
+  const shown = useMemo(() => browseCollections(cards, query, sort), [cards, query, sort]);
 
   // Sin ninguna colección no se pinta ni la barra: no hay nada que buscar ni
   // que ordenar, y el estado vacío es quien tiene que invitar a crear la
@@ -50,7 +49,7 @@ export function CollectionsBrowser({ cards }: { cards: CollectionCardData[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
         <div className="relative w-full sm:max-w-sm">
           <SearchIcon
             aria-hidden
@@ -67,11 +66,7 @@ export function CollectionsBrowser({ cards }: { cards: CollectionCardData[] }) {
           />
         </div>
 
-        <div
-          role="group"
-          aria-label={t("sortLabel")}
-          className="flex flex-wrap items-center gap-0.5"
-        >
+        <div role="group" aria-label={t("sortLabel")} className="flex flex-wrap items-center gap-0.5">
           {COLLECTION_SORTS.map((option) => (
             <button
               key={option}
@@ -84,14 +79,18 @@ export function CollectionsBrowser({ cards }: { cards: CollectionCardData[] }) {
             </button>
           ))}
         </div>
+        <div className="collection-view-controls">
+          <button aria-pressed={compact} className="text-xs text-accent" onClick={() => compactSet(!compact)}>
+            {view(compact ? "large" : "small")}
+          </button>
+          <ViewSwitch />
+        </div>
       </div>
 
       {shown.length === 0 ? (
-        <p className="py-4 text-center text-sm text-muted-foreground">
-          {t("noMatchCollections")}
-        </p>
+        <p className="py-4 text-center text-sm text-muted-foreground">{t("noMatchCollections")}</p>
       ) : (
-        <div className={`grid gap-4 ${TILE_GRID_COLS}`}>
+        <div className="library-groups collections" data-compact={compact}>
           {shown.map((card) => (
             <CollectionCard key={card.id} card={card} />
           ))}

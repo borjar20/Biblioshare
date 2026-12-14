@@ -72,6 +72,7 @@ export type LibrarySagaCard = {
   name: string;
   hasGraph: boolean;
   /** hasta 3 portadas del orden principal para el mini-abanico */
+  spines?: Pick<LibItemMeta,"title"|"itemType"|"itemId">[];
   covers: string[];
   dominantType: ItemType | null;
   creator: string | null;
@@ -349,6 +350,7 @@ export function buildLibrarySagaCards(
         // (`saga.showMap && graph !== null`), sin pagar el coste de
         // reconstruir groups/windows aquí solo para contar nodos.
         hasGraph: root.showMap && tree.length > 0,
+        spines:[...new Set([...sequence,...tree])].flatMap(k=>{const m=metaByItem.get(k);return m?[{title:m.title,itemType:m.itemType,itemId:m.itemId}]:[]}),
         covers: basis
           .flatMap((k) => (metaByItem.get(k)?.coverUrl ? [metaByItem.get(k)!.coverUrl!] : []))
           .slice(0, 3),

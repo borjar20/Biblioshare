@@ -1,3 +1,6 @@
+import {LibraryViews} from "@/components/library/library-views";
+import "@/components/library/showcase.css";
+import "@/components/library/library-space.css";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -67,13 +70,13 @@ export default async function CollectionDetailPage({
   const t = await getTranslations("collection");
 
   return (
-    <div className={`mx-auto flex w-full ${SHELL_GRID} flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8`}>
+    <LibraryViews key={user.id} userId={user.id}><div className={`mx-auto flex w-full ${SHELL_GRID} flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8`}>
       {/* Topbar del frame B: «‹» a /coleccion + nombre + «＋ Añadir ítems»
           (busca en toda la biblioteca, alta sin salir de la página) + menú «⋯»
           (renombrar/descripción/sorteo/borrar, Sesión 2). */}
       <div className="flex items-center gap-2.5">
         <Link
-          href="/coleccion"
+          href="/coleccion?tab=colecciones"
           aria-label={t("back")}
           className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[9px] border border-border bg-surface text-foreground transition-colors hover:bg-surface-muted"
         >
@@ -95,6 +98,6 @@ export default async function CollectionDetailPage({
         detail={detail}
         showDroppedHref={`/coleccion/c/${id}?${SHOW_DROPPED_PARAM}=1`}
       />
-    </div>
+    </div></LibraryViews>
   );
 }

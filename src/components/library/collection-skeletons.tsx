@@ -11,14 +11,10 @@ import { CARD_GRID_COLS, TILE_GRID_COLS } from "@/lib/ui/layout";
 // bloque "Ahora mismo · En curso": salió de Colección (Colección v2, Sesión 1).
 export function CollectionOverviewSkeleton() {
   return (
-    <SkeletonCard className="flex flex-col gap-4">
-      <SkeletonLine className="h-6 w-16" />
-      <Skeleton className="h-2 w-full rounded-full" />
-      <div className="flex gap-4">
-        <SkeletonLine className="w-24" />
-        <SkeletonLine className="w-24" />
-      </div>
-    </SkeletonCard>
+    <div className="library-overview">
+      <Skeleton className="h-[clamp(150px,48vw,198px)] rounded-xl md:h-[232px]" />
+      <SkeletonLine className="mx-auto h-10 w-4/5" />
+    </div>
   );
 }
 
@@ -39,7 +35,7 @@ export function CollectionsGridSkeleton({ count = 8 }: { count?: number }) {
       <div className={`grid gap-4 ${TILE_GRID_COLS}`}>
         {Array.from({ length: count }).map((_, i) => (
           <SkeletonCard key={i} className="flex flex-col gap-3">
-            <Skeleton className="h-[112px] w-full rounded-[5px] sm:h-[150px] lg:h-[168px]" />
+            <Skeleton className="h-[clamp(100px,29vw,146px)] w-full rounded-xl md:h-[clamp(150px,15vw,220px)]" />
             <div className="flex flex-col gap-1.5">
               <SkeletonLine className="w-2/3" />
               <SkeletonLine className="h-2.5 w-1/3" />
@@ -52,18 +48,14 @@ export function CollectionsGridSkeleton({ count = 8 }: { count?: number }) {
   );
 }
 
-// Skeleton de la pestaña `Sagas`. Antes su hueco lo tapaba un
-// `SkeletonCoverGrid`: una rejilla de PORTADAS verticales donde luego llegaban
-// tarjetas horizontales de saga, así que la página se recomponía entera al
-// cargar. La silueta de aquí es la de `SagaLibraryCard` — mini-abanico a la
-// izquierda, dos líneas de texto, barra de progreso y bloque «siguiente».
+// La pestaña de sagas reserva el espacio del abanico y del progreso.
 export function SagasPanelSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div className={`grid gap-4 ${CARD_GRID_COLS}`}>
       {Array.from({ length: count }).map((_, i) => (
         <SkeletonCard key={i} className="flex flex-col gap-3">
-          <div className="flex items-start gap-3">
-            <Skeleton className="h-[76px] w-[72px] shrink-0 rounded-[5px]" />
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-[clamp(150px,15vw,220px)] w-full rounded-xl" />
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <SkeletonLine className="w-3/4" />
               <SkeletonLine className="h-2.5 w-1/2" />
@@ -77,4 +69,3 @@ export function SagasPanelSkeleton({ count = 4 }: { count?: number }) {
     </div>
   );
 }
-

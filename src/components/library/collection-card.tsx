@@ -1,5 +1,6 @@
 "use client";
 
+import { GroupShelf } from "./library-views";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -49,8 +50,7 @@ const FAN_SLOTS = [
 ];
 const FAN_Z = ["z-30", "z-20", "z-10"];
 
-const COVER_SIZE =
-  "h-[92px] w-[61px] sm:h-[124px] sm:w-[83px] lg:h-[140px] lg:w-[93px]";
+const COVER_SIZE = "h-[92px] w-[61px] sm:h-[124px] sm:w-[83px] lg:h-[140px] lg:w-[93px]";
 
 // Orden fijo (no por frecuencia): que la línea diga siempre «libros · películas
 // · series» hace comparables dos tarjetas de un vistazo.
@@ -62,18 +62,14 @@ export function CollectionCard({ card }: { card: CollectionCardData }) {
   const covers = card.fanCovers.slice(0, 3);
   const isEmpty = covers.length === 0;
   const fanSlots = isEmpty ? [null, null, null] : covers;
-  const dotClass = card.dominantType
-    ? MEDIA_ACCENT[card.dominantType].bg
-    : "bg-muted-foreground";
+  const dotClass = card.dominantType ? MEDIA_ACCENT[card.dominantType].bg : "bg-muted-foreground";
 
   // Con un solo tipo, el desglose repetiría el total («15 títulos · 15 libros»):
   // en ese caso no se pinta nada.
   const present = BREAKDOWN_ORDER.filter((type) => (card.typeCounts[type] ?? 0) > 0);
   const breakdown =
     present.length > 1
-      ? present
-          .map((type) => t(`typeCount.${type}`, { count: card.typeCounts[type]! }))
-          .join(" · ")
+      ? present.map((type) => t(`typeCount.${type}`, { count: card.typeCounts[type]! })).join(" · ")
       : null;
 
   return (
@@ -83,7 +79,7 @@ export function CollectionCard({ card }: { card: CollectionCardData }) {
     // se propagaría al enlace y navegaría al detalle en vez de abrir el menú.
     // Mismo patrón que `LibraryItemCard`: el `<Link>` cubre el contenido de la
     // tarjeta, el menú es un hermano posicionado encima en la esquina.
-    <div className="group relative flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card transition-colors hover:border-accent">
+    <div className="group collection-tile relative flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card transition-colors hover:border-accent">
       <Link href={`/coleccion/c/${card.id}`} className="flex flex-col gap-3">
         {/* Una colección sin ítems dibujaba 168px de BLANCO (F3-015): el
             `covers.map` no tenía sobre qué iterar y la tarjeta parecía a medio
@@ -91,7 +87,8 @@ export function CollectionCard({ card }: { card: CollectionCardData }) {
             punteados — misma geometría, mismo gesto al pasar el ratón — y una
             línea que dice qué pasa. Los huecos son decorativos: lo que un
             lector de pantalla necesita ya lo dice el «0 títulos» de abajo. */}
-        <div className="relative isolate h-[112px] w-full sm:h-[150px] lg:h-[168px]">
+        <div className="group-art relative isolate h-[112px] w-full sm:h-[150px] lg:h-[168px]">
+          {covers[0] && <Image className="fan-background" src={covers[0]} alt="" fill sizes="320px" />}
           {fanSlots.map((cover, index) => {
             const slot = FAN_SLOTS[index];
             return (
@@ -115,29 +112,29 @@ export function CollectionCard({ card }: { card: CollectionCardData }) {
             );
           })}
           {isEmpty && (
-            <span className="absolute inset-x-0 bottom-0 z-40 text-center font-mono text-[10px] text-muted-foreground">
+            <span className="empty-caption absolute inset-x-0 bottom-0 z-40 bg-black/70 p-1 text-center text-xs text-white">
               {t("cardEmptyHint")}
             </span>
           )}
         </div>
 
         <div className="flex flex-col gap-1 pr-8">
-          <span className="line-clamp-1 font-serif text-base font-semibold text-foreground">
-            {card.name}
-          </span>
+          <span className="line-clamp-1 font-serif text-base font-semibold text-foreground">{card.name}</span>
 
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
             <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} />
             {t("titleCount", { count: card.count })}
           </span>
 
+          {card.description && (
+            <span className="line-clamp-2 text-sm text-muted-foreground">{card.description}</span>
+          )}
           {breakdown && (
-            <span className="line-clamp-1 font-mono text-[11px] text-muted-foreground">
-              {breakdown}
-            </span>
+            <span className="line-clamp-1 font-mono text-[11px] text-muted-foreground">{breakdown}</span>
           )}
         </div>
       </Link>
+      <GroupShelf books={card.spines} />
 
       <div className="absolute top-3 right-3 z-40">
         <CollectionMenu

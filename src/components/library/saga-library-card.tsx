@@ -1,3 +1,4 @@
+import { GroupShelf } from "./library-views";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -29,23 +30,21 @@ export async function SagaLibraryCard({ card }: { card: LibrarySagaCardData }) {
     type: card.dominantType ?? "other",
   });
   const covers = card.covers.slice(0, 3);
-  const dotClass = card.dominantType
-    ? MEDIA_ACCENT[card.dominantType].bg
-    : "bg-muted-foreground";
+  const dotClass = card.dominantType ? MEDIA_ACCENT[card.dominantType].bg : "bg-muted-foreground";
 
   return (
     // `min-w-0`: como celda de grid vale `min-width:auto` y la tarjeta se
     // negaba a encoger, estirando la pestaña entera a 438px en un viewport de
     // 360 (#721). Los `truncate` de dentro ya estaban puestos; lo que faltaba
     // era permitir que la celda bajara del ancho de su contenido.
-    <article className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
+    <article className="saga-tile flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
       <div className="flex items-start gap-3">
         {/* Las portadas del abanico son decorativas (alt=""): sin este
             aria-label el enlace queda sin nombre accesible. */}
         <Link
           href={sagaHref(card.sagaId)}
           aria-label={card.name}
-          className="relative isolate h-[76px] w-[72px] shrink-0"
+          className="group-art relative isolate h-[76px] w-[72px] shrink-0"
         >
           {covers.length === 0 && (
             <span
@@ -53,6 +52,7 @@ export async function SagaLibraryCard({ card }: { card: LibrarySagaCardData }) {
               className="absolute left-1/2 top-1/2 h-[60px] w-[40px] -translate-x-1/2 -translate-y-1/2 rounded-[5px] border border-dashed border-border bg-surface-muted"
             />
           )}
+          {covers[0] && <Image className="fan-background" src={covers[0]} alt="" fill sizes="320px" />}
           {covers.map((cover, index) => {
             const slot = MINI_FAN_SLOTS[index];
             return (
@@ -60,14 +60,17 @@ export async function SagaLibraryCard({ card }: { card: LibrarySagaCardData }) {
                 key={`${cover}-${index}`}
                 className={`absolute left-1/2 top-1/2 h-[60px] w-[40px] -translate-y-1/2 overflow-hidden rounded-[5px] border border-border bg-surface-muted shadow-cover ${slot.x} ${slot.rotate} ${MINI_FAN_Z[index]}`}
               >
-                <Image src={cover} alt="" fill sizes="40px" className="object-cover" />
+                <Image src={cover} alt="" fill sizes="108px" className="object-cover" />
               </div>
             );
           })}
         </Link>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex items-center gap-2">
-            <Link href={sagaHref(card.sagaId)} className="min-w-0 truncate font-serif text-[15.5px] font-semibold hover:underline">
+            <Link
+              href={sagaHref(card.sagaId)}
+              className="min-w-0 truncate font-serif text-[15.5px] font-semibold hover:underline"
+            >
               {card.name}
             </Link>
             {card.hasGraph && (
@@ -108,6 +111,7 @@ export async function SagaLibraryCard({ card }: { card: LibrarySagaCardData }) {
       </div>
 
       <NextBlockView card={card} />
+      <GroupShelf books={card.spines} />
     </article>
   );
 }
@@ -121,9 +125,7 @@ async function NextBlockView({ card }: { card: LibrarySagaCardData }) {
     // Task 5 2ª ronda): ni checkmark (nadie ha terminado nada) ni enlace
     // (proponer una obra optional como CTA es el descuadre que Important 2
     // vino a evitar).
-    return (
-      <p className="text-xs font-semibold text-muted-foreground">{t("allOptional")}</p>
-    );
+    return <p className="text-xs font-semibold text-muted-foreground">{t("allOptional")}</p>;
   }
   if (next.kind === "completed") {
     return (

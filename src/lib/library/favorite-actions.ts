@@ -7,7 +7,8 @@ import { revalidateLibrary, revalidateProfilePages } from "@/lib/reactivity/reva
 // Simple version of §7.9: a single flat set of up to MAX_FAVORITES pinned
 // items, no reordering UI. `pinned_order` is only used to preserve a stable
 // display order (oldest pin first), not exposed for manual reordering.
-const MAX_FAVORITES = 6;
+import { MAX_FAVORITES } from "./showcase";
+import { getLibraryItems } from "./get-library-items";
 
 export type ToggleFavoriteState = {
   error?: "maxReached";
@@ -18,9 +19,7 @@ export type ToggleFavoriteState = {
 // true) de cada consulta de abajo es defensa en profundidad: un entryId de un
 // pase archivado (relectura vieja) nunca debería llegar aquí, pero si llegara
 // no debe tocar pinned_order de un pase que ya no representa la obra.
-export async function toggleFavorite(
-  entryId: string
-): Promise<ToggleFavoriteState> {
+export async function toggleFavorite(entryId: string, desired?: boolean): Promise<ToggleFavoriteState> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -37,13 +36,15 @@ export async function toggleFavorite(
 
   if (fetchError) throw fetchError;
   if (!current) return {};
+  if (desired !== undefined && desired === (current.pinned_order !== null)) return {};
 
   if (current.pinned_order !== null) {
     const { error } = await supabase
       .from("passes")
       .update({ pinned_order: null })
       .eq("id", entryId)
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .eq("is_active", true);
 
     if (error) throw error;
     revalidateLibraryViews();
@@ -76,7 +77,8 @@ export async function toggleFavorite(
     .from("passes")
     .update({ pinned_order: (topPin?.pinned_order ?? 0) + 1 })
     .eq("id", entryId)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .eq("is_active", true);
 
   if (error) throw error;
   revalidateLibraryViews();
@@ -88,4 +90,20 @@ export async function toggleFavorite(
 function revalidateLibraryViews() {
   revalidateLibrary();
   revalidateProfilePages();
+}
+
+export async function searchHighlights(query: string, hideDropped: boolean) {
+  const db = await createClient();
+  const {
+    data: { user },
+  } = await db.auth.getUser();
+  if (!user) redirect("/login");
+  const items = await getLibraryItems(db, user.id, { search: query.slice(0, 100), hideDropped, limit: 18 });
+  return items.map(({ entryId, title, coverUrl, itemType, itemId }) => ({
+    entryId,
+    title,
+    coverUrl,
+    itemType,
+    itemId,
+  }));
 }
