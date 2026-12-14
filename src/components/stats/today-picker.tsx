@@ -89,7 +89,7 @@ export function TodayPicker({
 
   const focus = (
     <div className="flex min-w-0 flex-col">
-      <div className="home-focus-context"><div>{heading}</div></div>
+      {!featured.workType && <div className="home-focus-context"><div>{heading}</div></div>}
       <p role="status" className="sr-only">{announcement}</p>
       {/* Cambiar obra remonta su portada para no mostrar la anterior mientras
           carga. Ampliar/recoger conserva esa misma key y el estado funcional. */}
@@ -102,11 +102,12 @@ export function TodayPicker({
   // Las estanterías conservan su split asimétrico bajo 1100 y se apilan en PC.
   const shelves = (
       <div className="today-shelves flex min-w-0 flex-col gap-3">
+        {featured.workType && heading}
         {rest.length > 0 && (
           <div className="flex flex-col gap-2">
-            <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-muted-foreground">
+            {(!featured.workType || !heading) && <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-muted-foreground">
               {keepGoingLabel}
-            </span>
+            </span>}
             {/* `today-shelf-continue`: a ≥1100 es un carrusel/rejilla de tarjetas
                 mini que envuelve en la columna estrecha; bajo 1100 se vuelve el
                 grid 2×2 de mini-portadas del split lateral (globals.css).

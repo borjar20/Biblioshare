@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateFeed } from "@/lib/reactivity/revalidate";
 import { createClient } from "@/lib/supabase/server";
 import { edition, workKey } from "./community";
 import { getDuel } from "./queries";
@@ -44,6 +44,6 @@ export async function saveHomeAction(form: FormData) {
       if (error) return false;
     } else return false;
   }
-  revalidatePath("/");
+  revalidateFeed();
   return true;
 }

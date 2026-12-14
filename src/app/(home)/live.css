@@ -314,12 +314,6 @@
   color: var(--muted-foreground);
   font-weight: 400;
 }
-.live-grid > [data-area="personal"],
-.live-grid > [data-area="stats"] {
-  position: static;
-  max-height: none;
-  overflow: visible;
-}
 @media (min-width: 1100px) {
   .live-grid .home-personal > .home-draw-tile {
     display: grid;
@@ -511,6 +505,9 @@ body:has(.live-home .live-focus[data-small="false"]):has(.live-pets > a)
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+  .live-grid .home-personal > * {
+    flex-shrink: 0;
   }
   .live-grid .home-week-boundary {
     margin-top: 0;
@@ -713,6 +710,10 @@ body:has(.live-home .live-focus[data-small="false"]):has(.live-pets > a)
   transform: rotate(180deg);
 }
 .live-focus .today-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   overflow-wrap: anywhere;
 }
 .live-focus .today-card-progress-label {
@@ -930,6 +931,7 @@ body:has(.live-home .live-focus[data-small="false"]):has(.live-pets > a)
     margin: 0;
     font-size: clamp(18px, 5.2vw, 26px);
     text-wrap: balance;
+    -webkit-line-clamp: 3;
   }
   .live-focus .today-card-meta,
   .live-focus .today-card-nth,

@@ -111,6 +111,7 @@ export async function TodayCard({
           </p></div>
           <Link
             href={itemHref(item.itemType, item.itemId)}
+            title={item.title}
             className="today-card-title mt-[3px] block font-serif text-base leading-tight font-semibold text-foreground hover:underline"
           >
             {item.title}
