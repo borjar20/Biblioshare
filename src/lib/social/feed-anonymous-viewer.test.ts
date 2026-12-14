@@ -49,12 +49,13 @@ describe("visitante anónimo del feed de perfil", () => {
   it("ActivityTab no atribuye al actor la identidad del visitante anónimo", async () => {
     await ActivityTab({
       userId: "actor-id",
-      viewerLoggedIn: false,
+      viewerId: null,
       isOwner: false,
     });
 
     expect(mocks.getFeed).toHaveBeenCalledWith(supabase, null, {
       actorId: "actor-id",
+      profileWall: true,
     });
   });
 
@@ -70,6 +71,7 @@ describe("visitante anónimo del feed de perfil", () => {
     expect(mocks.getFeed).toHaveBeenCalledWith(supabase, null, {
       cursor: "current-cursor",
       actorId: "actor-id",
+      profileWall: true,
     });
   });
 });

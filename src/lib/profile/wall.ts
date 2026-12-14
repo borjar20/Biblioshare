@@ -20,6 +20,7 @@ export type WallItem = { type: "cover"; cover: WallCover } | { type: "card"; car
 export type WallMonth = { key: string; coverCount: number; items: WallItem[] };
 
 const COVER_VERBS = new Set(["started", "progressed", "finished", "rated", "reviewed", "dropped", "watchedEpisode"]);
+export const isWallCoverVerb = (verb: FeedEvent["verb"]) => COVER_VERBS.has(verb);
 const MADRID = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" });
 
 export function madridMonthKey(iso: string): string {
@@ -77,7 +78,7 @@ export function buildProfileWall(entries: FeedEntry[]): WallMonth[] {
       continue; // "club" no llega al feed de actor; si llegara, no es del muro.
     }
     const event = entry.event;
-    if (!COVER_VERBS.has(event.verb)) {
+    if (!isWallCoverVerb(event.verb)) {
       pushCard(entry.id); // thought, joint
       continue;
     }

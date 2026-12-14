@@ -112,6 +112,16 @@ function makeFakeSupabase(tables: Record<string, Row[]>) {
 }
 
 describe("getInteractionSummary", () => {
+  it("sin comentarios evita las lecturas de moderación y propiedad del hilo", async () => {
+    const { client, queries } = makeFakeSupabase({
+      interaction_targets: [{ id: "target", kind: "post", source_id: "post" }],
+    });
+    const result = await getInteractionSummary(client, "post", ["post"]);
+    expect(result.get("post")?.comments).toEqual([]);
+    expect(client.rpc).not.toHaveBeenCalled();
+    expect(queries.filter((q) => q.table === "interaction_targets")).toHaveLength(1);
+  });
+
   it("expone el target canónico del source y el target propio de cada comentario", async () => {
     const { client, queries } = makeFakeSupabase({
       interaction_targets: [
@@ -261,7 +271,10 @@ describe("getInteractionSummary", () => {
       ],
     });
 
-    const s = (await getInteractionSummary(client, "post", ["post-1"])).get("post-1")!;
+    const permissions = Promise.resolve(new Set(["post-1"]));
+    const s = (await getInteractionSummary(client, "post", ["post-1"], permissions)).get("post-1")!;
+    expect(client.rpc).not.toHaveBeenCalled();
+    expect(s.comments[0]).toMatchObject({ canDelete: true, canPin: false });
 
     expect(s.interactionTargetId).toBe("target-post");
     expect(tallyOf(s.reactions, "❤️")).toEqual({ count: 1, viewerReacted: true });

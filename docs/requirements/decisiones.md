@@ -8444,3 +8444,15 @@ La Gaceta destaca hasta cuatro conversaciones de los siete últimos días entre 
 La portada reserva la misma altura para títulos de una o varias líneas. Las películas y series usan el fondo de TMDB del catálogo cuando está disponible. Si falta o falla, se utiliza una de cinco escenas locales. El género y el título orientan la elección y el identificador de obra mantiene estable la variación de color y composición. Esta decisión no requiere consultas externas de metadatos ni cambios de esquema.
 
 Los diálogos del Inicio reutilizan la paleta y los materiales de «Sacar un lomo». La pregunta y las cartas ofrecen una balda de cuatro portadas por página con búsqueda y barajado local. El duelo muestra el reparto de votos del círculo y las sagas se recorren de una en una. Los atajos de cine rellenan el horario y requieren confirmar el envío.
+
+## 2026-12-14 — Carga de perfiles y publicaciones
+
+Tras verificar la visibilidad de la publicación, la conversación se presenta mientras se completan el resumen de obra y las recomendaciones en dos bloques independientes de Suspense. En el perfil, las cifras se resuelven dentro de su propio bloque. Si falla el recuento se omite el bloque para evitar mostrar ceros incorrectos.
+
+El feed y el detalle comparten el resultado de moderación entre cada lote de posts y sus comentarios solo durante la petición. Fijar comentarios sigue dependiendo de la propiedad del hilo. Las lecturas conservan la sesión y la RLS. [Mediciones](../testing/2026-12-14-perfiles-posts.md).
+
+## 2026-12-14 — Prioridad del muro de actividad
+
+En la pestaña Actividad, una vez comprobada la visibilidad del perfil, la consulta del muro empieza junto con la de la cabecera. React reutiliza el resultado dentro de la misma petición para el par perfil y visitante. La portada gráfica sigue en paralelo. Las cifras, el bloque de actividad actual y el resumen anual esperan a que termine la consulta del muro para reducir la competencia por la base de datos. En el resto de pestañas no se precarga el muro.
+
+Las portadas del muro solo necesitan el total de reacciones visibles, que se calcula en la consulta de los destinos de interacción bajo RLS. Las tarjetas de conversación conservan el detalle y los permisos. Se aplica el mismo criterio al cargar más publicaciones. [Mediciones](../testing/2026-12-14-perfiles-posts.md#segunda-optimización-del-muro-de-actividad).

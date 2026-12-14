@@ -154,20 +154,24 @@ export async function getFollowing(
   return resolveUsers(supabase, (data ?? []).map((r) => r.followee_id));
 }
 
-// Categorías de aviso que el viewer tiene activadas sobre target. Lee la propia
-// fila de follows del follower (la RLS se la deja). Sin sesión o sin relación → [].
-export async function getFollowNotify(
+// En el perfil visible, el botón y la campana leen la misma relación.
+export async function getProfileFollow(
   supabase: SupabaseServerClient,
   viewerId: string | null,
   targetUserId: string,
-): Promise<NotifyCategory[]> {
-  if (!viewerId || viewerId === targetUserId) return [];
+): Promise<{ followState: FollowState; notifyEvents: NotifyCategory[] }> {
+  if (!viewerId || viewerId === targetUserId) {
+    return { followState: viewerId ? "self" : "none", notifyEvents: [] };
+  }
   const { data, error } = await supabase
     .from("follows")
-    .select("notify_events")
+    .select("status, notify_events")
     .eq("follower_id", viewerId)
     .eq("followee_id", targetUserId)
     .maybeSingle();
   if (error) throw error;
-  return parseNotifyCategories(data?.notify_events);
+  return {
+    followState: (data?.status ?? "none") as FollowState,
+    notifyEvents: data?.status === "accepted" ? parseNotifyCategories(data.notify_events) : [],
+  };
 }

@@ -9,6 +9,9 @@ vi.mock("@/lib/profile/now", () => ({ getProfileNow: vi.fn() }));
 vi.mock("@/lib/profile/year", () => ({ getProfileYear: vi.fn() }));
 vi.mock("@/components/pet/profile-pet", () => ({ ProfilePet: async () => "PET" }));
 
+vi.mock("@/lib/library/get-library-stats", () => ({ getLibraryStats: vi.fn() }));
+
+import { getLibraryStats } from "@/lib/library/get-library-stats";
 import { getProfileHero } from "@/lib/profile/hero";
 import { getProfileRating } from "@/lib/profile/figures";
 import { getProfileNow } from "@/lib/profile/now";
@@ -31,8 +34,15 @@ describe("wrappers de servidor del perfil", () => {
 
   it("ProfileFigures: sin nota media si falla la lectura", async () => {
     vi.mocked(getProfileRating).mockRejectedValue(new Error("boom"));
-    const el = await ProfileFigures({ userId: "u", stats: { book: 1, movie: 2, series: 3 } as never });
-    expect(el.props.rating).toEqual({ average: null, count: 0 });
+    vi.mocked(getLibraryStats).mockResolvedValue({ book: 1, movie: 2, series: 3 });
+    const el = await ProfileFigures({ userId: "u" });
+    expect(el?.props.rating).toEqual({ average: null, count: 0 });
+  });
+
+  it("ProfileFigures: omite el bloque si no puede contar los pases", async () => {
+    vi.mocked(getLibraryStats).mockRejectedValue(new Error("boom"));
+    vi.mocked(getProfileRating).mockResolvedValue({ average: null, count: 0 });
+    expect(await ProfileFigures({ userId: "u" })).toBeNull();
   });
 
   it("ProfileNow: sin ítems pero conservando la mascota", async () => {

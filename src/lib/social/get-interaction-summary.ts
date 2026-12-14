@@ -62,10 +62,24 @@ async function resolveAuthorNames(
   );
 }
 
+export async function getModeratableIds(
+  supabase: SupabaseServerClient,
+  targetType: TargetType,
+  targetIds: string[],
+): Promise<Set<string>> {
+  const { data, error } = await supabase.rpc("moderatable_target_ids", {
+    candidate_target_type: targetType,
+    candidate_target_ids: targetIds,
+  });
+  if (error) throw error;
+  return new Set<string>(data ?? []);
+}
+
 export async function getInteractionSummary(
   supabase: SupabaseServerClient,
   targetType: TargetType,
   targetIds: string[],
+  moderation?: Promise<ReadonlySet<string>>,
 ): Promise<Map<string, InteractionSummary>> {
   const summaries = new Map<string, InteractionSummary>();
   if (targetIds.length === 0) return summaries;
@@ -129,8 +143,9 @@ export async function getInteractionSummary(
   }
 
   const commentRows = commentsResult.data ?? [];
+  if (!commentRows.length) return summaries;
   const authorIds = [...new Set(commentRows.map((c) => c.author_id))];
-  const [nameByAuthor, commentTargetRefs, audioUrls] = await Promise.all([
+  const [nameByAuthor, commentTargetRefs, audioUrls, moderatableTargetIds, owners] = await Promise.all([
     resolveAuthorNames(supabase, authorIds),
     getInteractionTargetRefs(
       supabase,
@@ -143,27 +158,12 @@ export async function getInteractionSummary(
           .filter((p): p is string => p != null),
       ),
     ]),
+    user ? moderation ?? getModeratableIds(supabase, targetType, targetIds) : new Set<string>(),
+    supabase.from("interaction_targets").select("id, owner_id").in("id", interactionTargetIds),
   ]);
-  let moderatableTargetIds = new Set<string>();
-  if (user) {
-    const { data: ids, error: moderationError } = await supabase.rpc(
-      "moderatable_target_ids",
-      {
-        candidate_target_type: targetType,
-        candidate_target_ids: targetIds,
-      },
-    );
-    if (moderationError) throw moderationError;
-    moderatableTargetIds = new Set((ids ?? []) as string[]);
-  }
-
-  const { data: ownerRows, error: ownerErr } = await supabase
-    .from("interaction_targets")
-    .select("id, owner_id")
-    .in("id", interactionTargetIds);
-  if (ownerErr) throw ownerErr;
+  if (owners.error) throw owners.error;
   const viewerOwnsTarget = new Set(
-    (ownerRows ?? [])
+    (owners.data ?? [])
       .filter((r) => user && r.owner_id === user.id)
       .map((r) => sourceIdByTargetId.get(r.id)!)
       .filter(Boolean),

@@ -266,6 +266,33 @@ describe("getFeed — orden y a quién se pide", () => {
     expect(sb.inFilters.posts.author_id).toEqual(expect.arrayContaining([VIEWER, FAKE_ACTOR_ID]));
   });
 
+  test("las portadas del muro conservan las reacciones sin consultar hilos ni contexto de hitos", async () => {
+    const sb = fakeSupabase({
+      posts: [post("p1", "2026-08-09T10:00:00Z", { kind: "started", reactionCount: 7 })],
+    });
+    const page = await getFeed(sb.client, VIEWER, { actorId: FAKE_ACTOR_ID, profileWall: true });
+    expect(personEvents(page.events)[0]).toMatchObject({
+      postId: "p1",
+      reactionCount: 7,
+      interactionTarget: { interactionTargetId: "interaction-target:post:p1" },
+    });
+    expect(sb.inFilters.comments).toBeUndefined();
+    expect(sb.inFilters.reactions).toBeUndefined();
+    expect(sb.eqFilters.follows).toBeUndefined();
+  });
+
+  test("un pensamiento mezclado con portadas conserva sus interacciones", async () => {
+    const sb = fakeSupabase({
+      posts: [
+        post("p1", "2026-08-09T10:00:00Z", { kind: "dropped", reactionCount: 3 }),
+        post("p2", "2026-08-09T09:00:00Z", { kind: "thought" }),
+      ],
+    });
+    const page = await getFeed(sb.client, VIEWER, { actorId: FAKE_ACTOR_ID, profileWall: true });
+    expect(personEvents(page.events).map((e) => e.reactionCount)).toEqual([3, 0]);
+    expect(sb.inFilters.comments.interaction_target_id).toEqual(["interaction-target:post:p2"]);
+  });
+
   test("feed de actor pide solo los posts de ESE actor y no mezcla clubes", async () => {
     const sb = fakeSupabase({
       posts: [post("p1", "2026-08-09T10:00:00+00:00")],

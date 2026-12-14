@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
-import { getPostEvent, getPostContext, isExperienceEvent, isWrapUpEvent, type FeedEntry } from "@/lib/social/feed";
+import { getPostEvent, getPostContext, isExperienceEvent, isWrapUpEvent, type FeedEntry, type PostFeedEvent } from "@/lib/social/feed";
 import { FeedItem } from "@/components/social/feed-item";
 import { WrapUpFeedCard } from "@/components/wrap-ups/wrap-up-feed-card";
 import { WRAP_UP_FEED_MESSAGES } from "@/components/wrap-ups/wrap-up-feed-messages";
@@ -43,31 +44,6 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     event,
   };
   const targetId = event.interactionTarget?.interactionTargetId ?? null;
-
-  // Ancla REAL de la obra: para un pensamiento vive en `thought.anchor`
-  // (itemType/itemId son un placeholder inerte); para el resto, el par
-  // itemType/itemId ES el ancla de catálogo. Mismo criterio que `getPostContext`.
-  // Una crónica (wrap_up) no tiene obra: sin resumen de obra ni «Más sobre…».
-  const anchorType = isWrapUpEvent(event)?null:isExperienceEvent(event)?"experience":event.thought?.anchor.type ?? event.itemType;
-  const anchorId = isWrapUpEvent(event)?null:isExperienceEvent(event)?event.experience.id:event.thought?.anchor.id ?? event.itemId;
-
-  // Contexto SOCIAL del raíl derecho + resumen de la OBRA del raíl izquierdo, en
-  // paralelo (ambos dependen solo de `event`). Participantes = autores DISTINTOS
-  // de los comentarios ya cargados (el hilo es corto, prefetch ≤20); "más del
-  // autor" (por continuidad temática, RPC) y "más sobre la obra" son consultas
-  // propias de `getPostContext`.
-  const [context, workSummary] = await Promise.all([
-    getPostContext(supabase, event),
-    anchorType && anchorId ? getWorkSummary(supabase, user?.id ?? null, anchorType, anchorId) : Promise.resolve(null),
-  ]);
-  const participantsById = new Map<string, AsideParticipant>();
-  for (const c of event.comments) {
-    if (!participantsById.has(c.authorId)) {
-      participantsById.set(c.authorId, { id: c.authorId, name: c.author, avatarUrl: c.authorAvatarUrl });
-    }
-  }
-  const participants = [...participantsById.values()];
-  const workTitle = isWrapUpEvent(event)?sharedPeriodLabel(event.summary):isExperienceEvent(event)?event.experience.title:event.thought?.anchor.title ?? event.itemTitle;
 
   // Cabecera = el post (tarjeta-hero, SIN su barra de interacción:
   // `showInteractions={false}`), y debajo el hilo como ciudadano de primera —
@@ -116,25 +92,65 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             )}
           </div>
 
-          {workSummary && (
-            <div data-area="obra">
-              <WorkSummaryCard work={workSummary} />
-            </div>
-          )}
-
-          <div data-area="social">
-            <PostAside
-              authorUsername={event.actorUsername}
-              authorName={event.actorDisplayName || event.actorUsername}
-              workTitle={workTitle}
-              participants={participants}
-              participantCount={participants.length}
-              moreByAuthor={context.moreByAuthor}
-              moreAboutWork={context.moreAboutWork}
-            />
-          </div>
+          <Suspense fallback={null}>
+            <PostWork supabase={supabase} event={event} viewerId={user?.id ?? null} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <RelatedPosts supabase={supabase} event={event} />
+          </Suspense>
         </div>
       </div>
     </RouteMessages>
+  );
+}
+
+// Los dos laterales pueden terminar después de la conversación y fallar por separado.
+type PostPanelProps = {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  event: PostFeedEvent;
+};
+
+async function PostWork({ supabase, event, viewerId }: PostPanelProps & { viewerId: string | null }) {
+  // Ancla REAL de la obra: para un pensamiento vive en `thought.anchor`
+  // (itemType/itemId son un placeholder inerte); para el resto, el par
+  // itemType/itemId ES el ancla de catálogo. Mismo criterio que `getPostContext`.
+  // Una crónica (wrap_up) no tiene obra: sin resumen de obra ni «Más sobre…».
+  const anchorType = isWrapUpEvent(event)?null:isExperienceEvent(event)?"experience":event.thought?.anchor.type ?? event.itemType;
+  const anchorId = isWrapUpEvent(event)?null:isExperienceEvent(event)?event.experience.id:event.thought?.anchor.id ?? event.itemId;
+
+  if (!anchorType || !anchorId) return null;
+  const work = await getWorkSummary(supabase, viewerId, anchorType, anchorId).catch((error) => {
+    console.error("getWorkSummary failed", error);
+    return null;
+  });
+  return work ? <div data-area="obra"><WorkSummaryCard work={work} /></div> : null;
+}
+
+async function RelatedPosts({ supabase, event }: PostPanelProps) {
+  const context = await getPostContext(supabase, event).catch((error) => {
+    console.error("getPostContext failed", error);
+    return { moreByAuthor: [], moreAboutWork: [] };
+  });
+  const participantsById = new Map<string, AsideParticipant>();
+  for (const c of event.comments) {
+    if (!participantsById.has(c.authorId)) {
+      participantsById.set(c.authorId, { id: c.authorId, name: c.author, avatarUrl: c.authorAvatarUrl });
+    }
+  }
+  const participants = [...participantsById.values()];
+  const workTitle = isWrapUpEvent(event)?sharedPeriodLabel(event.summary):isExperienceEvent(event)?event.experience.title:event.thought?.anchor.title ?? event.itemTitle;
+
+  return (
+    <div data-area="social">
+      <PostAside
+        authorUsername={event.actorUsername}
+        authorName={event.actorDisplayName || event.actorUsername}
+        workTitle={workTitle}
+        participants={participants}
+        participantCount={participants.length}
+        moreByAuthor={context.moreByAuthor}
+        moreAboutWork={context.moreAboutWork}
+      />
+    </div>
   );
 }

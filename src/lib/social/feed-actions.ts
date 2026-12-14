@@ -39,5 +39,6 @@ export async function loadMoreProfileFeed(
   return getFeed(supabase, user?.id ?? null, {
     cursor: cursor ?? undefined,
     actorId,
+    profileWall: true,
   });
 }
