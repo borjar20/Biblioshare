@@ -95,6 +95,8 @@ for (const width of [320, 390, 768]) test(`resúmenes, obra elegida, crónica fi
   expect(Math.max(periodSummary.height, weeklySummary.height)).toBeLessThanOrEqual(128);
   // Incluso con un título largo y crónica, el feed queda a menos de una pantalla tras la portada.
   const heroBox = (await hero.boundingBox())!;
+  // Medir ambos antes de que el editor del feed desplace la página a 390 px.
+  const actionsY = (await register.boundingBox())!.y - heroBox.y;
   expect((await firstPost.boundingBox())!.y - heroBox.y - heroBox.height).toBeLessThan(page.viewportSize()!.height - 70);
   await expect(page.locator(".desk-tools")).toBeVisible();
   await expect(page.locator(".desk-tools").getByRole("button", { name: "Más" })).toBeVisible();
@@ -113,7 +115,6 @@ for (const width of [320, 390, 768]) test(`resúmenes, obra elegida, crónica fi
     expect(box.x).toBeGreaterThanOrEqual(heroBox.x);
     expect(box.x + box.width).toBeLessThanOrEqual(heroBox.x + heroBox.width);
   }
-  const actionsY = (await register.boundingBox())!.y - heroBox.y;
   await fold.click();
   await expect(fold).toHaveAttribute("aria-expanded", "false");
   await expect(hero.locator(".today-card-cover")).toBeHidden();
