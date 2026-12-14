@@ -1,3 +1,4 @@
+import { HomeCover } from "@/components/home/home-cover";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -166,6 +167,7 @@ export async function TodayBlock({ userId }: { userId: string }) {
         }
         entries={passes.map((pass) => ({
           id: pass.item.entryId,
+          workType: pass.item.itemType,
           focusLabel: t("focusMini", { title: pass.item.title }),
           announceLabel: t("focusedMini", { title: pass.item.title }),
           summary: <span>{pass.item.title}</span>,
@@ -250,17 +252,7 @@ function MiniThumb({ pass }: { pass: TodayPass }) {
       className="relative aspect-[2/3] w-11 overflow-hidden rounded-md bg-surface-muted shadow-cover"
       style={{ ["--acc" as string]: `var(${accent.varName})` }}
     >
-      {item.coverUrl ? (
-        <Image
-          src={item.coverUrl}
-          alt=""
-          fill
-          sizes="(max-width: 640px) 90px, 150px"
-          className="object-cover"
-        />
-      ) : (
-        <span aria-hidden className="absolute inset-0 bg-[var(--acc)]/15" />
-      )}
+      <HomeCover url={item.coverUrl} title={item.title} sizes="68px" />
       <span aria-hidden className="absolute inset-y-0 left-0 w-[2px] bg-[var(--acc)]" />
     </div>
   );

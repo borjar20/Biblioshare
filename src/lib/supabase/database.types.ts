@@ -14,6 +14,10 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+type HomeWork = { item_type: "book" | "movie" | "series"; item_id: string }
+type HomeLetter = HomeWork & { recipient_id: string; body: string }
+type HomeChoice = HomeWork & { day: string; kind: "answer" | "duel"; body: string }
+
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
@@ -22,6 +26,18 @@ export type Database = {
   }
   public: {
     Tables: {
+      home_letters: {
+        Row: HomeLetter & { id: string; sender_id: string; opened: boolean; thanked: boolean; created_at: string }
+        Insert: HomeLetter
+        Update: { opened?: boolean; thanked?: boolean }
+        Relationships: []
+      }
+      home_choices: {
+        Row: HomeChoice & { user_id: string }
+        Insert: HomeChoice
+        Update: Partial<HomeChoice>
+        Relationships: []
+      }
       comparison_group_members: {
         Row: { group_id: string; id: string; position: number; user_id: string }
         Insert: { group_id: string; id?: string; position: number; user_id: string }

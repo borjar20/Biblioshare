@@ -1,5 +1,6 @@
 "use client";
 
+import { LiveFocus } from "@/components/home/live-focus";
 import { HomeExpandable, type HomePanelLabels } from "@/components/home/home-expandable";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
@@ -27,6 +28,7 @@ export type TodayEntry = {
   focusLabel: string;
   /** Lo que se anuncia al subirla al destacado («Dune, ahora en el destacado»). */
   announceLabel: string;
+  workType?: string;
   summary?: ReactNode;
   quickAction?: ReactNode;
 };
@@ -131,6 +133,10 @@ export function TodayPicker({
 
         {later}
       </div>
+  );
+  if (featured.workType) return (
+    <LiveFocus media={featured.workType} focus={focus} shelves={shelves}
+      entries={entries} selected={featured.id} pick={pick} />
   );
   return panelLabels && featured.summary ? (
     <HomeExpandable {...panelLabels} summary={featured.summary} quickAction={featured.quickAction}

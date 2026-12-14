@@ -8426,3 +8426,14 @@ En «Valoraciones por episodio», el control «Información por episodio» alter
 La guía pública de episodios requiere elegir temporada y capítulo antes de mostrar su ficha. Las temporadas de más de 50 capítulos se consultan por tramos de 50 y permiten buscar por número o título en la temporada completa.
 
 La guía usa tarjetas de temporada y botones de episodio. La rejilla muestra una temporada a la vez en series con más de 10 temporadas, más de 100 capítulos o numeración de episodio superior a 50. Comparte con la guía la búsqueda y los tramos de 50.
+
+
+## 2026-12-14 — Inicio con portada interactiva y actividad del círculo
+
+La portada reutiliza los controles de registro de Hoy. Se puede plegar y cambiar de obra. En escritorio, el acceso a las estanterías, el Buzón, los clubes y las partidas comparte fila con el saludo. Las columnas laterales incluyen portadas y enmarcan el feed central. En móvil, el Buzón y La Gaceta quedan visibles junto al botón «Más», que despliega el resto de accesos. Las estanterías se consultan en dos filas independientes. «Sacar un lomo» conserva la tirada clásica y añade filtros dinámicos cuando existen candidatos.
+
+Los planes de cine y las recomendaciones llegan como cartas privadas a seguidores. La visita de una mascota se deriva de la última carta sin abrir y respeta la visibilidad del perfil. Las cartas se agrupan en un buzón de 80 entradas recientes. El selector usa las últimas 150 entradas activas.
+
+La pregunta rota semanalmente y el duelo elige dos películas entre las 80 primeras del catálogo por fecha de alta e identificador. La edición cambia a medianoche de Madrid. El recuento incluye el voto propio y los visibles del círculo. Mostrar las respuestas tras participar es una regla de interfaz. La visibilidad en base de datos depende de la relación de seguimiento.
+
+La Gaceta destaca hasta cuatro conversaciones de los siete últimos días entre las primeras 20 entradas del feed sin filtros. Se omiten los textos de las reseñas en las vistas previas. Las lecturas dependen de la sesión y se cargan bajo Suspense. La reutilización del feed con React.cache se limita a la petición.

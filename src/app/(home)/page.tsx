@@ -1,9 +1,12 @@
+import "./live.css";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { buttonVariants } from "@/components/ui/button";
-import { getFeed, parseFeedFilter, type FeedFilter } from "@/lib/social/feed";
+import { homeFeed } from "@/lib/home/queries";
+import { HomeCommunity } from "@/components/home/home-community";
+import { parseFeedFilter, type FeedFilter } from "@/lib/social/feed";
 import { getFollowCounts } from "@/lib/social/follows";
 import { getOwnProfile } from "@/lib/profile/get-profile-by-username";
 import { StatsRail } from "@/components/stats/stats-rail";
@@ -76,6 +79,9 @@ export default async function Home({
     getOwnProfile(user.id),
   ]);
 
+  const hour = Number(new Intl.DateTimeFormat("es", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+  const period = hour < 6 || hour >= 20 ? "night" : hour < 14 ? "morning" : "afternoon";
+
   // Inicio de tres áreas: PERSONAL · FEED · STATS (consumir → socializar →
   // medir). El reflow por breakpoint lo hace `.home-grid` con grid-template-
   // areas (globals.css); aquí solo va el marcado, con `data-area` por columna.
@@ -85,30 +91,33 @@ export default async function Home({
   // sustituye al par saludo-escritorio / "Novedades"-móvil de antes.
   return (
     <div className={`mx-auto flex w-full ${SHELL_HOME} flex-1 flex-col px-5 pt-[18px] pb-[22px] lg:px-7 lg:pt-[26px]`}>
-      {/* Saludo a ancho completo, sobre las columnas (paso 1 del orden móvil).
-          Compacto en móvil, grande en escritorio. */}
-      <div className="home-greeting pb-3.5 md:pb-4">
-        <h1 className="font-serif text-2xl font-semibold tracking-tight md:text-[30px] md:leading-none">
-          {t("home.greeting", { name: profile?.displayName || profile?.username || "" })}
-        </h1>
-        {profile?.username && (
-          <p className="home-greeting-meta mt-1 font-mono text-[12px] text-muted-foreground md:mt-[5px] md:text-[12.5px]">
-            {`@${profile.username} · ${t("feed.followingPeople", { count: counts.following })}`}
-          </p>
-        )}
-      </div>
+      <div className="live-header">
+        <div className="home-greeting pb-3.5 md:pb-4">
+          <h1 className="font-serif text-2xl font-semibold tracking-tight md:text-[30px] md:leading-none">
+            {t(`homeLive.${period}`, { name: profile?.displayName || profile?.username || "" })}
+          </h1>
+          {profile?.username && (
+            <p className="home-greeting-meta mt-1 font-mono text-[12px] text-muted-foreground md:mt-[5px] md:text-[12.5px]">
+              {`@${profile.username} · ${t("feed.followingPeople", { count: counts.following })}`}
+            </p>
+          )}
+        </div>
 
-      <div className="home-grid">
-        {/* PERSONAL: "¿Qué has disfrutado hoy?" + en curso + para más tarde +
-            continúa. Detrás de su <Suspense> con fallback que RESERVA su alto:
-            con `fallback={null}` empujaba el feed al llegar — 0.51 de CLS en
-            móvil, la peor métrica de la app (issue #284). */}
+        <div className="live-home" data-period={period}>
+          <Suspense fallback={<div className="live-loading"><TodayBlockSkeleton /></div>}>
+            <TodayBlock userId={user.id} />
+          </Suspense>
+          <Suspense fallback={null}><HomeCommunity key={user.id} userId={user.id} /></Suspense>
+        </div>
+      </div>
+      <div className="home-grid live-grid">
+        {/* Estanterías personales. El registro vive sobre la rejilla. */}
         <HomeRail area="personal" className="home-personal">
           {/* Portada del wrap-up: alto reservado en el fallback (CLS, #284). */}
           <Suspense fallback={<WrapUpCoverSkeleton />}>
             <HomeWrapUpCover />
           </Suspense>
-          <div className="home-today-boundary"><Suspense fallback={<TodayBlockSkeleton />}><TodayBlock userId={user.id} /></Suspense></div>
+          <div id="home-side-personal" />
           <div className="home-week-boundary"><Suspense fallback={<HomeSmallSkeleton />}><ThisWeekReleases expandable /></Suspense></div>
           {/* Sin fallback: ocupa el hueco libre de la fila de «Sale esta
               semana», cuyo alto ya está reservado, así que no empuja nada. */}
@@ -137,9 +146,9 @@ export default async function Home({
           </Suspense>
         </div>
 
-        {/* STATS: resumen expandible bajo 1100 px, detalle completo desde
-            1100. HomeRail acota el scroll propio de la columna sticky. */}
+        {/* Estadísticas y edición semanal. */}
         <HomeRail area="stats">
+          <div id="home-side-stats" />
           <Suspense fallback={<HomeSmallSkeleton stats />}>
             <StatsRail userId={user.id} />
           </Suspense>
@@ -167,7 +176,7 @@ async function FeedSection({
 }) {
   const supabase = await createClient();
   const [feedPage, invites] = await Promise.all([
-    getFeed(supabase, userId, { filter, pageSize: 20 }),
+    homeFeed(userId,filter),
     filter
       ? Promise.resolve([])
       : getPendingJointInvites(supabase, userId).catch((error) => {

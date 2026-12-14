@@ -1,7 +1,6 @@
 import { Skeleton, SkeletonLine } from "@/components/ui/skeleton";
 import { LoadingAnnounce } from "@/components/ui/loading-announce";
 import { FeedListSkeleton } from "@/components/social/feed-skeleton";
-import { TodayBlockSkeleton } from "@/components/stats/today-skeleton";
 import { HomeRail } from "@/components/home/home-rail";
 import { HomeSmallSkeleton } from "@/components/home/home-skeleton";
 import { WrapUpCoverSkeleton } from "@/components/wrap-ups/wrap-up-entry";
@@ -29,11 +28,11 @@ export default function Loading() {
         <SkeletonLine className="mt-1 h-3 w-40 md:mt-[5px] md:w-48" />
       </div>
 
+      <Skeleton className="mb-4 h-64 w-full rounded-card lg:h-96" />
       <div className="home-grid">
         {/* PERSONAL */}
         <HomeRail area="personal" className="home-personal">
           <WrapUpCoverSkeleton />
-          <div className="home-today-boundary"><TodayBlockSkeleton /></div>
           <div className="home-week-boundary"><HomeSmallSkeleton /></div>
         </HomeRail>
 

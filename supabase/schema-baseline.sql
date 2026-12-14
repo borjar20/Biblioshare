@@ -1659,3 +1659,8 @@ commit;
 begin;
 \ir migrations/20261013100000_wrap_ups_payload_v2.sql
 commit;
+
+-- 20261214120000_home_community
+begin;
+\ir migrations/20261214120000_home_community.sql
+commit;
