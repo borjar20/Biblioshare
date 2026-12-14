@@ -9,7 +9,7 @@ import {
 import { getOwnCollectionAlias } from "@/lib/profile/collection-alias";
 import {
   getFollowCounts,
-  getFollowNotify,
+  getProfileFollow,
   getFollowState,
   getPendingRequests,
 } from "@/lib/social/follows";
@@ -20,7 +20,6 @@ import { ProfileSafetyActions } from "@/components/social/profile-safety-actions
 import { getBlockState } from "@/lib/social/block-state";
 import { FollowRequests } from "@/components/social/follow-requests";
 import { PrivateProfileStub } from "@/components/social/private-profile-stub";
-import { getLibraryStats } from "@/lib/library/get-library-stats";
 import type { ItemType } from "@/lib/catalog/types";
 import { ProfileHero } from "@/components/profile/profile-hero";
 import { ProfileIdentity } from "@/components/profile/profile-identity";
@@ -40,7 +39,7 @@ import {
   SkeletonCard,
   SkeletonCoverGrid,
 } from "@/components/ui/skeleton";
-import { ActivityTab } from "./_tabs/activity-tab";
+import { ActivityTab, profileActivity } from "./_tabs/activity-tab";
 import { CollectionTab } from "./_tabs/collection-tab";
 import {ExperiencesTab} from "./_tabs/experiences-tab";
 import { SHELL_APP } from "@/lib/ui/layout";
@@ -129,6 +128,12 @@ function ProfileShellSkeleton() {
   );
 }
 
+// Evita que las lecturas de pases de la barra lateral compitan con el muro.
+async function AfterActivity({ ready, children }: { ready?: Promise<unknown>; children: React.ReactNode }) {
+  if (ready) await ready;
+  return children;
+}
+
 async function ProfileContent({ params, searchParams }: PublicProfileProps) {
   const { username } = await params;
   const parsedParams = await searchParams;
@@ -190,20 +195,20 @@ async function ProfileContent({ params, searchParams }: PublicProfileProps) {
     ? (parsedParams.type as ItemType)
     : undefined;
 
+  // Solo se inicia al pasar el control de visibilidad. ActivityTab consume la
+  // misma promesa y propaga su error. Los bloques secundarios solo esperan el fin.
+  const activityReady = tab === "actividad"
+    ? profileActivity(profile.userId, user?.id ?? null).then(() => undefined, () => undefined)
+    : undefined;
+
   // Solo lo que necesita la cabecera se espera aquí; el contenido de cada
   // pestaña llega por streaming detrás de su <Suspense> (Fase B).
-  const [counts, followState, pendingRequests, stats, blockState] = await Promise.all([
+  const [counts, { followState, notifyEvents }, pendingRequests, blockState] = await Promise.all([
     getFollowCounts(supabase, profile.userId),
-    getFollowState(supabase, user?.id ?? null, profile.userId),
+    getProfileFollow(supabase, user?.id ?? null, profile.userId),
     isOwner ? getPendingRequests(supabase, profile.userId) : Promise.resolve([]),
-    getLibraryStats(supabase, profile.userId),
     user ? getBlockState(supabase, user.id, profile.userId) : Promise.resolve("none" as const),
   ]);
-
-  const notifyEvents =
-    !isOwner && blockState === "none" && followState === "accepted"
-      ? await getFollowNotify(supabase, user?.id ?? null, profile.userId)
-      : [];
 
   const name = profile.displayName || profile.username;
   return (
@@ -247,13 +252,19 @@ async function ProfileContent({ params, searchParams }: PublicProfileProps) {
             }
           />
           <Suspense fallback={<FiguresSkeleton />}>
-            <ProfileFigures userId={profile.userId} stats={stats} />
+            <AfterActivity ready={activityReady}>
+              <ProfileFigures userId={profile.userId} />
+            </AfterActivity>
           </Suspense>
           <Suspense fallback={<NowSkeleton />}>
-            <ProfileNow userId={profile.userId} />
+            <AfterActivity ready={activityReady}>
+              <ProfileNow userId={profile.userId} />
+            </AfterActivity>
           </Suspense>
           <Suspense fallback={<YearSkeleton />}>
-            <ProfileYear userId={profile.userId} isOwner={isOwner} />
+            <AfterActivity ready={activityReady}>
+              <ProfileYear userId={profile.userId} isOwner={isOwner} />
+            </AfterActivity>
           </Suspense>
         </aside>
         <div className="flex min-w-0 flex-col gap-6 lg:pt-[86px]">
@@ -265,7 +276,7 @@ async function ProfileContent({ params, searchParams }: PublicProfileProps) {
             <Suspense fallback={<ProfileSectionSkeleton />}>
               <ActivityTab
                 userId={profile.userId}
-                viewerLoggedIn={!!user}
+                viewerId={user?.id ?? null}
                 isOwner={isOwner}
               />
             </Suspense>

@@ -1,6 +1,8 @@
 import { isValidElement, type ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PublicProfilePage from "./page";
+import { profileActivity } from "./_tabs/activity-tab";
+import { getProfileByUsername } from "@/lib/profile/get-profile-by-username";
 
 const mocks = vi.hoisted(() => ({ user: { id: "owner" } as { id: string } | null, redirect: vi.fn() }));
 vi.mock("server-only", () => ({}));
@@ -10,15 +12,14 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}), getCurrentUser: async () => mocks.user }));
 vi.mock("@/lib/profile/get-profile-by-username", () => ({
-  getProfileByUsername: async () => ({ userId: "owner", username: "mar", isPublic: true, hideDropped: false }),
+  getProfileByUsername: vi.fn(async () => ({ userId: "owner", username: "mar", isPublic: true, hideDropped: false })),
   getProfileIdentity: vi.fn(),
 }));
 vi.mock("@/lib/social/follows", () => ({
-  getFollowCounts: async () => ({}), getFollowNotify: async () => [],
+  getFollowCounts: async () => ({}), getProfileFollow: async () => ({ followState: "none", notifyEvents: [] }),
   getFollowState: async () => "none", getPendingRequests: async () => [],
 }));
 vi.mock("@/lib/social/block-state", () => ({ getBlockState: async () => "none" }));
-vi.mock("@/lib/library/get-library-stats", () => ({ getLibraryStats: async () => ({}) }));
 vi.mock("@/components/profile/profile-hero", () => ({ ProfileHero: function ProfileHero() { return null; } }));
 vi.mock("@/components/profile/profile-identity", () => ({ ProfileIdentity: function ProfileIdentity() { return null; } }));
 vi.mock("@/components/profile/profile-figures-server", () => ({ ProfileFigures: function ProfileFigures() { return null; } }));
@@ -31,7 +32,7 @@ vi.mock("@/components/social/profile-safety-actions", () => ({ ProfileSafetyActi
 vi.mock("@/components/social/follow-requests", () => ({ FollowRequests: () => null }));
 vi.mock("@/components/social/private-profile-stub", () => ({ PrivateProfileStub: () => null }));
 vi.mock("@/components/nav/you-row", () => ({ YouRow: () => null }));
-vi.mock("./_tabs/activity-tab", () => ({ ActivityTab: () => null }));
+vi.mock("./_tabs/activity-tab", () => ({ ActivityTab: () => null, profileActivity: vi.fn(async () => ({})) }));
 vi.mock("./_tabs/collection-tab", () => ({ CollectionTab: () => null }));
 vi.mock("./_tabs/stats-tab", () => ({ StatsTab: () => null }));
 vi.mock("./_tabs/rincon-tab", () => ({ RinconTab: () => null }));
@@ -51,6 +52,26 @@ function findElement(root: unknown, name: string): ReactElement | undefined {
 }
 
 beforeEach(() => { mocks.user = { id: "owner" }; vi.clearAllMocks(); });
+describe("precarga del muro", () => {
+  it.each(["visitor", "owner", null])("usa la sesión de %s también en la pestaña", async (viewerId) => {
+    mocks.user = viewerId ? { id: viewerId } : null;
+    const result = await profileContent();
+    expect(profileActivity).toHaveBeenCalledWith("owner", viewerId);
+    expect(findElement(result, "ActivityTab")?.props).toMatchObject({ userId: "owner", viewerId });
+  });
+
+  it("omite la precarga en otras pestañas", async () => {
+    await profileContent({ tab: "experiencias" });
+    expect(profileActivity).not.toHaveBeenCalled();
+  });
+
+  it("no pide el muro si la consulta del perfil no devuelve fila", async () => {
+    vi.mocked(getProfileByUsername).mockResolvedValueOnce(null);
+    await expect(profileContent()).rejects.toThrow("notFound");
+    expect(profileActivity).not.toHaveBeenCalled();
+  });
+});
+
 describe("alias privados del perfil", () => {
   it.each(["panel", "estadisticas"])("%s del dueño abre Estadísticas conservando sus filtros", async (tab) => {
     await expect(profileContent({ tab, periodo: "mes", tipo: "movie", medida: "works", archivados: "1" })).rejects.toThrow("redirect");

@@ -253,6 +253,7 @@ export function fakeSupabase(rows: FakeFeedData = {}): FakeFeedSupabase {
     kind: "post",
     source_id: r.id,
     owner_id: r.author_id,
+    reactions: [{ count: r.reactionCount ?? 0 }],
   }));
 
   // Identidad para CADA autor que aparezca (posts y proponentes de club): un

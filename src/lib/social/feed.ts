@@ -1,4 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
+import { isWallCoverVerb } from "@/lib/profile/wall";
 import type { ItemType } from "@/lib/catalog/types";
 import type { AnchorRef, AnchorType } from "@/lib/catalog/anchor";
 import { UNTITLED_FALLBACK } from "@/lib/catalog/untitled";
@@ -14,7 +15,7 @@ import {
   type InteractionComment,
   type ReactionsByEmoji,
 } from "./interactions";
-import { getInteractionSummary } from "./get-interaction-summary";
+import { getInteractionSummary, getModeratableIds } from "./get-interaction-summary";
 import { resolveKnownMentions } from "./resolve-mentions";
 import { getClubActivityEvents, type ClubFeedEvent } from "./club-feed";
 import type { PersonGroupEntry } from "./group-feed-entries";
@@ -269,6 +270,8 @@ export type FeedOptions = {
    * posts de ESE usuario en vez de los de tus seguidos. Los clubes quedan fuera.
    */
   actorId?: string;
+  /** Solo para ProfileWall. Sus portadas muestran el total de reacciones sin hilo ni menú. */
+  profileWall?: boolean;
 };
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -500,7 +503,8 @@ async function resolveCatalogPostDrafts(
     .filter((r) => r.kind === "joint" && r.source_kind === "joint_viewing" && r.source_id)
     .map((r) => r.source_id!);
 
-  const [books, movies, series, sagas, people, passRows, reviewRows, sessionRows, episodeRows] =
+  const actorIds = [...new Set(postRows.map((r) => r.author_id))];
+  const [books, movies, series, sagas, people, passRows, reviewRows, sessionRows, episodeRows, { data: actors, error: actorsError }] =
     await Promise.all([
       anchorIdsByType.book.size
         ? supabase.from("books").select("id, title, author, cover_url, total_pages, published_year").in("id", [...anchorIdsByType.book])
@@ -538,6 +542,10 @@ async function resolveCatalogPostDrafts(
             .select("id, user_id, series_id, season_number, episode_number, rating, review, review_is_spoiler, watched_on")
             .in("id", watchedSourceIds)
         : Promise.resolve({ data: [] as EpisodeRow[], error: null }),
+      supabase
+        .from("profile_identities")
+        .select("user_id, username, display_name, avatar_url")
+        .in("user_id", actorIds),
     ]);
   for (const r of [books, movies, series, sagas, people, passRows, reviewRows, sessionRows, episodeRows]) {
     if (r.error) throw r.error;
@@ -656,13 +664,6 @@ async function resolveCatalogPostDrafts(
 
   const jointByViewing = await resolveJointCards(supabase, jointSourceIds, reviewOrExcerpt);
 
-  const actorIds = [...new Set(postRows.map((r) => r.author_id))];
-  const { data: actors, error: actorsError } = actorIds.length
-    ? await supabase
-        .from("profile_identities")
-        .select("user_id, username, display_name, avatar_url")
-        .in("user_id", actorIds)
-    : { data: [] as ActorRow[], error: null };
   if (actorsError) throw actorsError;
   const actorById = new Map(
     (actors ?? [])
@@ -851,19 +852,21 @@ async function resolvePostInteractions(
 ): Promise<void> {
   if (drafts.length === 0) return;
 
+  // El post y sus comentarios usan el mismo permiso en esta petición.
+  const ids = drafts.map((e) => e.postId);
+  const permissions = viewerId
+    ? getModeratableIds(supabase, "post", ids)
+    : Promise.resolve(new Set<string>());
+  const [moderatable, summaries] = await Promise.all([
+    permissions,
+    getInteractionSummary(supabase, "post", ids, permissions),
+  ]);
   if (viewerId) {
-    const { data: moderatablePostIds, error: moderatableError } = await supabase.rpc("moderatable_target_ids", {
-      candidate_target_type: "post",
-      candidate_target_ids: drafts.map((e) => e.postId),
-    });
-    if (moderatableError) throw moderatableError;
-    const moderatable = new Set((moderatablePostIds ?? []) as string[]);
     for (const e of drafts) {
       e.viewerCanDelete = e.actorId === viewerId || moderatable.has(e.postId);
     }
   }
 
-  const summaries = await getInteractionSummary(supabase, "post", drafts.map((e) => e.postId));
   for (const e of drafts) {
     if (!e.interactionTarget) continue;
     const s = summaries.get(e.interactionTarget.targetId);
@@ -1030,6 +1033,22 @@ function finalizePostDraft(draft: SocialPostDraft): PostFeedEvent {
   };
 }
 
+// La RLS filtra tanto los targets como las reacciones. El agregado evita leer
+// identidades, comentarios, audios y permisos que las portadas nunca muestran.
+async function getWallReactions(supabase: SupabaseServerClient, rows: PostRow[]) {
+  const ids = rows
+    .filter((r) => ["started", "progressed", "finished", "dropped", "watched"].includes(r.kind))
+    .map((r) => r.id);
+  if (!ids.length) return new Map<string, { id: string; count: number }>();
+  const { data, error } = await supabase
+    .from("interaction_targets")
+    .select("id, source_id, reactions(count)")
+    .eq("kind", "post")
+    .in("source_id", ids);
+  if (error) throw error;
+  return new Map(data.map((row) => [row.source_id, { id: row.id, count: row.reactions[0].count }]));
+}
+
 export async function getFeed(
   supabase: SupabaseServerClient,
   viewerId: string | null,
@@ -1142,7 +1161,10 @@ export async function getFeed(
   // `finished` dejaría la reseña fuera de todas partes.
   const visibleRows =
     isActorFeed || reviewsOnly ? postRows : await withoutJointFinished(supabase, postRows);
-  const drafts = await resolvePostDrafts(supabase, visibleRows, reviewsOnly);
+  const [drafts, wallReactions] = await Promise.all([
+    resolvePostDrafts(supabase, visibleRows, reviewsOnly),
+    isActorFeed && options.profileWall ? getWallReactions(supabase, visibleRows) : null,
+  ]);
 
   // --- Mezcla, orden y corte de página ----------------------------------------
 
@@ -1184,7 +1206,19 @@ export async function getFeed(
 
   // Interacciones y borrado solo para los posts de ESTA página (referencias a
   // los mismos drafts, así que finalizarlos abajo ya los ve resueltos).
-  const personDrafts = page.filter((e) => e.source !== "club").map((e) => e.event);
+  const personDrafts: SocialPostDraft[] = [];
+  for (const entry of page) {
+    if (entry.source === "club") continue;
+    const draft = entry.event;
+    if (wallReactions && "verb" in draft && isWallCoverVerb(draft.verb)) {
+      const target = wallReactions.get(draft.postId);
+      if (!target || !draft.interactionTarget) throw new Error(`Interaction target missing for post:${draft.postId}`);
+      draft.interactionTarget.interactionTargetId = target.id;
+      draft.reactionCount = target.count;
+    } else {
+      personDrafts.push(draft);
+    }
+  }
   await Promise.all([
     resolvePostInteractions(supabase, viewerId, personDrafts),
     resolveMilestoneContext(supabase, viewerId, personDrafts.filter((e):e is FeedEventDraft=>!isExperienceEvent(e)&&!isWrapUpEvent(e))),
