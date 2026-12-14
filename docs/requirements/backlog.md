@@ -543,6 +543,7 @@ verificación no afirma su ejecución. El resto sigue rastreable por `area:catal
 - [x] Privacidad/RLS, entrega autorizada y moderación con evidencia privada.
 - [x] Álbum social con portadas por actividad y acompañantes, captura breve,
   acciones contextuales por momento, galería y permisos independientes.
+- [x] Comunidad con La plaza, Personas y Clubes. Agenda de actividades, propuestas privadas, coincidencias recientes y acceso a Entre nosotros.
 - [x] Navegación de la app con Experiencias y Comunidad como destinos principales,
   herramientas en Biblioteca (`/coleccion/rincon`, `/notas`, `/estadisticas`),
   perfil desde el avatar y Partidas en el menú secundario Más.

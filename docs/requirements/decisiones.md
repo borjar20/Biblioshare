@@ -8456,3 +8456,11 @@ El feed y el detalle comparten el resultado de moderación entre cada lote de po
 En la pestaña Actividad, una vez comprobada la visibilidad del perfil, la consulta del muro empieza junto con la de la cabecera. React reutiliza el resultado dentro de la misma petición para el par perfil y visitante. La portada gráfica sigue en paralelo. Las cifras, el bloque de actividad actual y el resumen anual esperan a que termine la consulta del muro para reducir la competencia por la base de datos. En el resto de pestañas no se precarga el muro.
 
 Las portadas del muro solo necesitan el total de reacciones visibles, que se calcula en la consulta de los destinos de interacción bajo RLS. Las tarjetas de conversación conservan el detalle y los permisos. Se aplica el mismo criterio al cargar más publicaciones. [Mediciones](../testing/2026-12-14-perfiles-posts.md#segunda-optimización-del-muro-de-actividad).
+
+## 2026-12-14 — Comunidad y La plaza
+
+La entrada de Comunidad abre La plaza. Las búsquedas guardadas con `?q=` siguen abriendo Clubes. Al borrar la consulta el buscador conserva `?tab=clubes`. Personas mantiene la búsqueda pública y el acceso a la comparación completa en Entre nosotros.
+
+La plaza destaca una actividad del club, una obra pendiente en común o una conversación visible. Si faltan las tres, ofrece explorar clubes. Los planes de grupo usan las actividades y eventos existentes. Las propuestas a una persona llegan a su buzón privado como cartas, sin un estado de asistencia adicional. La agenda presenta horarios de Madrid.
+
+Afinidad ordena cada página de 24 personas por las coincidencias visibles con los 100 pases activos más recientes del visitante. Descubrir sugiere perfiles públicos entre los primeros 100 por nombre de usuario. Para la propuesta destacada se buscan coincidencias entre los 16 seguidos más recientes. Se comparan tipo e identificador de obra. Las consultas usan el cliente de la sesión sin caché compartida.

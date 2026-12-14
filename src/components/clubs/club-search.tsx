@@ -19,7 +19,7 @@ export function ClubSearch({
 }: {
   placeholder: string;
   initialQuery: string;
-  basePath?: "/clubes" | "/comunidad";
+  basePath?: "/clubes" | "/comunidad" | "/comunidad?tab=clubes";
 }) {
   const router = useRouter();
   const [search, setSearch] = useState({
@@ -45,7 +45,7 @@ export function ClubSearch({
     if (query === initialQuery || search.pendingQueries.includes(query)) return;
     const handle = setTimeout(() => {
       const url = query
-        ? `${basePath}?q=${encodeURIComponent(query)}`
+        ? `${basePath.split("?")[0]}?q=${encodeURIComponent(query)}`
         : basePath;
       setSearch(current => ({ ...current, pendingQueries: [...current.pendingQueries, query] }));
       startTransition(() => router.replace(url, { scroll: false }));
@@ -61,6 +61,7 @@ export function ClubSearch({
       />
       <Input
         type="search"
+        aria-label={placeholder}
         value={search.value}
         onChange={(e) => {
           const value = e.target.value;
