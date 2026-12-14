@@ -62,7 +62,7 @@ async function login(page: Page) {
   await page.locator('input[name="password"]:visible').fill(actor.password);
   await page.locator('button[type="submit"]:visible').click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator(".home-today-panel")).toBeAttached();
+  await expect(page.locator(".live-focus, .home-today-panel")).toBeAttached();
 }
 async function holdMorph(locator: Locator) {
   await locator.evaluate((panel) => {
@@ -81,91 +81,62 @@ for (const width of [320, 390, 768]) test(`resúmenes, obra elegida, crónica fi
   await page.emulateMedia({ reducedMotion: width === 390 ? "no-preference" : "reduce", colorScheme: width === 768 ? "dark" : "light" });
   await page.addInitScript((theme) => localStorage.setItem("theme", theme), width === 768 ? "dark" : "light");
   await login(page);
-  const trigger = page.getByRole("button", { name: "Ampliar lo que disfrutas", exact: true });
-  await expect(trigger).toContainText(books[0].title);
-  await expect(page.getByRole("heading", { name: "¿Qué has disfrutado hoy?", exact: true })).toBeVisible();
+  const hero = page.locator(".live-focus");
+  const fold = hero.locator(".live-fold");
+  const toggle = page.locator(".live-toggle");
+  const shelf = page.locator(".live-shelves");
+  const register = hero.getByRole("link", { name: "Registrar", exact: true });
+  await expect(hero.locator(".today-card-title")).toHaveText(books[0].title);
+  await expect(register).toHaveAttribute("href", "/sesion/" + passes[0]);
   await expect(page.getByText("Primera crónica social de prueba", { exact: true })).toBeVisible();
-  const firstPost = await page.getByText("Primera crónica social de prueba", { exact: true }).locator("xpath=ancestor::article[1]").boundingBox();
-  const headingBox = await page.locator(".home-today-panel .home-focus-heading").boundingBox();
+  const firstPost = page.getByText("Primera crónica social de prueba", { exact: true }).locator("xpath=ancestor::article[1]");
   const periodSummary = (await page.locator(".home-wrap-preview").boundingBox())!;
   const weeklySummary = (await page.locator(".home-week-focus").boundingBox())!;
-  const sharedRowHeight = Math.max(periodSummary.height, weeklySummary.height);
-  // El período completo puede añadir hasta dos líneas al resumen base de 96 px.
-  // Se limita esa ampliación y se conserva el presupuesto original del feed.
-  expect(sharedRowHeight).toBeLessThanOrEqual(128);
-  const fullPeriodExtra = Math.max(0, sharedRowHeight - 96);
-  expect(firstPost!.y).toBeLessThan((width === 320 ? 640 : 844) - 70 + headingBox!.height + fullPeriodExtra + 10);
+  expect(Math.max(periodSummary.height, weeklySummary.height)).toBeLessThanOrEqual(128);
+  // Incluso con un título largo y crónica, el feed queda a menos de una pantalla tras la portada.
+  const heroBox = (await hero.boundingBox())!;
+  expect((await firstPost.boundingBox())!.y - heroBox.y - heroBox.height).toBeLessThan(page.viewportSize()!.height - 70);
+  await expect(page.locator(".desk-tools")).toBeVisible();
+  await expect(page.locator(".desk-tools").getByRole("button", { name: "Más" })).toBeVisible();
   expect(await seen("week")).toBeNull(); expect(await seen("month")).toBeNull();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath(`home-${width}.png`), fullPage: false });
   if (width === 390) {
     await page.getByRole("button", { name: "Compartir un pensamiento", exact: true }).click();
-    await page.locator("textarea").fill("Borrador que conserva el feed");
+    await page.locator(".home-feed-composer textarea").fill("Borrador que conserva el feed");
   }
-  if (width === 390) {
-    // Pausar en el cambio de estado, antes de pintar: el host lento no altera
-    // el fotograma que se compara ni convierte la prueba en una carrera de reloj.
-    await page.locator(".home-today-panel").evaluate((panel) => {
-      const observer = new MutationObserver(() => {
-        if (panel.getAttribute("data-expanded") !== "true") return;
-        panel.getAnimations({ subtree: true }).forEach((animation) => { animation.pause(); animation.currentTime = 0; });
-        observer.disconnect();
-      });
-      observer.observe(panel, { attributes: true, attributeFilter: ["data-expanded"] });
-    });
+  const cover = await hero.locator(".today-card-cover").elementHandle();
+  const session = hero.getByRole("button", { name: "Sesión", exact: true });
+  for (const control of [session, register]) {
+    const box = (await control.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(heroBox.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(heroBox.x + heroBox.width);
   }
-  const coverNode = await page.locator(".home-focus-card .today-card-cover").elementHandle();
-  const before = await page.locator(".home-focus-card .today-card").boundingBox();
-  expect(before!.height).toBeCloseTo(106, 0);
-  await trigger.click();
-  const todayDialog = page.getByRole("region", { name: "Lo que disfrutas", exact: true });
-  if (width === 390) {
-    const morph = page.locator(".home-today-panel");
-    // La misma portada y barra interpolan su geometría, sin desaparecer.
-    const firstFrame = await morph.evaluate((panel) => {
-      panel.getAnimations({ subtree: true }).forEach((animation) => { animation.pause(); animation.currentTime = 0; });
-      const cover = panel.querySelector(".today-card-cover")!;
-      return { animations: panel.getAnimations({ subtree: true }).length, width: cover.getBoundingClientRect().width, opacity: Number(getComputedStyle(cover).opacity), height: panel.querySelector(".today-card")!.getBoundingClientRect().height };
-    });
-    expect(firstFrame.animations).toBeGreaterThan(0);
-    expect(firstFrame.width).toBeCloseTo(48, 0);
-    expect(firstFrame.opacity).toBeGreaterThan(0.95);
-    expect(firstFrame.height).toBeCloseTo(before!.height, 0);
-    const middle = await morph.evaluate((panel) => {
-      panel.getAnimations({ subtree: true }).forEach((animation) => { animation.currentTime = 160; });
-      return { width: panel.querySelector(".today-card-cover")!.getBoundingClientRect().width, height: panel.querySelector(".today-card")!.getBoundingClientRect().height };
-    });
-    expect(middle.width).toBeGreaterThan(48);
-    expect(middle.width).toBeLessThan(58);
-    expect(middle.height).toBeGreaterThan(firstFrame.height);
-    expect(await coverNode!.evaluate((cover) => cover === document.querySelector(".home-focus-card .today-card-cover"))).toBe(true);
-    await morph.evaluate((panel) => { panel.getAnimations({ subtree: true }).forEach((animation) => animation.finish()); });
-    await page.screenshot({ path: testInfo.outputPath("home-expanded.png"), fullPage: false });
-  }
-  await expect(todayDialog).toBeVisible();
-  await expect(todayDialog.locator(".home-focus-context a")).toBeVisible();
+  await fold.click();
+  await expect(fold).toHaveAttribute("aria-expanded", "false");
+  await expect(hero.locator(".today-card-cover")).toBeHidden();
+  await expect(register).toBeVisible();
+  await fold.click();
+  expect(await cover!.evaluate((node) => node === document.querySelector(".live-focus .today-card-cover"))).toBe(true);
+  await toggle.click();
+  await expect(shelf.locator('a[href="/coleccion?status=in_progress"]')).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await shelf.getByRole("button", { name: "Poner " + books[1].title + " arriba", exact: true }).click();
+  await expect(hero.locator(".today-card-title")).toHaveText(books[1].title);
+  await expect(register).toHaveAttribute("href", "/sesion/" + passes[1]);
+  await expect(hero.locator('.live-dots [aria-pressed="true"]')).toHaveAccessibleName("Poner " + books[1].title + " arriba");
+  await toggle.click();
+  await expect(shelf).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toBeInViewport();
+  if (width === 390) await expect(page.locator(".home-feed-composer textarea")).toHaveValue("Borrador que conserva el feed");
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
-  await todayDialog.getByRole("button", { name: `Poner ${books[1].title} arriba`, exact: true }).click();
-  await todayDialog.getByRole("button", { name: "Recoger: Lo que disfrutas", exact: true }).click();
-  await expect(todayDialog).toBeHidden(); await expect(trigger).toBeFocused(); await expect(trigger).toContainText(books[1].title);
-  await expect(trigger).toBeInViewport();
-  if (width === 390) await expect(page.locator("textarea")).toHaveValue("Borrador que conserva el feed");
-  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
-  await expect(page.locator('.home-panel-quick a')).toHaveAttribute("href", `/sesion/${passes[1]}`);
-  await trigger.click(); await expect(todayDialog.locator('.today-card-body')).toContainText(books[1].title);
-  await page.keyboard.press("Escape"); await expect(todayDialog).toBeHidden();
-  if (width === 390) {
-    await trigger.click();
-    await page.getByRole("button", { name: "Ampliar tu actividad", exact: true }).click();
-    await expect(todayDialog).toBeHidden();
-    await expect(page.getByRole("region", { name: "Tu actividad", exact: true })).toBeVisible();
-    await trigger.click();
-    await expect(page.getByRole("region", { name: "Tu actividad", exact: true })).toBeHidden();
-    const footer = todayDialog.getByRole("button", { name: "Recoger: Lo que disfrutas", exact: true });
-    await footer.click(); await expect(todayDialog).toBeHidden();
-    await expect(trigger).toBeInViewport();
-  }
+  await toggle.click();
+  await page.keyboard.press("Escape");
+  await expect(shelf).toBeHidden();
+  await hero.locator(".live-dots button").first().click();
+  await expect(register).toHaveAttribute("href", "/sesion/" + passes[0]);
   // La vista anterior debe terminar de recogerse antes de fijar el fotograma
   // de Novedades; sus coordenadas no han de mezclarse con otro morph en curso.
   await expect.poll(() => page.locator(".home-personal").evaluate((personal) =>
@@ -259,7 +230,8 @@ test("PC mantiene contenido y permite bajar el lateral sin mover el feed", async
   await page.setViewportSize({ width: 1280, height: 680 }); await login(page);
   await expect(page.locator('.today-card-body')).toBeVisible();
   await expect.poll(async () => (await page.locator('.home-week-card .release-work-cover').first().boundingBox())!.width).toBeCloseTo(36, 0);
-  await expect(page.locator(".home-today-panel .home-panel-trigger")).toBeHidden();
+  await expect(page.locator(".live-toggle")).toBeVisible();
+  await expect(page.locator(".desk-tools")).toBeVisible();
   const feedY = (await page.locator('[data-area="feed"]').boundingBox())!.y;
   const personal = page.locator('[data-area="personal"]');
   expect(await personal.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
@@ -275,26 +247,28 @@ test("PC mantiene contenido y permite bajar el lateral sin mover el feed", async
 
 test("resize, sesión y navegación completa vuelven con los bloques recogidos", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await login(page);
-  await page.getByRole("button", { name: "Ampliar lo que disfrutas", exact: true }).click();
+  const toggle = page.locator(".live-toggle");
+  const shelves = page.locator(".live-shelves");
+  await toggle.click();
   await page.setViewportSize({ width: 1280, height: 680 });
-  await expect(page.locator('.today-card-body')).toBeVisible(); expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
-  await expect.poll(() => page.locator('.home-panel-details').first().evaluate((element) => element.getAnimations().length)).toBe(0);
+  await expect(shelves).toBeVisible();
+  await expect(page.locator(".today-card-body")).toBeVisible();
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Ampliar lo que disfrutas", exact: true }).click();
-  const dialog = page.getByRole("region", { name: "Lo que disfrutas", exact: true });
-  await dialog.getByRole("link", { name: /Registrar/, exact: false }).first().click();
-  await expect(page).toHaveURL(new RegExp(`/sesion/${passes[0]}`));
+  await page.keyboard.press("Escape");
+  await expect(shelves).toBeHidden();
+  await page.locator(".live-focus").getByRole("link", { name: "Registrar" }).click();
+  await expect(page).toHaveURL(new RegExp("/sesion/" + passes[0]));
   await page.goBack(); await expect(page).toHaveURL(/\/$/);
-  await expect(dialog).toBeHidden(); expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
-  await page.getByRole("button", { name: "Ampliar lo que disfrutas", exact: true }).click(); await expect(dialog).toBeVisible();
-  await page.keyboard.press("Escape"); await expect(dialog).toBeHidden();
-  await page.getByRole("button", { name: "Ampliar lo que disfrutas", exact: true }).click();
-  await page.getByRole("link", { name: "Biblioteca", exact: true }).click();
-  await expect(page).toHaveURL(/\/coleccion$/);
+  await expect(shelves).toBeHidden();
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
+  await toggle.click();
+  await expect(shelves).toBeVisible();
+  await shelves.locator('a[href="/coleccion?status=in_progress"]').click();
+  await expect(page).toHaveURL(/\/coleccion\?status=in_progress/);
   await page.goBack(); await expect(page).toHaveURL(/\/$/);
-  await expect(dialog).toBeHidden();
-  await page.getByRole("button", { name: "Ampliar lo que disfrutas", exact: true }).click();
-  await expect(dialog).toBeVisible();
+  await expect(toggle).toBeVisible();
+  await expect(page.locator(".live-focus")).toBeVisible();
 });
 
 test("Novedades deja abrir la crónica y conserva el panel al volver", async ({ page }) => {

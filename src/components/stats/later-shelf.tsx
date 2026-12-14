@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
+import { HomeCover } from "@/components/home/home-cover";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { LibraryItem } from "@/lib/library/types";
@@ -71,19 +71,14 @@ function Cover({ item }: { item: LibraryItem }) {
   return (
     <Link
       href={itemHref(item.itemType, item.itemId)}
+      aria-label={item.title}
       className="later-item w-[66px] shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <div
         className="relative aspect-[2/3] overflow-hidden rounded-md bg-surface-muted shadow-cover"
         style={{ ["--acc" as string]: `var(${accent.varName})` }}
       >
-        {item.coverUrl ? (
-          <Image src={item.coverUrl} alt="" fill sizes="66px" className="object-cover" />
-        ) : (
-          // Sin portada, el color del tipo es lo único que distingue una de
-          // otra: mejor un lomo teñido que un rectángulo gris anónimo.
-          <span aria-hidden className="absolute inset-0 bg-[var(--acc)]/15" />
-        )}
+        <HomeCover url={item.coverUrl} title={item.title} sizes="68px" />
         <span aria-hidden className="absolute inset-y-0 left-0 w-[2px] bg-[var(--acc)]" />
       </div>
       <p className="mt-[5px] line-clamp-2 font-serif text-[10.5px] leading-[1.12] font-semibold text-foreground">

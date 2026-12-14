@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCompanionState } from "@/lib/pet/get-companion-state";
 import { toStagePet } from "@/lib/pet/to-stage-pet";
 import type { StagePet } from "@/components/stage/stage-mascot";
+import { withHomeModes } from "./home-modes";
 import { getSorteoPool } from "./get-sorteo-pool";
 import type { SorteoCollection, SorteoItem } from "@/components/rincon/sorteo-logic";
 
@@ -28,5 +29,9 @@ export async function loadSorteo(): Promise<SorteoLoad> {
       return null;
     }),
   ]);
-  return { ...pool, pet: toStagePet(companion) };
+  const enriched = await withHomeModes(supabase,user.id,pool).catch(error=>{
+    console.error("loadSorteo: modes",error);
+    return pool;
+  });
+  return { ...enriched, pet: toStagePet(companion) };
 }

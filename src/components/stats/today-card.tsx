@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { HomeCover } from "@/components/home/home-cover";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { TodayPass } from "@/lib/stats/get-today-focus";
@@ -93,11 +93,10 @@ export async function TodayCard({
       <div className="today-card-body flex gap-3.5 p-3.5">
         <Link
           href={itemHref(item.itemType, item.itemId)}
+          aria-label={item.title}
           className="today-card-cover relative h-[87px] w-[58px] shrink-0 overflow-hidden rounded-md bg-surface-muted shadow-cover"
         >
-          {item.coverUrl && (
-            <Image src={item.coverUrl} alt={item.title} fill sizes="58px" className="object-cover" />
-          )}
+          <HomeCover url={item.coverUrl} title={item.title} sizes="(min-width: 1100px) 144px, 80px" />
         </Link>
 
         <div className="today-card-info min-w-0 flex-1">
@@ -112,6 +111,7 @@ export async function TodayCard({
           </p></div>
           <Link
             href={itemHref(item.itemType, item.itemId)}
+            title={item.title}
             className="today-card-title mt-[3px] block font-serif text-base leading-tight font-semibold text-foreground hover:underline"
           >
             {item.title}

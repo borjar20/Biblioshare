@@ -6051,3 +6051,13 @@ Columnas exactas: `user_id`, `username`, `display_name`, `avatar_url`, `pet_name
 Lectura de aplicación con sesión, sin caché compartida, bajo Suspense propio. Reintentar refresca la ruta; acciones de membresía ya revalidan clubes y las de seguimiento, bloqueo y privacidad revalidan ambas madrigueras. Una pantalla abierta puede conservar lo cargado hasta actualizarse: sin tiempo real.
 
 Pruebas: `e2e/club-madriguera.spec.ts` con cuentas sintéticas y limpieza, y decodificación de apariencia compartida con S1. Evidencia en `docs/testing/2026-09-07-s3-madriguera.md`. La verificación en desarrollo no es aceptación visual del usuario ni publicación.
+
+
+## Inicio comunitario · verificado en desarrollo y producción el 14/12/2026
+
+Migración `20261214120000_home_community.sql`. Ambas tablas tienen RLS, sin permisos para anónimos. Los identificadores de perfil apuntan a `profiles.user_id` con borrado en cascada. El par `item_type, item_id` se valida contra el catálogo al escribir.
+
+- `home_letters` guarda una carta por remitente, destinatario y obra. Incluye `id` UUID, `created_at`, `body` de 1 a 500 caracteres tras recortar y los indicadores `opened` y `thanked`. El remitente es `auth.uid()`. El rol autenticado puede insertar únicamente `recipient_id, item_type, item_id, body` y el destinatario debe seguir al remitente con relación aceptada. Solo los dos participantes pueden leer la carta y solo el destinatario puede actualizar los indicadores. Los bloqueos impiden enviar, leer y actualizar. Ambos pueden borrar la fila para los dos.
+- `home_choices` tiene clave primaria `(user_id, day, kind)`. La fecha civil es la de Madrid. Se permite insertar y actualizar `day, kind, item_type, item_id, body`. El dueño se deriva de la sesión y solo puede modificar o borrar su elección del día. Una respuesta (`answer`) admite hasta 240 caracteres y un voto (`duel`) requiere texto vacío. Pueden leer el autor y sus seguidores aceptados sin bloqueo. La restricción a las dos películas del día se comprueba en la acción de servidor.
+
+En desarrollo se verificaron los permisos por columna y las políticas con operaciones en transacción revertida. En producción se aplicó la misma migración y se verificaron RLS, las seis políticas, los permisos por columna y la ausencia de acceso anónimo.

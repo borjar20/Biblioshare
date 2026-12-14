@@ -57,6 +57,14 @@ const entry = (
 });
 
 describe("buildLibrarySagaCards", () => {
+  it("prepara la siguiente entrega sin sustituir la actual ni proponer opcionales", () => {
+    const [card] = buildLibrarySagaCards(["s"], [saga("s","Saga")],
+      [mem("s","a",1),mem("s","b",2,true),mem("s","c",3)],
+      [item("a","A"),item("b","B"),item("c","C")],
+      [entry("a","in_progress")],[],[]);
+    expect(card.next).toMatchObject({kind:"reading",itemId:"a"});
+    expect(card.upcoming?.itemId).toBe("c");
+  });
   it("saga simple: total por position y «siguiente» = primer sin terminar", () => {
     const cards = buildLibrarySagaCards(
       ["s"],

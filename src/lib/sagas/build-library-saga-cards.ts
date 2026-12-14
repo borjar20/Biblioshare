@@ -86,6 +86,7 @@ export type LibrarySagaCard = {
     segments: Array<{ accent: SagaAccentToken; fraction: number }>;
   };
   next: NextBlock;
+  upcoming?: LibItemMeta;
 };
 
 const key = (t: ItemType, i: string) => `${t}:${i}`;
@@ -319,10 +320,19 @@ export function buildLibrarySagaCards(
     const allDone = total > 0 && completed === total;
     const bucket = allDone ? 2 : started ? 0 : 1;
 
+    // La balda mantiene la obra en curso. Inicio puede preparar la siguiente
+    // entrega que cuenta para el progreso, sin alterar ningún pase.
+    const eligible = new Set(counted);
+    const sequence = order.length ? order : counted;
+    const index = reading ? sequence.indexOf(reading.k) : -1;
+    const following = index < 0 ? undefined : sequence.slice(index + 1).find((k) =>
+      eligible.has(k) && !isCompleted(k) && entryByItem.get(k)?.status !== "in_progress");
+    const upcoming = following ? metaByItem.get(following) : undefined;
     cards.push({
       bucket,
       recency,
       card: {
+        ...(upcoming ? { upcoming } : {}),
         sagaId: followedId,
         name: root.name,
         // Fase 3 (Task 4): ya no hay `saga_nodes` que consultar para saber si

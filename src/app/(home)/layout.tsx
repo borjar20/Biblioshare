@@ -5,5 +5,5 @@ import { WRAP_UP_FEED_MESSAGES } from "@/components/wrap-ups/wrap-up-feed-messag
 
 // Provider i18n de ruta (#444): namespaces de cliente medidos para esta ruta.
 export default function MessagesLayout({ children }: { children: ReactNode }) {
-  return <RouteMessages ns={["activity", "feed", "social", "thoughtComposer", "joint", "experiences", ...WRAP_UP_FEED_MESSAGES]}><HomePanelsProvider>{children}</HomePanelsProvider></RouteMessages>;
+  return <RouteMessages ns={["homeLive", "activity", "feed", "social", "thoughtComposer", "joint", "experiences", ...WRAP_UP_FEED_MESSAGES]}><HomePanelsProvider>{children}</HomePanelsProvider></RouteMessages>;
 }
