@@ -1,0 +1,610 @@
+.root {
+  overflow-wrap: anywhere;
+  --ink: var(--accent-ink);
+  --sep: 1px solid var(--border);
+}
+.root h1,
+.root h2,
+.root h3,
+.clubs section > h2 {
+  font:
+    600 1.55rem/1.16 var(--font-fraunces),
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  text-transform: none;
+  color: inherit;
+}
+.root h1 {
+  font-size: 2rem;
+}
+.root h3 {
+  font-size: 1.24rem;
+}
+.root small,
+.thread p,
+.columns section > p,
+.dialog p {
+  color: var(--muted-foreground);
+}
+.root small {
+  display: block;
+  font-size: 0.81rem;
+}
+.head,
+.head nav,
+.tools,
+.tools nav,
+.action,
+.line,
+.thread,
+.person,
+.event,
+.note,
+.cta,
+.reader,
+.books,
+.controls,
+.choose,
+.root nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.head {
+  margin: 21px 0;
+  gap: 36px;
+}
+.head > .action {
+  margin-left: auto;
+}
+.root nav {
+  gap: 23px;
+}
+.root nav a,
+.action,
+.note,
+.cta {
+  gap: 7px;
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 550;
+}
+.root nav a {
+  border-bottom: 2px solid transparent;
+  color: var(--muted-foreground);
+}
+.root nav a[aria-current],
+.root nav a:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.action,
+.note,
+.propose summary {
+  color: var(--ink);
+}
+.action:hover {
+  text-decoration: underline;
+}
+.hero {
+  background: #27171d url(/plaza.svg) center 54% / cover no-repeat;
+  color: #fff4e3;
+  position: relative;
+  isolation: isolate;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(95deg, #1d1319fc, #24141be8 27%, #25161bad 44%, transparent 65%);
+}
+.screen {
+  position: absolute;
+  left: 55%;
+  top: 37%;
+  width: 21%;
+  height: 43%;
+  border: 5px solid #271a24;
+  box-shadow: 0 0 0 2px #ad6643;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 54% 17%, #fff5b9 0 3%, #ffb662 4%, transparent 22%),
+    linear-gradient(#c56f48, #f3a965 32%, #8d3b28);
+  transform: perspective(500px) rotateY(-7deg);
+  z-index: -2;
+}
+.screen:before,
+.screen:after {
+  content: "";
+  position: absolute;
+  bottom: -13%;
+  left: -10%;
+  width: 130%;
+  height: 63%;
+  border-radius: 50%;
+  background: #763425;
+  transform: rotate(8deg);
+}
+.screen:after {
+  bottom: -34%;
+  background: #3d1a21;
+  transform: rotate(-10deg);
+}
+.screen div {
+  position: absolute;
+  left: 58%;
+  bottom: 18%;
+  height: 26%;
+  width: 6%;
+  background: #281520;
+  clip-path: polygon(25% 0, 48% 0, 52% 21%, 100% 90%, 46% 80%, 46% 100%, 0 100%, 12% 27%);
+}
+.copy {
+  position: relative;
+  padding: 30px 3.5%;
+  width: 54%;
+  min-height: 268px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+}
+.copy h2 {
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1.05;
+}
+.copy h2,
+.copy p,
+.thread h3,
+.thread p,
+.reader h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.copy p {
+  max-width: 400px;
+}
+.cta {
+  display: inline-flex;
+  justify-content: center;
+  border-radius: 9px;
+  padding: 8px 18px;
+  background: #f1ba89;
+  color: #321b11;
+  margin-top: 5px;
+}
+.cta:hover {
+  background: #ffcf9f;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 5%;
+  margin-top: 24px;
+}
+.columns section,
+.thread > div,
+.person > span,
+.reader > *,
+.event div {
+  min-width: 0;
+}
+.line,
+.thread,
+.tools,
+.controls {
+  justify-content: space-between;
+}
+.person,
+.event,
+.thread,
+.reader {
+  font-size: 0.92rem;
+}
+.person {
+  gap: 9px;
+}
+.person > *:first-child {
+  flex: none;
+}
+.person small {
+  white-space: nowrap;
+}
+.thread,
+.event {
+  border-bottom: var(--sep);
+  padding: 19px 0;
+  gap: 20px;
+}
+.thread h3 {
+  margin: 10px 0 6px;
+}
+.thread:hover h3,
+.reader a:hover b,
+.event:hover h3 {
+  color: var(--ink);
+}
+.note {
+  min-height: 0;
+  margin-top: 10px;
+  font-size: 0.8rem;
+}
+.cover {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 75px;
+  aspect-ratio: 2/3;
+  border-radius: 4px 7px 7px 4px;
+  box-shadow: 0 3px 8px #170e0a40;
+  overflow: hidden;
+}
+.cover :global(.home-cover-fallback) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  text-align: center;
+  font:
+    600 11px/1.1 var(--font-fraunces),
+    Georgia,
+    serif;
+  color: #ffedcb;
+  background: linear-gradient(100deg, #37231a, #845339 10%, #552d25);
+}
+.event > span {
+  width: 63px;
+  flex: none;
+  font-size: 0.82rem;
+  color: var(--ink);
+  border-right: var(--sep);
+}
+.event strong {
+  display: block;
+  font:
+    600 1.85rem var(--font-fraunces),
+    Georgia,
+    serif;
+}
+.event > div {
+  flex: 1;
+}
+.propose {
+  margin: 16px 0 22px;
+}
+.propose summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+.tools {
+  margin: 18px 0;
+}
+.reader {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 220px 130px;
+  gap: 3%;
+  border-top: var(--sep);
+  padding: 26px 0;
+}
+.reader h3 {
+  margin-bottom: 5px;
+}
+.books {
+  gap: 9px;
+}
+.books .cover {
+  width: 62px;
+}
+.books a:hover {
+  transform: translateY(-3px);
+}
+.controls {
+  flex-direction: column;
+  gap: 4px;
+}
+.clubs {
+  display: grid;
+  gap: 25px;
+  margin-top: 24px;
+}
+.clubs progress {
+  height: 6px;
+  background: var(--surface-muted);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.clubs progress::-webkit-progress-bar {
+  background: var(--surface-muted);
+}
+.clubs progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.clubs section > h2 {
+  font-size: 1.55rem;
+}
+.dialog {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 22px;
+  border-radius: 18px;
+  border: var(--sep);
+  width: min(94%, 450px);
+  max-height: 90dvh;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 10px 60px #0005;
+}
+.dialog::backdrop {
+  background: #100a08b8;
+  backdrop-filter: blur(5px);
+}
+.dialog form,
+.dialog label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+.dialog form {
+  gap: 15px;
+}
+.dialog p {
+  margin: 14px 0 0;
+}
+.dialog input,
+.dialog select,
+.dialog textarea {
+  background: var(--background);
+  border: var(--sep);
+  padding: 10px;
+  border-radius: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.dialog .cover {
+  width: 48px;
+}
+.dialog button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.dialog button:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 1023px) {
+  .head {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .head nav {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .columns {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .reader {
+    grid-template-columns: 1fr 1fr 162px;
+    gap: 12px;
+  }
+  .controls {
+    grid-column: 1/-1;
+    flex-direction: row;
+  }
+  .books .cover {
+    width: 48px;
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+  .screen {
+    left: 60%;
+    width: 30%;
+    height: 36%;
+  }
+  .hero {
+    background-position: 66% center;
+  }
+}
+@media (max-width: 680px) {
+  .head {
+    margin: 12px 0;
+  }
+  .head h1 {
+    font-size: 1.65rem;
+  }
+  .root nav {
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+  .root nav a,
+  .action,
+  .note {
+    font-size: 0.8rem;
+  }
+  .head > .action {
+    font-size: 0.75rem;
+  }
+  .hero {
+    background-size: auto 206px;
+    background-position: 79% top;
+  }
+  .hero:after {
+    background: linear-gradient(transparent 27%, #25161a 48%, #2d1f1b);
+  }
+  .screen {
+    top: 73px;
+    left: calc(79% - 191px);
+    width: 149px;
+    height: 82px;
+    border-width: 3px;
+  }
+  .copy {
+    padding: 162px 17px 18px;
+    width: auto;
+    gap: 7px;
+  }
+  .copy h2 {
+    font-size: 1.88rem;
+  }
+  .copy p,
+  .thread p,
+  .reader,
+  .person {
+    font-size: 0.83rem;
+  }
+  .columns {
+    margin-top: 16px;
+  }
+  .root .line h2,
+  .clubs section > h2 {
+    font-size: 1.3rem;
+  }
+  .root h3 {
+    font-size: 1.1rem;
+  }
+  .person small {
+    font-size: 0.72rem;
+  }
+  .thread {
+    gap: 10px;
+    padding: 14px 0;
+  }
+  .cover {
+    width: 54px;
+  }
+  .reader {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 4px;
+    padding: 18px 0;
+  }
+  .reader > .person {
+    grid-column: 1/-1;
+  }
+  .books {
+    gap: 0;
+    padding: 0 4px;
+  }
+  .books a + a {
+    margin-left: -9px;
+  }
+  .books .cover:first-child {
+    rotate: -6deg;
+  }
+  .books .cover:last-child {
+    rotate: 6deg;
+  }
+  .books .cover:only-child {
+    rotate: none;
+  }
+  .books .cover:nth-child(2) {
+    z-index: 1;
+  }
+  .tools {
+    margin: 8px 0;
+  }
+  .tools form {
+    flex-basis: 100%;
+  }
+  .dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto auto 0;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 365px) {
+  .root nav svg,
+  .head > .action svg {
+    display: none;
+  }
+  .books .cover {
+    width: 39px;
+  }
+  .person {
+    gap: 6px;
+  }
+  .head h1 {
+    font-size: 1.45rem;
+  }
+  .root .line h2 {
+    font-size: 1.15rem;
+  }
+}
+
+.tools form button,
+.root > div > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.clubs :global(.live-landscape),
+.clubs :global(.live-landscape) > div {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+  pointer-events: none;
+}
+.clubs :global(.live-landscape) > div:not(:has(svg)) {
+  background: url("/home-dusk.svg") center/cover;
+}
+.clubs :global(.live-landscape) svg {
+  width: 100%;
+  height: 100%;
+}
+.chart {
+  margin-top: 24px;
+}
+.chart .books {
+  margin-top: 16px;
+  gap: 3%;
+}
+.chart .books a {
+  margin: 0;
+  width: 17%;
+  text-align: center;
+}
+.chart .books .cover {
+  width: 100%;
+}
+.chart small {
+  margin-top: 8px;
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+}
+.reader > div > small {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 680px) {
+  .reader > div:has(+ .books:empty) {
+    grid-column: span 2;
+  }
+  .reader .books:empty {
+    display: none;
+  }
+  .reader:has(.books:empty) {
+    row-gap: 4px;
+  }
+  .controls button {
+    min-height: 44px;
+  }
+}

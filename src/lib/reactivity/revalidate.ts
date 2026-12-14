@@ -174,6 +174,11 @@ export function revalidateClubPages(): void {
   revalidatePath("/club/[slug]/calendario", "page");
   revalidatePath("/club/[slug]/evento/[id]", "page");
   revalidatePath("/clubes");
+  revalidateCommunity();
+}
+
+/** Tanto el seguimiento de perfiles como los clubes cambian lo que muestra La plaza. */
+export function revalidateCommunity(): void {
   revalidatePath("/comunidad");
 }
 

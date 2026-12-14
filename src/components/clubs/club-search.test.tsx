@@ -11,6 +11,12 @@ beforeEach(() => { vi.useFakeTimers(); router.replace.mockClear(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("la búsqueda de clubes conserva su sección", () => {
+  it("al borrar el filtro de Clubes no salta a La plaza", () => {
+    render(<ClubSearch placeholder="Buscar clubes" initialQuery="cine" basePath="/comunidad?tab=clubes"/>);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(router.replace).toHaveBeenCalledWith("/comunidad?tab=clubes", { scroll: false });
+  });
   it("busca dentro de Comunidad sin saltar al directorio antiguo", () => {
     render(<ClubSearch placeholder="Buscar clubes" initialQuery="" basePath="/comunidad"/>);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "  cine y libros  " } });

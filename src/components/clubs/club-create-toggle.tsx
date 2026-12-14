@@ -16,7 +16,9 @@ export function ClubCreateToggle({
   userId,
   title,
   createLabel,
+  tools,
 }: {
+  tools?: React.ReactNode;
   userId: string;
   title: string;
   createLabel: string;
@@ -24,20 +26,21 @@ export function ClubCreateToggle({
   const router = useRouter();
   const [creating, setCreating] = useState(false);
 
+  const action = (
+    <Button type="button" className="px-3.5 py-1.5 text-xs" onClick={() => setCreating((v) => !v)}>
+      + {createLabel}
+    </Button>
+  );
   return (
     <>
-      <PageHeader
-        title={title}
-        action={
-          <Button
-            type="button"
-            className="px-3.5 py-1.5 text-xs"
-            onClick={() => setCreating((v) => !v)}
-          >
-            + {createLabel}
-          </Button>
-        }
-      />
+      {tools ? (
+        <div className="flex items-center gap-2 sm:justify-between">
+          <div className="min-w-0 flex-1 sm:max-w-md">{tools}</div>
+          {action}
+        </div>
+      ) : (
+        <PageHeader title={title} action={action} />
+      )}
 
       {creating && (
         <ClubForm

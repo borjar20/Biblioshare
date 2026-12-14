@@ -135,6 +135,41 @@ for (const width of [390, 768]) {
   });
 }
 
+for (const width of [320, 390, 1366]) {
+  test(`Comunidad sin desbordamientos a ${width}px`, async ({ page }, info) => {
+    test.skip(!EMAIL || !PASSWORD, "TEST_USER_* no configurado");
+    await page.setViewportSize({width,height:844});
+    if(width!==320) await page.emulateMedia({colorScheme:"dark"});
+    await login(page);
+    await page.goto("/comunidad");
+    const tabs = page.getByRole("navigation", {name:"Secciones de Comunidad"});
+    for (const [tab, heading] of [["La plaza","Conversaciones"],["Personas",""],["Clubes","Mis clubes"]]) {
+      await tabs.getByRole("link",{name:tab,exact:true}).click();
+      await expect(tabs.getByRole("link",{name:tab,exact:true})).toHaveAttribute("aria-current","page");
+      if (heading) await expect(page.getByRole("heading",{name:heading,exact:true})).toBeVisible();
+      else {
+        await expect(page.getByRole("searchbox",{name:"Buscar personas"})).toBeVisible();
+        await page.getByRole("navigation",{name:"Filtrar personas"}).getByRole("link",{name:"Siguiendo"}).click();
+        await expect(page.getByRole("navigation",{name:"Filtrar personas"}).getByRole("link",{name:"Siguiendo"})).toHaveAttribute("aria-current","page");
+        await page.getByRole("link",{name:"Descubrir",exact:true}).first().click();
+        await expect(page.getByRole("navigation",{name:"Filtrar personas"}).getByRole("link",{name:"Descubrir"})).toHaveAttribute("aria-current","page");
+        await expect(page.getByRole("link",{name:"Ver perfil →"}).first()).toBeVisible();
+      }
+      await expect(page.getByRole("link",{name:"Entre nosotros",exact:true})).toHaveAttribute("href","/comunidad/entre-nosotros");
+      await expect(page.getByText(/No se ha podido cargar esta sección/)).toHaveCount(0);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+      await page.screenshot({path:info.outputPath(`comunidad-${width}-${tab}.png`)});
+      if(tab==="La plaza"){
+        const proposal=page.getByRole("button",{name:/^Proponer$|^Invitar a /}).first();
+        await proposal.click();
+        await expect(page.getByRole("dialog",{name:"Proponer"})).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog",{name:"Proponer"})).toHaveCount(0);
+      }
+    }
+  });
+}
+
 test.describe("IA de navegación con teclado", () => {
   test.skip(!EMAIL || !PASSWORD || !USERNAME, "TEST_USER_* no configurado");
 
@@ -189,6 +224,9 @@ test.describe("IA de navegación con teclado", () => {
     await login(page);
     const community = primaryNav(page).getByRole("link", { name: "Comunidad", exact: true });
     await community.click();
+    const tabs = page.getByRole("navigation", { name: "Secciones de Comunidad" });
+    await expect(tabs.getByRole("link", { name: "La plaza" })).toHaveAttribute("aria-current", "page");
+    await tabs.getByRole("link", { name: "Clubes" }).click();
     const search = page.getByPlaceholder("Buscar clubes...", { exact: true }).filter({ visible: true });
     await search.fill("cine");
     await expect(page).toHaveURL(/\/comunidad\?q=cine$/);
@@ -199,7 +237,7 @@ test.describe("IA de navegación con teclado", () => {
     await expect(search).toHaveValue("cine y libros");
     await expect(search).toBeFocused();
     await page.getByRole("navigation", { name: "Secciones de Comunidad" }).getByRole("link", { name: "Clubes", exact: true }).click();
-    await expect(page).toHaveURL(/\/comunidad$/);
+    await expect(page).toHaveURL(/\/comunidad\?tab=clubes$/);
     await expect(search).toHaveValue("");
     await page.goBack();
     await expect(page).toHaveURL(/\/comunidad\?q=cine(?:%20|\+)y(?:%20|\+)libros$/);
@@ -208,6 +246,7 @@ test.describe("IA de navegación con teclado", () => {
     await expect(page).toHaveURL(/\/$/);
     await community.click();
     await expect(page).toHaveURL(/\/comunidad$/);
+    await tabs.getByRole("link", { name: "Clubes" }).click();
     await expect(search).toHaveValue("");
   });
 
