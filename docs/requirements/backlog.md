@@ -2,6 +2,8 @@
 
 ## Rework de sagas y rework visual
 
+- [x] **Biblioteca y escaparate personal** (14/12/2026). Todo, Colecciones y Sagas ofrecen portadas, estantería y lista. El escaparate admite dos baldas en móvil, personalización y reordenación. Ficha rápida y selección múltiple en Todo y en el detalle de colección. Cobertura en `e2e/biblioteca-escaparate.spec.ts`.
+
 - [x] **Rework de sagas · subproyecto 1, fase 1 (ficha de saga para el lector).** Hero
   cinemático, balda de pilas por subsaga, «Te toca», «Sobre la saga» y «Todas las obras»;
   `/saga/[id]/como-leerla` interina y `?tab=mapa` redirige allí. Rama

@@ -5,22 +5,19 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { loginHref } from "@/lib/auth/safe-next";
-import {
-  getLibraryItems,
-  getLibraryView,
-  getUserGenres,
-} from "@/lib/library/get-library-items";
+import { getLibraryItems, getLibraryView, getUserGenres } from "@/lib/library/get-library-items";
 import { SHOW_DROPPED_PARAM } from "@/lib/library/hide-dropped";
 import { HiddenDroppedNote } from "@/components/library/hidden-dropped-note";
 import { LibraryTools } from "@/components/library/library-tools";
 import { genreDefForSlug } from "@/lib/catalog/genre-vocab";
-import {
-  resolveEffectiveType,
-  ALL_TYPES_PARAM,
-} from "@/lib/library/effective-type";
+import { resolveEffectiveType, ALL_TYPES_PARAM } from "@/lib/library/effective-type";
 import { buttonVariants } from "@/components/ui/button";
 import { LibraryFilters } from "@/components/library/library-filters";
-import { LibraryItemCard } from "@/components/library/library-item-card";
+import { WorkBrowser } from "@/components/library/work-browser";
+import { LibraryViews, SagaBrowser } from "@/components/library/library-views";
+import { isPetClass, type PetStage } from "@/lib/pet/classes";
+import "@/components/library/showcase.css";
+import "@/components/library/library-space.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { InboxIcon, PlusIcon } from "@/components/ui/icons";
@@ -28,17 +25,13 @@ import type { ItemType } from "@/lib/catalog/types";
 import type { LibrarySort, MediaStatus } from "@/lib/library/types";
 import { CollectionTabs, KNOWN_TABS, type KnownTab } from "./collection-tabs";
 import { CollectionSummary } from "@/components/library/collection-summary";
-import { FavoritesShelf } from "@/components/favorites-shelf";
+import { Showcase } from "@/components/library/showcase";
 import { CollectionsGrid } from "@/components/library/collections-grid";
 import { getLibrarySummary } from "@/lib/library/get-library-summary";
 import { getFollowedSagas } from "@/lib/sagas/get-followed-sagas";
 import { SagaLibraryCard } from "@/components/library/saga-library-card";
 import { SkeletonCoverGrid, SkeletonLine } from "@/components/ui/skeleton";
-import {
-  CARD_GRID_COLS,
-  COVER_GRID_COLS,
-  SHELL_GRID,
-} from "@/lib/ui/layout";
+import { COVER_GRID_COLS, SHELL_GRID } from "@/lib/ui/layout";
 import {
   CollectionOverviewSkeleton,
   CollectionsGridSkeleton,
@@ -53,12 +46,7 @@ export const metadata: Metadata = {
   title: "Mi Biblioteca — Biblioshare",
 };
 
-const VALID_STATUSES: MediaStatus[] = [
-  "planned",
-  "in_progress",
-  "completed",
-  "dropped",
-];
+const VALID_STATUSES: MediaStatus[] = ["planned", "in_progress", "completed", "dropped"];
 const VALID_SORTS: LibrarySort[] = ["recent", "rating", "title"];
 const VALID_TYPES: ItemType[] = ["book", "movie", "series"];
 
@@ -107,9 +95,7 @@ export default async function CollectionPage({
   if (!user) redirect(loginHref("/coleccion"));
 
   const params = await searchParams;
-  const tab: KnownTab = KNOWN_TABS.includes(params.tab as KnownTab)
-    ? (params.tab as KnownTab)
-    : "todo";
+  const tab: KnownTab = KNOWN_TABS.includes(params.tab as KnownTab) ? (params.tab as KnownTab) : "todo";
   const status = VALID_STATUSES.includes(params.status as MediaStatus)
     ? (params.status as MediaStatus)
     : undefined;
@@ -122,8 +108,7 @@ export default async function CollectionPage({
     : "recent";
   // Slug inválido -> se trata como si no hubiera filtro (no se propaga a
   // getLibraryItems, que devolvería la biblioteca vacía para un slug basura).
-  const genre =
-    params.genero && genreDefForSlug(params.genero) ? params.genero : undefined;
+  const genre = params.genero && genreDefForSlug(params.genero) ? params.genero : undefined;
   // Con ?type= explícito manda la URL. Sin él, y SOLO si el usuario declaró
   // exactamente UN interés en el onboarding, el filtro de «Todo» arranca ahí:
   // con dos o tres no hay un tipo "obvio" y forzar uno escondería media
@@ -133,9 +118,7 @@ export default async function CollectionPage({
   //
   // Ojo: aquí NO se toca la pestaña de entrada. Colección v2 dejó las
   // subpestañas en colecciones|todo|sagas|colas — no hay pestaña por tipo.
-  const isExplicitType =
-    VALID_TYPES.includes(params.type as ItemType) ||
-    params.type === ALL_TYPES_PARAM;
+  const isExplicitType = VALID_TYPES.includes(params.type as ItemType) || params.type === ALL_TYPES_PARAM;
   // La lectura del perfil deja de ser condicional: `hide_dropped` hace falta en
   // las tres pestañas (rejilla, tira «Sin colección», destacados), no solo en
   // la rama sin tipo explícito. Es una fila por PK en una página que ya hace
@@ -145,17 +128,12 @@ export default async function CollectionPage({
     .select("interests, hide_dropped")
     .eq("user_id", user.id)
     .maybeSingle();
-  const interests: ItemType[] = isExplicitType
-    ? []
-    : ((prefs?.interests ?? []) as ItemType[]);
+  const interests: ItemType[] = isExplicitType ? [] : ((prefs?.interests ?? []) as ItemType[]);
   const hideDroppedPref = prefs?.hide_dropped ?? false;
   // `?abandonados=1` anula la preferencia solo en esta vista (spec D7).
   const showDropped = params.abandonados === "1";
   const hideDropped = hideDroppedPref && !showDropped;
-  const itemType: ItemType | undefined = resolveEffectiveType(
-    params.type,
-    interests,
-  );
+  const itemType: ItemType | undefined = resolveEffectiveType(params.type, interests);
 
   // Géneros del selector: solo se consultan en la pestaña `todo`, donde vive
   // `LibraryFilters` — evita la query extra en `colecciones`/`sagas`. Se acota
@@ -163,8 +141,7 @@ export default async function CollectionPage({
   // `status` y a la MISMA preferencia `hideDropped` que recibe la rejilla más
   // abajo: si no, un chip de un tipo bloqueado, de un estado no filtrado o de
   // un género solo-abandonados-ocultos filtraría la rejilla a 0 (issue #306).
-  const genres =
-    tab === "todo" ? await getUserGenres(supabase, user.id, itemType, status, hideDropped) : [];
+  const genres = tab === "todo" ? await getUserGenres(supabase, user.id, itemType, status, hideDropped) : [];
 
   const t = await getTranslations("collection");
   const tLibrary = await getTranslations("library");
@@ -233,114 +210,113 @@ export default async function CollectionPage({
   }
 
   return (
-    <div
-      className={`mx-auto flex w-full ${shell} flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8`}
-    >
-      {/* Cabecera del frame A/C: barrita de acento + título serif. El recuento
+    <LibraryViews key={user.id} userId={user.id}>
+      <div className={`library-inner mx-auto flex w-full ${shell} flex-col gap-4 px-4 py-5 sm:px-6 lg:px-8`}>
+        {/* Cabecera del frame A/C: barrita de acento + título serif. El recuento
           NO va aquí (la maqueta deja el wordmark limpio): en `Colecciones` lo
           da su header «N colecciones · M títulos» y en `Todo` el Resumen. */}
-      {/* La acción de alta vive AQUÍ, no solo dentro del estado vacío de la
+        {/* La acción de alta vive AQUÍ, no solo dentro del estado vacío de la
           rejilla: hasta ahora, en cuanto tenías una obra, la pantalla que se
           llama «Mi Biblioteca» dejaba de ofrecer forma alguna de añadir nada, y
           había que saber que se hace desde «Buscar». Para quien llega de
           Goodreads, añadir es LA acción. Va en la cabecera para estar en las
           tres pestañas y no depender del scroll: la rejilla mide 23.062px en
           móvil. */}
-      <PageHeader
-        title={t("title")}
-        action={
-          <Link
-            href="/buscar"
-            className={buttonVariants("primary", "gap-1.5 whitespace-nowrap")}
-          >
-            <PlusIcon aria-hidden className="h-4 w-4" />
-            {t("addWork")}
-          </Link>
-        }
-      />
+        <PageHeader
+          title={t("title")}
+          action={
+            <Link href="/buscar" className={buttonVariants("primary", "gap-1.5 whitespace-nowrap")}>
+              <PlusIcon aria-hidden className="h-4 w-4" />
+              {t("addWork")}
+            </Link>
+          }
+        />
 
-      <LibraryTools />
-      <CollectionTabs active={tab} />
+        <div className="contents lg:flex lg:items-center lg:justify-between lg:border-b lg:border-border">
+          <CollectionTabs active={tab} />
+          <LibraryTools />
+        </div>
 
-      {tab === "colecciones" && (
-        <>
-          {/* El botón va FUERA del <Suspense> del recuento: comparten fila,
+        {tab === "colecciones" && (
+          <>
+            {/* El botón va FUERA del <Suspense> del recuento: comparten fila,
               pero el fallback del recuento no puede llevárselo por delante —
               crear la primera colección no depende de saber cuántas hay. */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Suspense fallback={<SkeletonLine className="w-44" />}>
-              <CollectionsHeader userId={user.id} />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Suspense fallback={<SkeletonLine className="w-44" />}>
+                <CollectionsHeader userId={user.id} />
+              </Suspense>
+              <NewCollectionButton />
+            </div>
+            <Suspense fallback={<CollectionsGridSkeleton />}>
+              <CollectionsGrid userId={user.id} />
             </Suspense>
-            <NewCollectionButton />
-          </div>
-          <Suspense fallback={<CollectionsGridSkeleton />}>
-            <CollectionsGrid userId={user.id} />
-          </Suspense>
-          {/* Lo que no está en ninguna colección, al pie: se pinta sola solo si
+            {/* Lo que no está en ninguna colección, al pie: se pinta sola solo si
               hay algo suelto Y el usuario ya tiene alguna colección. */}
-          <Suspense fallback={null}>
-            <UncollectedShelf userId={user.id} hideDropped={hideDropped} />
-          </Suspense>
-        </>
-      )}
+            <Suspense fallback={null}>
+              <UncollectedShelf userId={user.id} hideDropped={hideDropped} />
+            </Suspense>
+          </>
+        )}
 
-      {tab === "todo" && (
-        <>
-          {/* Resumen + destacados: solo sin filtros — con uno activo
+        {tab === "todo" && (
+          <>
+            {/* Resumen + destacados: solo sin filtros — con uno activo
               contradirían lo que la rejilla filtrada está mostrando. Los
               destacados del dueño viven aquí, no en su perfil: el perfil
               propio pierde la pestaña Colección (plan 05, P2) y sin esta
               casa se quedarían sin sitio (D2). */}
-          {!status && !search && !itemType && !genre && (
-            <Suspense fallback={<CollectionOverviewSkeleton />}>
-              <TodoOverview userId={user.id} hideDropped={hideDropped} />
-            </Suspense>
-          )}
-          <LibraryFilters
-            itemType={itemType}
-            status={status}
-            search={search}
-            sort={sort}
-            genre={genre}
-            genres={genres}
-            basePath="/coleccion"
-            showTypeFilter
-            lockedType={lockedType}
-            hideDroppedPref={hideDroppedPref}
-            showDropped={showDropped}
-            extraParams={{ tab: "todo" }}
-          />
-          <Suspense
-            key={`todo:${itemType ?? ""}:${status ?? ""}:${search ?? ""}:${sort}:${genre ?? ""}:${hideDropped}`}
-            fallback={<SkeletonCoverGrid count={16} cols={COVER_GRID_COLS} />}
-          >
-            <LibraryGrid
-              userId={user.id}
+            {!status && !search && !itemType && !genre && (
+              <Suspense fallback={<CollectionOverviewSkeleton />}>
+                <TodoOverview userId={user.id} hideDropped={hideDropped} />
+              </Suspense>
+            )}
+            <LibraryFilters
               itemType={itemType}
               status={status}
               search={search}
               sort={sort}
               genre={genre}
-              hideDropped={hideDropped}
-              limit={shown}
-              loadMoreHref={loadMoreHref()}
-              pageSize={PAGE_SIZE}
-              showDroppedHref={showDroppedHref()}
-              clearHref={hasFilters ? clearAllHref() : null}
-              emptyTitle={tLibrary("emptyTitle")}
-              emptyLabel={tLibrary("empty")}
-              emptyCta={tLibrary("emptyCta")}
+              genres={genres}
+              basePath="/coleccion"
+              showTypeFilter
+              lockedType={lockedType}
+              hideDroppedPref={hideDroppedPref}
+              showDropped={showDropped}
+              extraParams={{ tab: "todo" }}
             />
-          </Suspense>
-        </>
-      )}
+            <Suspense
+              key={`todo:${itemType ?? ""}:${status ?? ""}:${search ?? ""}:${sort}:${genre ?? ""}:${hideDropped}`}
+              fallback={<SkeletonCoverGrid count={16} cols={COVER_GRID_COLS} />}
+            >
+              <LibraryGrid
+                userId={user.id}
+                itemType={itemType}
+                status={status}
+                search={search}
+                sort={sort}
+                genre={genre}
+                hideDropped={hideDropped}
+                limit={shown}
+                loadMoreHref={loadMoreHref()}
+                pageSize={PAGE_SIZE}
+                showDroppedHref={showDroppedHref()}
+                clearHref={hasFilters ? clearAllHref() : null}
+                emptyTitle={tLibrary("emptyTitle")}
+                emptyLabel={tLibrary("empty")}
+                emptyCta={tLibrary("emptyCta")}
+              />
+            </Suspense>
+          </>
+        )}
 
-      {tab === "sagas" && (
-        <Suspense fallback={<SagasPanelSkeleton />}>
-          <FollowedSagasPanel userId={user.id} />
-        </Suspense>
-      )}
-    </div>
+        {tab === "sagas" && (
+          <Suspense fallback={<SagasPanelSkeleton />}>
+            <FollowedSagasPanel userId={user.id} />
+          </Suspense>
+        )}
+      </div>
+    </LibraryViews>
   );
 }
 
@@ -366,46 +342,39 @@ async function CollectionsHeader({ userId }: { userId: string }) {
   );
 }
 
-async function TodoOverview({
-  userId,
-  hideDropped,
-}: {
-  userId: string;
-  hideDropped: boolean;
-}) {
+async function TodoOverview({ userId, hideDropped }: { userId: string; hideDropped: boolean }) {
   const supabase = await createClient();
-  const [summary, favorites] = await Promise.all([
+  const [summary, favorites, { data: pet }] = await Promise.all([
     // El Resumen NO se toca: su barra apilada por estado es el único sitio
     // donde se ve que existen abandonados (spec D6).
     getLibrarySummary(supabase, userId),
     getLibraryItems(supabase, userId, { favoritesOnly: true, hideDropped }),
+    supabase.from("pet_state").select("name,class,last_stage").eq("user_id", userId).maybeSingle(),
   ]);
 
   if (summary.total === 0) return null;
 
-  // En escritorio ancho el Resumen y los Destacados van EN PARALELO: apilados
-  // a 1600px, la tarjeta del Resumen quedaba con la leyenda «En curso ····· 4»
-  // separada medio metro y el estante de portadas se inflaba a 6 portadas
-  // gigantes. Sin destacados que poner al lado, el Resumen se topa en vez de
-  // estirarse — una tarjeta de 1600px de ancho y cuatro líneas de alto no la
-  // quiere nadie.
-  const hasFavorites = favorites.length > 0;
-
+  const stage = pet?.last_stage;
+  const companion =
+    pet && isPetClass(pet.class) && stage && ["acorn", "young", "adult", "veteran"].includes(stage)
+      ? { label: pet.name, petClass: pet.class, stage: stage as PetStage }
+      : null;
   return (
-    <div
-      className={`flex flex-col gap-6 ${hasFavorites ? "xl:flex-row xl:items-start" : ""}`}
-    >
-      <div
-        className={hasFavorites ? "xl:w-[360px] xl:shrink-0" : "xl:max-w-3xl"}
-      >
-        <CollectionSummary summary={summary} />
-      </div>
-      {hasFavorites && (
-        <div className="min-w-0 flex-1">
-          <FavoritesShelf items={favorites} />
-        </div>
-      )}
-    </div>
+    <section className="library-overview">
+      <Showcase
+        userId={userId}
+        hideDropped={hideDropped}
+        items={favorites.map(({ entryId, title, itemType, itemId, coverUrl }) => ({
+          entryId,
+          title,
+          itemType,
+          itemId,
+          coverUrl,
+        }))}
+        pet={companion}
+      />
+      <CollectionSummary summary={summary} />
+    </section>
   );
 }
 
@@ -480,10 +449,7 @@ async function LibraryGrid({
             // la página, y la regla es un primario por vista. Aquí el vacío
             // sigue explicando y ofreciendo; lo que no hace es duplicar el
             // naranja de algo que está 200px más arriba.
-            <Link
-              href={filtered ? clearHref : "/buscar"}
-              className={buttonVariants("secondary")}
-            >
+            <Link href={filtered ? clearHref : "/buscar"} className={buttonVariants("secondary")}>
               {filtered ? tLibrary("seeEverything") : emptyCta}
             </Link>
           }
@@ -500,22 +466,13 @@ async function LibraryGrid({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={`grid gap-4 ${COVER_GRID_COLS}`}>
-        {items.map((item) => (
-          <LibraryItemCard key={item.entryId} item={item} isOwner />
-        ))}
-      </div>
+      <WorkBrowser items={items} />
       {pending > 0 ? (
         <LoadMore
           href={loadMoreHref}
           label={tLibrary("loadMore")}
           showingLabel={tLibrary("showingCount", { shown: items.length, total })}
-          pendingPreview={
-            <SkeletonCoverGrid
-              count={Math.min(pageSize, pending)}
-              cols={COVER_GRID_COLS}
-            />
-          }
+          pendingPreview={<SkeletonCoverGrid count={Math.min(pageSize, pending)} cols={COVER_GRID_COLS} />}
         />
       ) : (
         // El «N de N» se queda también cuando ya no falta nada: es la señal de
@@ -534,10 +491,7 @@ async function LibraryGrid({
 // «siguiente». Los datos llegan en un solo batch (getFollowedSagas).
 async function FollowedSagasPanel({ userId }: { userId: string }) {
   const supabase = await createClient();
-  const [cards, t] = await Promise.all([
-    getFollowedSagas(supabase, userId),
-    getTranslations("sagaLibrary"),
-  ]);
+  const [cards, t] = await Promise.all([getFollowedSagas(supabase, userId), getTranslations("sagaLibrary")]);
 
   if (cards.length === 0) {
     return (
@@ -554,14 +508,14 @@ async function FollowedSagasPanel({ userId }: { userId: string }) {
     );
   }
 
-  // Misma escalera que el índice de sagas (`/sagas`), que pinta tarjetas del
-  // mismo tipo: una columna en móvil (la card es horizontal y a dos se
-  // rompe) y hasta cuatro en pantalla ancha.
   return (
-    <div className={`grid gap-4 ${CARD_GRID_COLS}`}>
-      {cards.map((card) => (
-        <SagaLibraryCard key={card.sagaId} card={card} />
-      ))}
-    </div>
+    <SagaBrowser
+      entries={cards.map((card) => ({
+        name: card.name,
+        id: card.sagaId,
+        creator: card.creator,
+        card: <SagaLibraryCard card={card} />,
+      }))}
+    />
   );
 }

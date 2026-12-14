@@ -22,7 +22,7 @@ test("filtro de género acota la biblioteca", async ({ page }) => {
   await page.goto("/coleccion?tab=todo");
   await page.getByRole("button", { name: /filtros/i }).click();
 
-  const menu = page.getByRole("menu");
+  const menu = page.getByRole("group", { name: "Filtros", exact: true });
   await expect(menu).toBeVisible();
 
   // Enlaces de género: cualquiera menos el "Todos los géneros" (que no lleva

@@ -15,5 +15,5 @@ import { RouteMessages } from "@/components/route-messages";
 // namespace `search` pesa ~1.5 KB y ya es la fuente canónica que usa
 // `/buscar` y el perfil de visitante: mejor reusar que mantener dos copias.
 export default function SectionMessagesLayout({ children }: { children: ReactNode }) {
-  return <RouteMessages ns={["collection", "library", "search"]}>{children}</RouteMessages>;
+  return <RouteMessages ns={["collection", "library", "search", "notes"]}>{children}</RouteMessages>;
 }

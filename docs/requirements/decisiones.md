@@ -8464,3 +8464,9 @@ La entrada de Comunidad abre La plaza. Las búsquedas guardadas con `?q=` siguen
 La plaza destaca una actividad del club, una obra pendiente en común o una conversación visible. Si faltan las tres, ofrece explorar clubes. Los planes de grupo usan las actividades y eventos existentes. Las propuestas a una persona llegan a su buzón privado como cartas, sin un estado de asistencia adicional. La agenda presenta horarios de Madrid.
 
 Afinidad ordena cada página de 24 personas por las coincidencias visibles con los 100 pases activos más recientes del visitante. Descubrir sugiere perfiles públicos entre los primeros 100 por nombre de usuario. Para la propuesta destacada se buscan coincidencias entre los 16 seguidos más recientes. Se comparan tipo e identificador de obra. Las consultas usan el cliente de la sesión sin caché compartida.
+
+## 2026-12-14 — Biblioteca y escaparate
+
+Biblioteca mantiene Todo, Colecciones y Sagas. Las tres vistas comparten los filtros de cada sección. Las portadas permiten elegir la densidad en móvil. Colecciones conserva las dos columnas en móvil y ofrece ampliar las tarjetas. El detalle de una colección también admite las tres vistas. La ficha rápida abre el registro de sesiones del pase activo en curso para libros y series, el compositor de notas y la ficha completa.
+
+Los seis destacados siguen ligados a los pases activos y a la visibilidad vigente. En móvil se agrupan de tres en tres. La madera, el fondo, la iluminación, los adornos, el orden del escaparate y la vista de Biblioteca son preferencias locales separadas por cuenta. El perfil público mantiene su presentación. La mascota de la balda abre Sacar un lomo. La selección múltiple comprueba en servidor la propiedad de la colección y de los pases antes de añadir las obras sin duplicar miembros.

@@ -8,7 +8,7 @@ import { CollectionsBrowser } from "./collections-browser";
 // cubría el tile «Nueva colección», que ahora es un botón de la cabecera).
 export async function CollectionsGrid({ userId }: { userId: string }) {
   const supabase = await createClient();
-  const cards = await listCollections(supabase, userId);
+  const cards = await listCollections(supabase, userId, "recent", true);
 
   return <CollectionsBrowser cards={cards} />;
 }

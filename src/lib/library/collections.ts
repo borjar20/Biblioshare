@@ -13,6 +13,7 @@ export type CollectionCard = {
   id: string;
   name: string;
   count: number;
+  spines?: { itemType: ItemType; itemId: string; title: string }[];
   fanCovers: (string | null)[]; // hasta 3, más reciente primero
   dominantType: ItemType | null;
   /**
@@ -34,18 +35,24 @@ export type CollectionCard = {
 async function coversFor(
   supabase: SupabaseServerClient,
   keys: { item_type: ItemType; item_id: string }[],
-): Promise<Map<string, string | null>> {
+): Promise<Map<string, { title: string; cover_url: string | null }>> {
   const byType: Record<ItemType, string[]> = { book: [], movie: [], series: [] };
   for (const k of keys) byType[k.item_type].push(k.item_id);
-  const out = new Map<string, string | null>();
+  const out = new Map<string, { title: string; cover_url: string | null }>();
   const [books, movies, series] = await Promise.all([
-    byType.book.length ? supabase.from("books").select("id, cover_url").in("id", byType.book) : Promise.resolve({ data: [] }),
-    byType.movie.length ? supabase.from("movies").select("id, cover_url").in("id", byType.movie) : Promise.resolve({ data: [] }),
-    byType.series.length ? supabase.from("series").select("id, cover_url").in("id", byType.series) : Promise.resolve({ data: [] }),
+    byType.book.length
+      ? supabase.from("books").select("id, title, cover_url").in("id", byType.book)
+      : Promise.resolve({ data: [] }),
+    byType.movie.length
+      ? supabase.from("movies").select("id, title, cover_url").in("id", byType.movie)
+      : Promise.resolve({ data: [] }),
+    byType.series.length
+      ? supabase.from("series").select("id, title, cover_url").in("id", byType.series)
+      : Promise.resolve({ data: [] }),
   ]);
-  for (const r of books.data ?? []) out.set(`book:${r.id}`, r.cover_url);
-  for (const r of movies.data ?? []) out.set(`movie:${r.id}`, r.cover_url);
-  for (const r of series.data ?? []) out.set(`series:${r.id}`, r.cover_url);
+  for (const r of books.data ?? []) out.set(`book:${r.id}`, { ...r, title: r.title ?? "—" });
+  for (const r of movies.data ?? []) out.set(`movie:${r.id}`, { ...r, title: r.title ?? "—" });
+  for (const r of series.data ?? []) out.set(`series:${r.id}`, { ...r, title: r.title ?? "—" });
   return out;
 }
 
@@ -53,6 +60,7 @@ export async function listCollections(
   supabase: SupabaseServerClient,
   userId: string,
   sort: CollectionSort = "recent",
+  includeSpines = false,
 ): Promise<CollectionCard[]> {
   const { data: cols, error } = await supabase
     .from("collections")
@@ -65,7 +73,10 @@ export async function listCollections(
   const { data: items } = await supabase
     .from("collection_items")
     .select("collection_id, item_type, item_id, added_at, position")
-    .in("collection_id", cols.map((c) => c.id));
+    .in(
+      "collection_id",
+      cols.map((c) => c.id),
+    );
 
   const covers = await coversFor(
     supabase,
@@ -75,18 +86,29 @@ export async function listCollections(
   const cards: CollectionCard[] = cols.map((c) => {
     const own = (items ?? [])
       .filter((i) => i.collection_id === c.id)
-      .sort((a, b) => (a.position - b.position) || b.added_at.localeCompare(a.added_at));
+      .sort((a, b) => a.position - b.position || b.added_at.localeCompare(a.added_at));
     const typeCounts: Partial<Record<ItemType, number>> = {};
     for (const i of own) {
       const type = i.item_type as ItemType;
       typeCounts[type] = (typeCounts[type] ?? 0) + 1;
     }
-    const dominantType = (Object.entries(typeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null) as ItemType | null;
+    const dominantType = (Object.entries(typeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ??
+      null) as ItemType | null;
     return {
       id: c.id,
       name: c.name,
       count: own.length,
-      fanCovers: own.slice(0, 3).map((i) => covers.get(`${i.item_type}:${i.item_id}`) ?? null),
+      ...(includeSpines
+        ? {
+            spines: own.flatMap((i) => {
+              const meta = covers.get(`${i.item_type}:${i.item_id}`);
+              return meta
+                ? [{ itemType: i.item_type as ItemType, itemId: i.item_id, title: meta.title }]
+                : [];
+            }),
+          }
+        : {}),
+      fanCovers: own.slice(0, 3).map((i) => covers.get(`${i.item_type}:${i.item_id}`)?.cover_url ?? null),
       dominantType,
       typeCounts,
       updatedAt: c.updated_at,
@@ -98,11 +120,12 @@ export async function listCollections(
 
   if (sort === "name") cards.sort((a, b) => a.name.localeCompare(b.name));
   else if (sort === "size") cards.sort((a, b) => b.count - a.count);
-  else cards.sort((a, b) => {
-    const ca = cols.find((c) => c.id === a.id)!;
-    const cb = cols.find((c) => c.id === b.id)!;
-    return (ca.position - cb.position) || cb.updated_at.localeCompare(ca.updated_at);
-  });
+  else
+    cards.sort((a, b) => {
+      const ca = cols.find((c) => c.id === a.id)!;
+      const cb = cols.find((c) => c.id === b.id)!;
+      return ca.position - cb.position || cb.updated_at.localeCompare(ca.updated_at);
+    });
   return cards;
 }
 
@@ -123,11 +146,7 @@ export async function getCollectionsForItem(
     .eq("item_type", itemType)
     .eq("item_id", itemId);
   if (error) throw error;
-  return new Set(
-    (data ?? [])
-      .filter((r) => r.collections?.user_id === userId)
-      .map((r) => r.collection_id),
-  );
+  return new Set((data ?? []).filter((r) => r.collections?.user_id === userId).map((r) => r.collection_id));
 }
 
 /**
@@ -144,9 +163,7 @@ export async function getCollectionsForItem(
  * Distintos, no filas: el mismo libro en tres colecciones es UN título dentro,
  * y contar filas lo haría sumar 3 y volvería a romper la resta de arriba.
  */
-export function countDistinctItems(
-  rows: { item_type: string; item_id: string }[],
-): number {
+export function countDistinctItems(rows: { item_type: string; item_id: string }[]): number {
   return new Set(rows.map((r) => `${r.item_type}:${r.item_id}`)).size;
 }
 
@@ -154,10 +171,7 @@ export async function getCollectionsOverview(
   supabase: SupabaseServerClient,
   userId: string,
 ): Promise<{ collections: number; titles: number }> {
-  const { data: cols } = await supabase
-    .from("collections")
-    .select("id")
-    .eq("user_id", userId);
+  const { data: cols } = await supabase.from("collections").select("id").eq("user_id", userId);
   if (!cols || cols.length === 0) return { collections: 0, titles: 0 };
 
   const { data: rows } = await supabase
@@ -187,16 +201,16 @@ export async function getUncollectedItems(
   /** Preferencia `profiles.hide_dropped`. Opt-in, como en getLibraryItems. */
   hideDropped = false,
 ): Promise<{ items: LibraryItem[]; total: number; hiddenDropped: number }> {
-  const { data: cols } = await supabase
-    .from("collections")
-    .select("id")
-    .eq("user_id", userId);
+  const { data: cols } = await supabase.from("collections").select("id").eq("user_id", userId);
   if (!cols || cols.length === 0) return { items: [], total: 0, hiddenDropped: 0 };
 
   const { data: rows } = await supabase
     .from("collection_items")
     .select("item_type, item_id")
-    .in("collection_id", cols.map((c) => c.id));
+    .in(
+      "collection_id",
+      cols.map((c) => c.id),
+    );
   const collected = new Set((rows ?? []).map((r) => `${r.item_type}:${r.item_id}`));
 
   // La "entrada de biblioteca" es el pase ACTIVO (§Tarea 9, hub), igual que en

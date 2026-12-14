@@ -1,22 +1,16 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
-import {
-  revalidateCollection,
-  revalidateLibrary,
-  revalidateProfilePages,
-} from "@/lib/reactivity/revalidate";
+import { revalidateCollection, revalidateLibrary, revalidateProfilePages } from "@/lib/reactivity/revalidate";
 import type { ItemType } from "@/lib/catalog/types";
 import type { LibraryItem } from "@/lib/library/types";
 import { getLibraryItems } from "@/lib/library/get-library-items";
-import {
-  listCollections,
-  getCollectionsForItem,
-  type CollectionCard,
-} from "@/lib/library/collections";
+import { listCollections, getCollectionsForItem, type CollectionCard } from "@/lib/library/collections";
 
 async function requireUser() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error("unauthenticated");
   return { supabase, userId: user.id };
 }
@@ -55,10 +49,7 @@ export async function renameCollection(id: string, name: string): Promise<{ erro
 // igual. Vaciar el campo (textarea en blanco) es válido: guarda `null`, no
 // una cadena vacía, para que el resto del código siga tratando "sin
 // descripción" como ya lo hacía (`detail.description &&` en CollectionDetail).
-export async function updateCollectionDescription(
-  id: string,
-  text: string,
-): Promise<{ error?: string }> {
+export async function updateCollectionDescription(id: string, text: string): Promise<{ error?: string }> {
   const clean = text.trim();
   if (clean.length > 500) return { error: "invalid_description" };
   const { supabase } = await requireUser();
@@ -75,10 +66,7 @@ export async function updateCollectionDescription(
 // Opt-in por colección — con 19 colecciones, ofrecerlas todas en el filtro lo
 // hacía inservible. Revalida también el perfil, que es donde vive el Rincón y
 // por tanto el selector del sorteo.
-export async function setCollectionSorteable(
-  id: string,
-  isSorteable: boolean,
-): Promise<{ error?: string }> {
+export async function setCollectionSorteable(id: string, isSorteable: boolean): Promise<{ error?: string }> {
   const { supabase } = await requireUser();
   const { error } = await supabase
     .from("collections")
@@ -107,10 +95,7 @@ export async function deleteCollection(id: string): Promise<{ error?: string }> 
 // `collection_items` en vez de fiarse de una lista pasada por el cliente: así
 // un ítem añadido a mitad de sesión no puede reaparecer en un tecleo
 // posterior por estado del cliente desactualizado.
-export async function searchAddableLibraryItems(
-  collectionId: string,
-  query: string,
-): Promise<LibraryItem[]> {
+export async function searchAddableLibraryItems(collectionId: string, query: string): Promise<LibraryItem[]> {
   const { supabase, userId } = await requireUser();
   const { data: existing } = await supabase
     .from("collection_items")
@@ -122,9 +107,7 @@ export async function searchAddableLibraryItems(
   // varias decenas de ítems recientes vaciaría casi entera la primera página
   // de resultados antes de aplicar el tope.
   const items = await getLibraryItems(supabase, userId, { search: query });
-  return items
-    .filter((item) => !excluded.has(`${item.itemType}:${item.itemId}`))
-    .slice(0, 20);
+  return items.filter((item) => !excluded.has(`${item.itemType}:${item.itemId}`)).slice(0, 20);
 }
 
 // La hoja D marca/desmarca varias: aquí solo se AÑADEN las marcadas nuevas
@@ -137,7 +120,11 @@ export async function addItemToCollections(
 ): Promise<{ error?: string }> {
   if (collectionIds.length === 0) return {};
   const { supabase } = await requireUser();
-  const rows = collectionIds.map((collection_id) => ({ collection_id, item_type: itemType, item_id: itemId }));
+  const rows = collectionIds.map((collection_id) => ({
+    collection_id,
+    item_type: itemType,
+    item_id: itemId,
+  }));
   const { error } = await supabase
     .from("collection_items")
     .upsert(rows, { onConflict: "collection_id,item_type,item_id", ignoreDuplicates: true });
@@ -223,4 +210,50 @@ export async function getCollectionsForSheet(
   } catch {
     return { error: "load_failed" };
   }
+}
+
+export async function selectionTargets() {
+  const { supabase, userId } = await requireUser();
+  const { data, error } = await supabase
+    .from("collections")
+    .select("id,name")
+    .eq("user_id", userId)
+    .order("name");
+  if (error) throw error;
+  return data;
+}
+
+export async function addSelection(ids: string[], collection: string) {
+  if (!Array.isArray(ids) || !ids.length) return false;
+  const { supabase, userId } = await requireUser();
+  const { data: target } = await supabase
+    .from("collections")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("id", collection)
+    .maybeSingle();
+  if (!target) return false;
+  const rows = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const batch = ids.slice(i, i + 100);
+    const { data } = await supabase
+      .from("passes")
+      .select("item_type,item_id")
+      .eq("user_id", userId)
+      .eq("is_active", true)
+      .in("id", batch);
+    if (!data || data.length !== batch.length) return false;
+    rows.push(...data.map((row) => ({ ...row, collection_id: target.id })));
+  }
+  const { error } = await supabase
+    .from("collection_items")
+    .upsert(rows, { onConflict: "collection_id,item_type,item_id", ignoreDuplicates: true });
+  if (error) return false;
+  await supabase
+    .from("collections")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", target.id)
+    .eq("user_id", userId);
+  revalidateCollection(target.id);
+  return true;
 }

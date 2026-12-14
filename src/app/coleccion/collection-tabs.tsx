@@ -31,7 +31,7 @@ export async function CollectionTabs({ active }: { active: KnownTab }) {
     // Enlaces que NAVEGAN, así que `aria-current="page"` y no el patrón
     // tablist: la activa se marcaba solo por color de texto y borde, que es
     // exactamente lo que un lector de pantalla no ve.
-    <nav aria-label={t("navLabel")} className="flex gap-6 border-b border-border">
+    <nav aria-label={t("navLabel")} className="flex justify-between gap-3 border-b border-border sm:justify-start sm:gap-6 lg:border-none">
       {COLLECTION_TABS.map((tab) => {
         const href = tab === "todo" ? "/coleccion" : `/coleccion?tab=${tab}`;
         const isActive = tab === active;

@@ -41,7 +41,8 @@ test("Todo filtra por tipo y la hoja añade el ítem a una colección", async ({
     // Los filtros viven en el desplegable «Filtros»: abrirlo muestra la píldora
     // de tipo activa (el nombre del botón lleva el badge del nº activo).
     await page.getByRole("button", { name: /^Filtros/ }).click();
-    await expect(page.getByRole("link", { name: "Libros" })).toBeVisible();
+    const filters = page.getByRole("group", { name: "Filtros", exact: true });
+    await expect(filters.getByRole("link", { name: "Libros", exact: true })).toHaveAttribute("aria-current", "page");
     await page.keyboard.press("Escape");
 
     // El ítem de la primera tarjeta (para verificar en BD después).

@@ -13,24 +13,8 @@ import { useOptimisticAction } from "@/lib/reactivity/use-optimistic-action";
 import { SparklesIcon } from "@/components/ui/icons";
 import { AddToCollectionSheet } from "@/components/library/add-to-collection-sheet";
 
-export function LibraryItemCard({
-  item,
-  isOwner,
-}: {
-  item: LibraryItem;
-  isOwner: boolean;
-}) {
+export function LibraryItemCard({ item, isOwner }: { item: LibraryItem; isOwner: boolean }) {
   const t = useTranslations("library");
-  // Favorito optimista: el pin/unpin se pinta al instante y revierte en error.
-  const {
-    state: pinned,
-    isPending,
-    failed,
-    run,
-  } = useOptimisticAction<boolean, "toggle">({
-    state: item.pinnedOrder !== null,
-    reducer: (p) => !p,
-  });
   const accent = MEDIA_ACCENT[item.itemType];
 
   return (
@@ -69,61 +53,7 @@ export function LibraryItemCard({
           />
         </div>
 
-        {isOwner && (
-          <div
-            // `gap-3` y no `gap-1.5`: los dos disparadores dibujan 32 px y con
-            // `tap-44` cada uno crece a un área táctil de 44. Con 6 px de
-            // separación esas dos áreas se solapaban y la de arriba en el orden
-            // de pintado le robaba pulsaciones a su vecina — el propio
-            // comentario de `tap-44` en globals.css avisa justo de esto. A 12 px
-            // los centros quedan a 44 y las áreas se tocan sin invadirse.
-            // Alcance: 32 px NO incumple el suelo declarado (WCAG 2.1 AA no
-            // legisla tamaño de diana; el 44 es 2.5.5, que es AAA). Se aplica
-            // porque `tap-44` es convención del repo, no por el suelo.
-            className="absolute right-1.5 bottom-1.5 flex items-center gap-3"
-          >
-            <button
-              type="button"
-              disabled={isPending}
-              aria-label={pinned ? t("unpin") : t("pin")}
-              title={pinned ? t("unpin") : t("pin")}
-              aria-pressed={pinned}
-              onClick={() =>
-                run("toggle", async () => {
-                  const result = await toggleFavorite(item.entryId);
-                  // toggleFavorite devuelve {error} en vez de lanzar: lo pasamos
-                  // a throw para que el hook haga rollback del pin optimista.
-                  if (result.error) throw new Error("pin_failed");
-                })
-              }
-              className={`tap-44 grid h-8 w-8 shrink-0 place-items-center rounded-lg border shadow-card transition-colors disabled:opacity-60 ${
-                pinned
-                  ? "border-gold/50 bg-gold/90 text-white"
-                  : "border-border bg-surface/90 text-foreground backdrop-blur hover:bg-surface"
-              }`}
-            >
-              <SparklesIcon className="h-4 w-4" />
-            </button>
-
-            {/* Segundo disparador de la hoja «Añadir a colección» (frame D):
-            el de la ficha vive en log-panel.tsx. */}
-            <AddToCollectionSheet
-              itemType={item.itemType}
-              itemId={item.itemId}
-              renderTrigger={(open) => (
-                <button
-                  type="button"
-                  onClick={open}
-                  aria-label={t("addToCollection")}
-                  title={t("addToCollection")}
-                  className="tap-44 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border bg-surface/90 text-[15px] text-foreground shadow-card backdrop-blur transition-colors hover:bg-surface"
-                >
-                  <span aria-hidden>▤</span>
-                </button>
-              )}
-            />
-          </div>
-        )}
+        {isOwner && <ItemActions item={item} overlay />}
       </div>
 
       {/* Título + metadatos (autor + nota/relecturas) en un solo bloque
@@ -150,9 +80,7 @@ export function LibraryItemCard({
         {(item.rating !== null || item.rereadCount > 0) && (
           <span className="line-clamp-1 font-mono text-[9.5px] text-muted-foreground">
             {[
-              item.rereadCount > 0
-                ? t(`rereadCount.${item.itemType}`, { count: item.rereadCount })
-                : null,
+              item.rereadCount > 0 ? t(`rereadCount.${item.itemType}`, { count: item.rereadCount }) : null,
               // La nota se guarda 1–10 pero se ENSEÑA sobre 5 en toda la app
               // (RatingDots, media de comunidad, /estadisticas). Esta línea era
               // el único sitio que escupía el valor crudo: un «★ 10» aquí y
@@ -164,9 +92,69 @@ export function LibraryItemCard({
           </span>
         )}
       </div>
+    </div>
+  );
+}
+export function ItemActions({ item, overlay = false }: { item: LibraryItem; overlay?: boolean }) {
+  const t = useTranslations("library");
+  // Favorito optimista: el pin/unpin se pinta al instante y revierte en error.
+  const {
+    state: pinned,
+    isPending,
+    failed,
+    run,
+  } = useOptimisticAction<boolean, "toggle">({
+    state: item.pinnedOrder !== null,
+    reducer: (p) => !p,
+  });
 
-      {isOwner && failed && (
-        <p className="text-xs text-status-dropped">{t("pinError")}</p>
+  return (
+    <div className={overlay ? "absolute right-1.5 bottom-1.5 flex items-center gap-3" : "item-actions"}>
+      <button
+        type="button"
+        disabled={isPending}
+        aria-label={pinned ? t("unpin") : t("pin")}
+        title={pinned ? t("unpin") : t("pin")}
+        aria-pressed={pinned}
+        onClick={() =>
+          run("toggle", async () => {
+            const result = await toggleFavorite(item.entryId);
+            // toggleFavorite devuelve {error} en vez de lanzar: lo pasamos
+            // a throw para que el hook haga rollback del pin optimista.
+            if (result.error) throw new Error("pin_failed");
+          })
+        }
+        className={`tap-44 grid h-8 w-8 shrink-0 place-items-center rounded-lg border shadow-card transition-colors disabled:opacity-60 ${
+          pinned
+            ? "border-gold/50 bg-gold/90 text-white"
+            : "border-border bg-surface/90 text-foreground backdrop-blur hover:bg-surface"
+        }`}
+      >
+        <SparklesIcon className="h-4 w-4" />
+      </button>
+
+      {/* Segundo disparador de la hoja «Añadir a colección» (frame D):
+            el de la ficha vive en log-panel.tsx. */}
+      <AddToCollectionSheet
+        itemType={item.itemType}
+        itemId={item.itemId}
+        renderTrigger={(open) => (
+          <button
+            type="button"
+            onClick={open}
+            aria-label={t("addToCollection")}
+            title={t("addToCollection")}
+            className="tap-44 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border bg-surface/90 text-[15px] text-foreground shadow-card backdrop-blur transition-colors hover:bg-surface"
+          >
+            <span aria-hidden>▤</span>
+          </button>
+        )}
+      />
+
+      {failed && (
+        <p role="alert" className="text-xs text-status-dropped">
+          {t("pinError")}
+        </p>
       )}
     </div>
   );
