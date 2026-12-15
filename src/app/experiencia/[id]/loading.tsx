@@ -1,10 +1,9 @@
-import { SkeletonLine } from "@/components/ui/skeleton";
+import { DetailSkeleton } from "@/components/experiences/experience-skeletons";
 
 export default function ExperienceLoading() {
   return (
-    <div className="mx-auto w-full max-w-[1640px] space-y-6 p-6">
-      <SkeletonLine className="h-10 w-1/3" />
-      <SkeletonLine className="h-96 w-full" />
+    <div className="mx-auto w-full max-w-[1640px] px-4 py-6 pb-24 sm:px-6 lg:px-8">
+      <DetailSkeleton />
     </div>
   );
 }

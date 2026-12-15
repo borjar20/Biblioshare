@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CompassIcon,PlusIcon } from "@/components/ui/icons";
 import { buttonVariants } from "@/components/ui/button";
-import { SkeletonLine } from "@/components/ui/skeleton";
+import { AlbumSkeleton } from "@/components/experiences/experience-skeletons";
 import { RouteMessages } from "@/components/route-messages";
 import { AlbumViews } from "@/components/experiences/album-views";
 import {albumIndex} from "@/lib/experiences/album-index";
@@ -22,7 +22,7 @@ import {ExperienceOwnPhotos} from "@/components/experiences/experience-own-photo
 import {ExperienceOwnMemberships} from "@/components/experiences/experience-own-memberships";
 export const metadata:Metadata={title:"Experiencias — Biblioshare"};
 export default function ExperiencesPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
-  return <div className={`mx-auto w-full max-w-[1540px] px-4 py-6 pb-24 sm:px-6 lg:px-8`}><Suspense fallback={<SkeletonLine className="h-64 w-full"/>}><Content searchParams={searchParams}/></Suspense></div>;
+  return <div className={`mx-auto w-full max-w-[1540px] px-4 py-6 pb-24 sm:px-6 lg:px-8`}><Suspense fallback={<AlbumSkeleton/>}><Content searchParams={searchParams}/></Suspense></div>;
 }
 async function Content({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const user=await getCurrentUser();if(!user) redirect(loginHref("/experiencias"));
