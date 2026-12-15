@@ -32,6 +32,10 @@ const detail: ExperienceDetail = {
   moments: [moment], participants: [own], viewerId: "viewer", canEdit: true, canContribute: true,
   attendance: [{ momentId: moment.id, participantId: own.id, state: "planned" }], favorites: [], photos: [photo], publicationId: null, interactionTargetId: null, rating: null, momentRatings: {}, reviews: [],
 };
+// jsdom no implementa el diálogo nativo del visor.
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+}
 beforeEach(() => {
   vi.clearAllMocks();
   for (const action of [actions.attendance, actions.guestAttendance, actions.photoSharing, actions.cover, actions.deletePhoto, actions.publish, actions.unpublish, actions.updateExperience]) action.mockResolvedValue({ ok: true, data: {} });

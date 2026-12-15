@@ -4787,6 +4787,9 @@ export type Database = {
         Args: { p_option_id: string; p_post_id: string }
         Returns: undefined
       }
+          experience_read_journal: { Args: { p_id: string }; Returns: Json }
+          experience_write_journal: { Args: { p_id?: string; p_revision?: number; p_input: Json; p_body: Json }; Returns: Json }
+          experience_album_index: { Args: { p_ids: string[] }; Returns: Json }
           experience_create: { Args: { p_input: Json }; Returns: Json }
       experience_remove_moment: {
         Args: { p_id: string; p_moment_id: string; p_revision: number }

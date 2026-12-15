@@ -1664,3 +1664,13 @@ commit;
 begin;
 \ir migrations/20261214120000_home_community.sql
 commit;
+
+-- 20261215160000_experience_journals
+begin;
+\ir migrations/20261215160000_experience_journals.sql
+commit;
+
+-- 20261215160100_experience_album_index
+begin;
+\ir migrations/20261215160100_experience_album_index.sql
+commit;

@@ -9,6 +9,9 @@ import { ExperienceForm } from "./experience-form";
 const h = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn(), push: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: h.push, refresh: h.refresh }) }));
 vi.mock("@/lib/experiences/actions", () => ({ createExperience: h.create, updateExperience: h.update }));
+vi.mock("@/lib/experiences/journal-search",()=>({searchJournalWorks:vi.fn()}));
+vi.mock("@/lib/experiences/participant-actions",()=>({inviteParticipant:vi.fn(),findExperienceAccount:vi.fn()}));
+vi.mock("@/lib/experiences/photo-actions",()=>({uploadExperiencePhoto:vi.fn(),setCoverPhoto:vi.fn()}));
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
