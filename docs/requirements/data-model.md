@@ -4407,7 +4407,7 @@ en #1017; estos checks no acreditan aceptación de una semana de uso.
 
 ## 8ter. Experiencias (#1293, esquema verificado en producción 2026-10-03)
 
-### Diario del creador y sellos (verificado en desarrollo el 2026-12-15)
+### Diario del creador y sellos (verificado en desarrollo y producción el 2026-12-15)
 
 `private.experience_journals` tiene una fila por experiencia. La clave primaria experience_id referencia experiences.id con borrado en cascada. body contiene un objeto JSONB de hasta 65536 bytes con notas, valoración personal, emoción, campos por categoría, vínculos a obras, encuadre, apariencia de la entrada y detalles privados por momento. RLS está activa, sin permisos directos para anon, authenticated ni PUBLIC. Las tres funciones siguientes se ejecutan con permisos del propietario, search_path vacío y EXECUTE solo para authenticated entre los roles de aplicación.
 
@@ -4415,7 +4415,7 @@ en #1017; estos checks no acreditan aceptación de una semana de uso.
 - experience_write_journal(p_input,p_body,p_id,p_revision) emplea las RPC de alta o edición de la ficha y su control de revisión. Al crear, reutiliza el primer momento, registra los demás y enlaza sus UUID en momentIds. Los acompañantes sin cuenta, favorito y valoraciones de momentos usan las tablas de Experiencias. Las estrellas de cada momento vivido se multiplican por dos para la escala de reseñas. Fotos e invitaciones se procesan después.
 - experience_album_index(p_ids) calcula el sello más reciente de cada tipo con asistencia propia confirmada y acceso vigente. Para hasta 20 experiencias propias devuelve además tinta, encuadre y uso de foto. No devuelve el texto del diario.
 
-Migraciones 20261215160000 y 20261215160100. Producción pendiente de despliegue.
+Migraciones 20261215160000 y 20261215160100 aplicadas en desarrollo y producción. Se verificaron la tabla privada, las firmas de las tres funciones, los permisos y la lectura del índice con el rol authenticated.
 
 
 **[Canónico · esquema y permisos verificados en local y dev el 2026-10-02;
