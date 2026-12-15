@@ -5,11 +5,11 @@ import { Input } from "@/components/ui/input";
 import type { PlaceSuggestion } from "@/lib/places/types";
 
 type Chosen = { name: string; token: string | null }; // token null = linked place kept as-is
-type Props = { id: string; defaultLabel?: string | null; linked?: boolean };
+type Props = { id: string; defaultLabel?: string | null; onLabel?:(name:string)=>void; linked?: boolean };
 
 // ARIA 1.2 combobox (list autocomplete). Free text is the default; a suggestion turns
 // the field into a chip whose name is the official one (spec §5).
-export function PlaceCombobox({ id, defaultLabel, linked = false }: Props) {
+export function PlaceCombobox({ id, defaultLabel, onLabel, linked = false }: Props) {
   const t = useTranslations("experiences.places"), listId = useId();
   const [text, setText] = useState(linked ? "" : defaultLabel ?? "");
   const [chosen, setChosen] = useState<Chosen | null>(linked ? { name: defaultLabel ?? "", token: null } : null);
@@ -39,8 +39,8 @@ export function PlaceCombobox({ id, defaultLabel, linked = false }: Props) {
   // The input unmounts on choose; park focus on the chip's remove button instead of <body>.
   useEffect(() => { if (chosen && focusChip.current) { focusChip.current = false; removeBtn.current?.focus(); } }, [chosen]);
 
-  const choose = (item: PlaceSuggestion) => { focusChip.current = true; setChosen({ name: item.name, token: item.token }); setOpen(false); setSearching(false); setItems([]); };
-  const clear = () => { refocus.current = true; setChosen(null); setText(""); };
+  const choose = (item: PlaceSuggestion) => { onLabel?.(item.name); focusChip.current = true; setChosen({ name: item.name, token: item.token }); setOpen(false); setSearching(false); setItems([]); };
+  const clear = () => { refocus.current = true; onLabel?.(""); setChosen(null); setText(""); };
 
   if (chosen) return <div id={id} role="group" aria-label={t("chosen", { name: chosen.name })} className="flex min-h-11 items-center">
     <input type="hidden" name="placeLabel" value={chosen.name}/>
@@ -58,7 +58,7 @@ export function PlaceCombobox({ id, defaultLabel, linked = false }: Props) {
       role="combobox" aria-autocomplete="list" aria-expanded={shown} aria-controls={listId} aria-describedby={`${listId}-hint`}
       aria-activedescendant={shown && active >= 0 ? optionId(active) : undefined}
       onFocus={() => { focused.current = true; }}
-      onChange={(event) => { const v = event.target.value; setText(v); if (v.trim().length < 3) { setItems([]); setOpen(false); setSearching(false); } }}
+      onChange={(event) => { const v = event.target.value; onLabel?.(v); setText(v); if (v.trim().length < 3) { setItems([]); setOpen(false); setSearching(false); } }}
       onBlur={() => { focused.current = false; setOpen(false); setSearching(false); }}
       onKeyDown={(event) => {
         if (!shown) {

@@ -18,8 +18,9 @@ export async function experienceOwner() {
   expect(rows.length,"persistent QA profile exists").toBe(1);
   return rows[0].user_id;
 }
-export async function clearExperienceFixtures(owner:string) {
-  const query=new URLSearchParams({creator_id:`eq.${owner}`,title:`like.${EXPERIENCE_QA_PREFIX}*`,select:"id"});
+export async function clearExperienceFixtures(owner:string,onlyTitle?:string) {
+  if(onlyTitle!==undefined&&!onlyTitle.startsWith(EXPERIENCE_QA_PREFIX))throw new Error("Missing QA prefix");
+  const query=new URLSearchParams({creator_id:`eq.${owner}`,title:onlyTitle?.startsWith(EXPERIENCE_QA_PREFIX)?`eq.${onlyTitle}`:`like.${EXPERIENCE_QA_PREFIX}*`,select:"id"});
   const roots=await (await experienceRest(`experiences?${query}`)).json() as {id:string}[];
   if(!roots.length) return;
   const ids=roots.map(r=>r.id).join(",");

@@ -10,19 +10,19 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CompassIcon,PlusIcon } from "@/components/ui/icons";
 import { buttonVariants } from "@/components/ui/button";
-import { SkeletonLine } from "@/components/ui/skeleton";
+import { AlbumSkeleton } from "@/components/experiences/experience-skeletons";
 import { RouteMessages } from "@/components/route-messages";
-import { ExperienceCard } from "@/components/experiences/experience-card";
+import { AlbumViews } from "@/components/experiences/album-views";
+import {albumIndex} from "@/lib/experiences/album-index";
 import { ExperienceArtwork } from "@/components/experiences/experience-artwork";
 import { MOMENT_KINDS } from "@/lib/experiences/types";
 import { ExperienceFiltersBar } from "@/components/experiences/experience-filters";
 import {ExperienceInvitations} from "@/components/experiences/experience-invitations";
 import {ExperienceOwnPhotos} from "@/components/experiences/experience-own-photos";
 import {ExperienceOwnMemberships} from "@/components/experiences/experience-own-memberships";
-import { SHELL_APP } from "@/lib/ui/layout";
 export const metadata:Metadata={title:"Experiencias — Biblioshare"};
 export default function ExperiencesPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
-  return <div className={`mx-auto w-full ${SHELL_APP} px-4 py-6 pb-24 sm:px-6 lg:px-8`}><Suspense fallback={<SkeletonLine className="h-64 w-full"/>}><Content searchParams={searchParams}/></Suspense></div>;
+  return <div className={`mx-auto w-full max-w-[1540px] px-4 py-6 pb-24 sm:px-6 lg:px-8`}><Suspense fallback={<AlbumSkeleton/>}><Content searchParams={searchParams}/></Suspense></div>;
 }
 async function Content({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const user=await getCurrentUser();if(!user) redirect(loginHref("/experiencias"));
@@ -37,7 +37,7 @@ async function Content({searchParams}:{searchParams:Promise<Record<string,string
     <ExperienceInvitations invitations={invitations}/>
     <section aria-labelledby="experience-start-title" className="space-y-3"><div><h2 id="experience-start-title" className="font-serif text-xl font-semibold">{t("album.startPrompt")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("album.startHint")}</p></div><div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{MOMENT_KINDS.map(kind=><Link key={kind} href={`/experiencias/nueva?kind=${kind}`} className="group min-w-0 overflow-hidden rounded-cover border border-border bg-surface transition-colors hover:border-foreground-soft"><ExperienceArtwork kind={kind} compact className="h-20"/><span className="flex min-h-11 items-center justify-center px-2 text-center text-xs font-medium group-hover:text-accent">{t(`kinds.${kind}`)}</span></Link>)}</div></section>
     <ExperienceFiltersBar filters={filters} people={companions} showSort/>
-    {page.items.length ? <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">{page.items.map(experience=><ExperienceCard key={experience.id} experience={experience} viewerId={user.id}/>)}</div> : <EmptyState glyph={<CompassIcon className="h-7 w-7"/>} title={filtered ? t("filteredEmpty") : t("emptyTitle")} message={!filtered ? t("emptyMessage") : undefined} action={filtered ? <Link href="/experiencias" className={buttonVariants("secondary","min-h-11")}>{t("clearFilters")}</Link> : undefined}/>}
+    {page.items.length ? <AlbumViews items={page.items} viewerId={user.id} index={await albumIndex(page.items)}/> : <EmptyState glyph={<CompassIcon className="h-7 w-7"/>} title={filtered ? t("filteredEmpty") : t("emptyTitle")} message={!filtered ? t("emptyMessage") : undefined} action={filtered ? <Link href="/experiencias" className={buttonVariants("secondary","min-h-11")}>{t("clearFilters")}</Link> : undefined}/>}
     {page.nextCursor&&<div className="text-center"><Link href={`/experiencias?${more}`} className={buttonVariants("secondary","min-h-11")}>{t("more")}</Link></div>}
     <div className="space-y-3"><ExperienceOwnMemberships memberships={memberships}/><ExperienceOwnPhotos page={ownPhotos}/></div>
   </div></RouteMessages>;

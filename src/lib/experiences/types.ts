@@ -75,6 +75,7 @@ export interface ExperiencePreview {
 }
 export interface ExperienceDetail extends ExperiencePreview {
   viewerId: string | null;
+  journal?: import("./journal").Journal;
   canEdit: boolean;
   canContribute: boolean;
   attendance: { momentId: string; participantId: string; state: AttendanceState }[];

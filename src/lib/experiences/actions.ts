@@ -1,4 +1,5 @@
 "use server";
+import { parseJournal, type Journal } from "./journal";
 import type { CreateExperienceInput, ExperienceResult, SaveMomentInput, UpdateExperienceInput } from "./types";
 import { experienceMutation, validRevision } from "./mutation";
 import { isExperienceId, validateCreateExperience, validateUpdateExperience, validateMoment } from "./validation";
@@ -35,4 +36,14 @@ export async function deleteExperience(id:string,confirmation:string):Promise<Ex
   const result=await experienceMutation<{photos:{path:string}[]}>(isExperienceId(id)&&typeof confirmation==="string"&&confirmation.trim().length>0&&confirmation.length<=160,(client)=>client.rpc("experience_delete",{p_id:id,p_confirmation:confirmation}),id);
   if(result.ok&&result.data?.photos) await Promise.all(result.data.photos.map(photo=>removeExperienceImage(photo.path)));
   return result.ok ? {ok:true,data:null} : result;
+}
+
+export async function saveExperienceJournal(input:CreateExperienceInput|UpdateExperienceInput, journal:Journal,edit?:{id:string;revision:number}){
+ const value=edit?validateUpdateExperience(input):validateCreateExperience(input);
+ const valid=value&&(!edit||(isExperienceId(edit.id)&&validRevision(edit.revision)));
+ const body=parseJournal(journal);
+ return experienceMutation<{id:string;moments:string[]}>(Boolean(valid),async client=>client.rpc("experience_write_journal",{
+ p_input:"kind" in value!?await withPlace(value):{...value!},p_body:body,
+ ...(edit?{p_id:edit.id,p_revision:edit.revision}:{})
+ }),edit?.id)
 }

@@ -1,3 +1,4 @@
+import { parseJournal } from "./journal";
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
@@ -131,12 +132,14 @@ export async function getExperience(id:string):Promise<ExperienceDetail|null> {
   ]);
   if(authors.error) throw authors.error; if(pubs.error) throw pubs.error;
   const reviews=mapReviews(reviewRows.data??[],new Map((authors.data??[]).flatMap(a=>a.user_id?[[a.user_id,a] as const]:[])),new Map((pubs.data??[]).map(p=>[p.review_id,p.post_id])),viewerId);
-  const [publication,target]=await Promise.all([
+  const [journal,publication,target]=await Promise.all([
+    canEdit?client.rpc("experience_read_journal",{p_id:id}):Promise.resolve({data:null,error:null}),
     canEdit?client.rpc("get_experience_publication",{p_id:id}):Promise.resolve({data:null,error:null}),
     client.from("interaction_targets").select("id").eq("kind","experience").eq("source_id",id).maybeSingle(),
   ]);
   if(publication.error)throw publication.error;if(target.error)throw target.error;
-  return {...preview,viewerId,canEdit,canContribute:canEdit||(viewerId!==null&&preview.participants.some(p=>p.userId===viewerId&&p.invitationState==="accepted")),
+  if(journal.error) throw journal.error;
+  return {...preview,journal:canEdit && journal.data ? parseJournal(journal.data):undefined,viewerId,canEdit,canContribute:canEdit||(viewerId!==null&&preview.participants.some(p=>p.userId===viewerId&&p.invitationState==="accepted")),
     publicationId:publication.data,interactionTargetId:target.data?.id??null,reviews,
     attendance:(attendance.data??[]).map(a=>({momentId:a.moment_id,participantId:a.participant_id,state:a.attendance_state as ExperienceDetail["attendance"][number]["state"]})),
     favorites:(favorites.data??[]).map(f=>({userId:f.user_id,momentId:f.moment_id})),

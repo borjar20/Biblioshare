@@ -8470,3 +8470,11 @@ Afinidad ordena cada página de 24 personas por las coincidencias visibles con l
 Biblioteca mantiene Todo, Colecciones y Sagas. Las tres vistas comparten los filtros de cada sección. Las portadas permiten elegir la densidad en móvil. Colecciones conserva las dos columnas en móvil y ofrece ampliar las tarjetas. El detalle de una colección también admite las tres vistas. La ficha rápida abre el registro de sesiones del pase activo en curso para libros y series, el compositor de notas y la ficha completa.
 
 Los seis destacados siguen ligados a los pases activos y a la visibilidad vigente. En móvil se agrupan de tres en tres. La madera, el fondo, la iluminación, los adornos, el orden del escaparate y la vista de Biblioteca son preferencias locales separadas por cuenta. El perfil público mantiene su presentación. La mascota de la balda abre Sacar un lomo. La selección múltiple comprueba en servidor la propiedad de la colección y de los pases antes de añadir las obras sin duplicar miembros.
+
+## 2026-12-15 · Diario personal y creación de experiencias
+
+La visibilidad de una experiencia se aplica a la ficha y sus momentos. El diario personal del creador se lee por separado. Su texto, emoción, valoración general, obras, reserva y detalles de cada momento se mantienen privados incluso al publicar la ficha. Las puntuaciones por momento sí usan las reseñas existentes. El pasaporte se calcula con asistencias confirmadas y permisos vigentes. La presentación del pasaporte se guarda por cuenta en el dispositivo.
+
+La escritura de la ficha y el diario es atómica. Las fotos y las invitaciones usan las acciones actuales tras guardar. Si alguna falla se conserva la cola pendiente en la pantalla para reintentar sin duplicar la experiencia. El borrador de alta vive en sessionStorage por cuenta y categoría de origen. Se excluyen archivos e invitaciones y se descarta al cancelar o guardar. El recordatorio es una anotación personal sin envío automático.
+
+El mapa muestra posiciones relativas de los lugares con coordenadas de la página filtrada. Solo se abre OpenStreetMap si el usuario sigue el enlace del lugar.
