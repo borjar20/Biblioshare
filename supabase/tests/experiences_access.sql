@@ -42,13 +42,20 @@ reset role;
 update public.experiences set audience='profile' where id=(select id from experience_fixture where k='root');
 set local role anon;
 do $$ begin
+  if exists(select 1 from public.experiences where id=(select id from experience_fixture where k='root')) then raise exception 'FAIL anonymous profile memory'; end if;
+end $$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub',(select id::text from experience_fixture where k='third'),true);
+do $$ begin
   if not exists(select 1 from public.experiences where id=(select id from experience_fixture where k='root')) then raise exception 'FAIL public memory'; end if;
   if exists(select 1 from public.experience_participants where experience_id=(select id from experience_fixture where k='root')) then raise exception 'FAIL guest/account consent leak'; end if;
   if exists(select 1 from public.experience_moment_participants where experience_id=(select id from experience_fixture where k='root')) then raise exception 'FAIL attendance leak'; end if;
 end $$;
 reset role;
 update public.experience_participants set share_identity=true where id=(select id from experience_fixture where k='accepted_member');
-set local role anon;
+set local role authenticated;
+select set_config('request.jwt.claim.sub',(select id::text from experience_fixture where k='third'),true);
 do $$ begin
   if (select count(*) from public.experience_participants where experience_id=(select id from experience_fixture where k='root')) <> 1 then raise exception 'FAIL consent projection'; end if;
 end $$;

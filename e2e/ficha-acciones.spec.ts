@@ -520,7 +520,7 @@ test.describe("con sesión", () => {
   });
 });
 
-test("anónimo: «Quiero leerlo» lleva a /login y vuelve a la ficha sin escribir", async ({ page }) => {
+test("sin sesión: la ficha pide entrar y vuelve a ella sin escribir", async ({ page }) => {
   test.skip(!EMAIL || !PASSWORD, "TEST_USER_* no configurado");
   test.setTimeout(90_000);
   const userId = await devtestId();
@@ -528,15 +528,14 @@ test("anónimo: «Quiero leerlo» lleva a /login y vuelve a la ficha sin escribi
   const postsBefore = await postIds(userId, bookId);
 
   try {
-    await openFicha(page, `/libro/${bookId}`);
-    await page.getByRole("button", { name: "Quiero leerlo", exact: true }).click();
+    await page.goto(`/libro/${bookId}`);
     await page.waitForURL(/\/login\?next=/);
     const next = new URL(page.url()).searchParams.get("next");
     expect(next).toBe(`/libro/${bookId}`);
 
     await submitLogin(page, EMAIL, PASSWORD);
     await page.waitForURL(new RegExp(`/libro/${bookId}$`));
-    // El clic anónimo no escribió nada: la tarjeta sigue ofreciendo las intenciones.
+    // Entrar no escribió nada: la tarjeta ofrece las intenciones.
     await expect(page.getByRole("button", { name: "Quiero leerlo", exact: true })).toBeVisible();
     expect(await passesOn("book", bookId, userId)).toEqual([]);
   } finally {

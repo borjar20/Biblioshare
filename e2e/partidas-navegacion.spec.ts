@@ -1,5 +1,5 @@
-import { test, expect } from "@playwright/test";
-import { waitForActiveRecord } from "./support/play-db";
+import { test, expect } from "./support/member-test";
+import { playIdentity, waitForActiveRecord } from "./support/play-db";
 
 // BiblioPlay (#931). Sin backend: desde fase 3 la partida vive en IndexedDB (BD
 // `biblioshare-play`, almacén `active`), no en localStorage, así que no hay
@@ -12,11 +12,8 @@ import { waitForActiveRecord } from "./support/play-db";
 // navegación, así que al pasar de la configuración al tablero se llevaba por delante
 // la partida que se acababa de crear, y los tests fallaban acusando al código.
 
-test("anónimo llega a Partidas y puede empezar una partida sin cuenta", async ({ page }) => {
-  // No hace falta cuenta para jugar (decisión 2026-08-29 (3)): ni redirección a
-  // /login ni pantalla vacía.
+test("de Partidas a la mesa sin configurar nada", async ({ page }) => {
   await page.goto("/partidas");
-  await expect(page).not.toHaveURL(/\/login/);
   await expect(page.getByRole("heading", { name: "Partidas" })).toBeVisible();
 
   await page.getByRole("link", { name: /magic/i }).first().click();
@@ -31,9 +28,9 @@ test("anónimo llega a Partidas y puede empezar una partida sin cuenta", async (
   await page.getByRole("button", { name: /^empezar$/i }).click();
   await expect(page).toHaveURL(/\/partida\/activa$/);
 
-  // La partida quedó guardada bajo la identidad anónima, no bajo una vacía.
+  // La partida quedó guardada bajo la identidad de la cuenta, no bajo «anon».
   const record = await waitForActiveRecord(page, (r) => r !== null);
-  expect(record, "la partida del anónimo se guarda en su propia identidad").not.toBeNull();
+  expect(record, "la partida se guarda en la identidad de la cuenta").not.toBeNull();
   expect(record!.committed[0].type).toBe("game_started");
   expect((record!.committed[0].payload as { toolId: string }).toolId).toBe("mtg");
 });
@@ -107,8 +104,9 @@ test("lo escrito en la mesa llega a la partida, y la mesa se recuerda", async ({
   expect(new Set(ids).size, "ids de comandante únicos en toda la mesa").toBe(ids.length);
 
   // La mesa se recuerda AL EMPEZAR: es lo que hace posible la revancha.
-  const table = await page.evaluate(() =>
-    window.localStorage.getItem("biblioshare:play:anon:table"),
+  const table = await page.evaluate(
+    (key) => window.localStorage.getItem(key),
+    `biblioshare:play:${await playIdentity(page)}:table`,
   );
   expect(JSON.parse(table!).setup.participants[0].name).toBe("Ana");
 });

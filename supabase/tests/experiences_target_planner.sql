@@ -3,9 +3,9 @@
 -- comment ID and parent join have been checked, regardless of the chosen plan.
 begin;
 create temporary table xpt(k text primary key,id uuid not null default gen_random_uuid());
-insert into xpt(k) values('owner'),('root'),('post'),('target'),('comment'),('comment_target');
+insert into xpt(k) values('visitor'),('owner'),('root'),('post'),('target'),('comment'),('comment_target');
 grant select,update on xpt to anon,authenticated;
-insert into auth.users(id) select id from xpt where k='owner';
+insert into auth.users(id) select id from xpt where k in ('owner','visitor');
 insert into public.profiles(user_id,username,is_public)
 select id,'planner_'||left(replace(id::text,'-',''),15),true from xpt where k='owner';
 
@@ -22,8 +22,8 @@ reset role;
 
 -- Prefer the ID indexes for the first plan, then force nested sequential scans.
 -- Settings change only after fixture creation and are rolled back with the test.
-set local role anon;
-select set_config('request.jwt.claim.sub','',true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub',(select id::text from xpt where k='visitor'),true);
 set local enable_seqscan=off;
 set local enable_indexscan=on;
 set local enable_indexonlyscan=on;
@@ -58,8 +58,8 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub',(select id::text from xpt where k='owner'),true);
 select public.experience_update((select id from xpt where k='root'),(select revision from public.experiences where id=(select id from xpt where k='root')),'{"title":"[TEST] planner","state":"lived","shape":"single","audience":"private"}');
 reset role;
-set local role anon;
-select set_config('request.jwt.claim.sub','',true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub',(select id::text from xpt where k='visitor'),true);
 set local enable_seqscan=off;
 do $$ begin
   if public.can_view_target('comment',(select id from xpt where k='comment')) is distinct from false

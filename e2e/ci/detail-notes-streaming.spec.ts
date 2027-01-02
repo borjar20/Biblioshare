@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
@@ -87,7 +88,7 @@ test.describe.serial("#754 NotesSection streaming", () => {
       }
 
       const createdUser = await fetch(`${API_URL}/auth/v1/admin/users`, {
-        method: "POST", headers: adminHeaders(), body: JSON.stringify({ email, password, email_confirm: true }),
+        method: "POST", headers: adminHeaders(), body: JSON.stringify({ email, password, email_confirm: true, user_metadata: await betaMetadata(email) }),
       });
       expect(createdUser.ok).toBe(true);
       userId = (await createdUser.json() as { id: string }).id;

@@ -28,6 +28,9 @@ export const ERA_UNO_BASELINE = [
  *  cuando un spec saca una obra de la secuencia (5 → 4). */
 export const NIETA_BASELINE = { position_in_parent: 5, placement_in_parent: "fijo" } as const;
 
+/** La cuenta colaboradora que usan los specs con `COLLAB_USER_EMAIL`. */
+const QA_COLLAB_USERNAME = "bibliosharecollab";
+
 /** No hay ventana en la línea base: `sagas-ventanas.spec.ts` documenta
  *  `saga_placement_windows` vacía para Era Uno. */
 
@@ -95,4 +98,15 @@ export async function restoreQaSeed(): Promise<void> {
   await api(`sagas?id=eq.${NIETA_ID}`, { method: "PATCH", body: JSON.stringify(NIETA_BASELINE) });
 
   await api(`saga_placement_windows?saga_id=eq.${ERA_UNO_ID}`, { method: "DELETE" });
+
+  // La migración de privacidad (`account_privacy`) dejó TODOS los perfiles en
+  // privado, también los dos de QA, y varios specs visitan uno desde el otro o
+  // esperan encontrarlo en «Descubrir».
+  for (const username of [process.env.TEST_USER_USERNAME, QA_COLLAB_USERNAME]) {
+    if (!username) continue;
+    await api(`profiles?username=eq.${encodeURIComponent(username)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ is_public: true }),
+    });
+  }
 }

@@ -1665,6 +1665,26 @@ begin;
 \ir migrations/20261214120000_home_community.sql
 commit;
 
+-- 20261214183000_account_privacy
+begin;
+\ir migrations/20261214183000_account_privacy.sql
+commit;
+
+-- 20261215100000_strip_beta_metadata
+begin;
+\ir migrations/20261215100000_strip_beta_metadata.sql
+commit;
+
+-- 20261215120000_blocked_identity
+begin;
+\ir migrations/20261215120000_blocked_identity.sql
+commit;
+
+-- 20261215121000_beta_profile_session
+begin;
+\ir migrations/20261215121000_beta_profile_session.sql
+commit;
+
 -- 20261215160000_experience_journals
 begin;
 \ir migrations/20261215160000_experience_journals.sql
@@ -1673,4 +1693,9 @@ commit;
 -- 20261215160100_experience_album_index
 begin;
 \ir migrations/20261215160100_experience_album_index.sql
+commit;
+
+-- 20270102190000_export_experience_journals
+begin;
+\ir migrations/20270102190000_export_experience_journals.sql
 commit;

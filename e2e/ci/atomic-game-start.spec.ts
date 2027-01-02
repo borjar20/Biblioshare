@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/member-test";
 import { waitForActiveRecord } from "../support/play-db";
 
 test.use({ viewport: { width: 390, height: 844 } });

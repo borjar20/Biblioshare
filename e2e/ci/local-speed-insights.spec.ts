@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/member-test";
 
 test("#1306: el setup hidratado en loopback no solicita Speed Insights", async ({ page }, testInfo) => {
   const observed = {

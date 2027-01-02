@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
@@ -20,7 +21,7 @@ test("940 películas: worker nuevo, fallos, comparación, selección multipágin
     // Every catalog id belongs exclusively to this synthetic fixture.
     expect((await admin.from("movies").delete().gte("tmdb_id", 90001000).lte("tmdb_id", 90001999)).error).toBeNull();
     for (let i = 0; i < 2; i++) {
-      const actor = await admin.auth.admin.createUser({ email: i ? `other-${email}` : email, password, email_confirm: true });
+      const actor = await admin.auth.admin.createUser({ email: i ? `other-${email}` : email, password, email_confirm: true, user_metadata: await betaMetadata(i ? `other-${email}` : email) });
       expect(actor.error).toBeNull(); actorIds.push(actor.data.user!.id);
       expect((await admin.from("profiles").insert({ user_id: actorIds[i], username: `rec_${randomUUID().slice(0, 8)}`, is_public: false, onboarded_at: new Date().toISOString() })).error).toBeNull();
     }

@@ -19,8 +19,23 @@ export type ActiveGameRecord = {
 };
 
 /**
- * Lee el registro `active` de IndexedDB para una identidad ("anon" salvo que
- * el test opere con sesión). Debe llamarse SIEMPRE después de que la app ya
+ * Identidad con la que BiblioPlay guarda en este contexto: el uid de la sesión o
+ * "anon". Sale de la misma cookie que lee la app, troceada o no.
+ */
+export async function playIdentity(page: Page): Promise<string> {
+  const session = (await page.context().cookies())
+    .filter((cookie) => /-auth-token(\.\d+)?$/.test(cookie.name))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+    .map((cookie) => cookie.value)
+    .join("");
+  if (!session) return "anon";
+  const json = Buffer.from(session.replace(/^base64-/, ""), "base64url").toString("utf8");
+  return (JSON.parse(json) as { user: { id: string } }).user.id;
+}
+
+/**
+ * Lee el registro `active` de IndexedDB para una identidad (por defecto, la de
+ * la sesión del contexto). Debe llamarse SIEMPRE después de que la app ya
  * haya abierto la BD al menos una vez (p. ej. tras arrancar una partida por
  * la UI): un `indexedDB.open()` sin `onupgradeneeded` que llegara primero
  * crearía la BD vacía sin los object stores y dejaría a la apertura real de
@@ -30,7 +45,7 @@ export type ActiveGameRecord = {
  */
 export async function readActiveRecord(
   page: Page,
-  identity = "anon",
+  identity?: string,
 ): Promise<ActiveGameRecord | null> {
   return page.evaluate((identity) => {
     return new Promise<ActiveGameRecord | null>((resolve, reject) => {
@@ -51,7 +66,7 @@ export async function readActiveRecord(
         tx.onerror = () => db.close();
       };
     });
-  }, identity);
+  }, identity ?? (await playIdentity(page)));
 }
 
 /**
@@ -65,7 +80,7 @@ export async function readActiveRecord(
 export async function waitForActiveRecord(
   page: Page,
   predicate: (record: ActiveGameRecord | null) => boolean,
-  identity = "anon",
+  identity?: string,
 ): Promise<ActiveGameRecord | null> {
   let last: ActiveGameRecord | null = null;
   await expect

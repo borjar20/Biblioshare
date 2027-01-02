@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/member-test";
 
 // Acompañante «Recursos». Anónimo, IDB propio (clave :resources). Viewport
 // móvil como el resto de Play.

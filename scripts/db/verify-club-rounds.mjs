@@ -1,3 +1,4 @@
+import { withBetaFixtures } from './beta-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -120,7 +121,7 @@ export function dockerClubRoundsDriver(projectId) {
       stop() { child.stdin.destroy(); child.kill(); },
     };
   }
-  const sql = (query) => session(`set statement_timeout = '15s'; set lock_timeout = '10s';\n${query}`).done;
+  const sql = (query) => session(`set statement_timeout = '15s'; set lock_timeout = '10s';\n${withBetaFixtures(query)}`).done;
   return {
     sql, openSession: session,
     async preflight({ ownedUsers = [] } = {}) {

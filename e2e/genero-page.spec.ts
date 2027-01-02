@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/member-test";
 
 test("página de género lista obras y 404 en slug inválido", async ({ page }) => {
   await page.goto("/genero/ciencia-ficcion");

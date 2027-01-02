@@ -10,7 +10,6 @@ import { getInteractionSummary } from "@/lib/social/get-interaction-summary";
 import { resolveKnownMentions } from "@/lib/social/resolve-mentions";
 import { formatEdition } from "@/lib/editions/edition-label";
 import { toStar } from "@/lib/stats/rating";
-import { latestRatingPerUser, type RatedPass } from "./latest-rating";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -160,49 +159,21 @@ export async function getRatingSummary(
   cacheLife("hours");
   cacheTag(`ratings:${itemType}:${itemId}`);
   const supabase = createPublicClient();
-  // Notas: un voto por usuario, el de su pase cerrado más reciente, sin
-  // contar las entradas abandonadas (dropped). latestRatingPerUser hace el
-  // "quédate con el último pase por user_id" en TypeScript porque Supabase
-  // no expresa DISTINCT ON en su query builder. item_type/item_id/status ya
-  // son columnas propias del pase (§Tarea 9): sin join a library_entries — el
-  // filtro de abandono pasa de la ENTRADA al PASE (cambio semántico validado
-  // en la Tarea 1, control de medias).
-  const { data: passRows } = await supabase
-    .from("passes")
-    .select("id, rating, finished_on, created_at, user_id")
-    .eq("item_type", itemType)
-    .eq("item_id", itemId)
-    .eq("status", "completed")
-    .not("rating", "is", null)
-    .neq("status", "dropped");
-
-  const ratedPasses: RatedPass[] = (passRows ?? []).map((r) => ({
-    id: r.id,
-    userId: r.user_id,
-    // Completed ratings may have an unknown viewing date.
-    finishedOn: r.finished_on ?? "",
-      createdAt: r.created_at,
-    rating: r.rating as number,
-  }));
-  const ratings = latestRatingPerUser(ratedPasses).map((r) => r.rating);
-
-  let avgRating: number | null = null;
-  // Diez cubos por MEDIA estrella, ascendente: índice 0 = 0,5★ … índice 9 = 5★.
-  // Recuentos, no porcentajes: la barra se normaliza contra el pico al pintarse,
-  // y el porcentaje solo alimentaba un «%» por fila que ya no se enseña. Antes
-  // agrupaba en cinco estrellas enteras con ceil(r/2), y toda nota impar —cada
-  // media estrella— saltaba a la entera de arriba; esa distribución se perdía.
+  // La RPC agrupa la última nota por persona sin devolver identificadores ni fechas.
+  const { data, error } = await supabase.rpc("community_rating_counts", {
+    p_kind: itemType, p_item: itemId,
+  });
+  if (error) throw error;
   const distribution = Array<number>(10).fill(0);
-  if (ratings.length > 0) {
-    avgRating =
-      Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10;
-    for (const r of ratings) {
-      // toStar: 1→0,5★ … 10→5★ (acotado). El cubo es estrella*2 − 1.
-      distribution[Math.round(toStar(r) * 2) - 1] += 1;
-    }
+  let ratingCount = 0;
+  let sum = 0;
+  for (const { score, votes } of data ?? []) {
+    distribution[Math.round(toStar(score) * 2) - 1] = votes;
+    ratingCount += votes;
+    sum += score * votes;
   }
-
-  return { avgRating, ratingCount: ratings.length, distribution };
+  const avgRating = ratingCount ? Math.round((sum / ratingCount) * 10) / 10 : null;
+  return { avgRating, ratingCount, distribution };
 }
 
 // Reseñas de la comunidad (texto público) + los @usernames que mencionan.

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
+import { test as memberTest } from "./support/member-test";
 
 // E2E de los dos ejes de `/saga/[id]/editar` (spec 2026-07-25): `placement`
 // (Colocación: sin clasificar / hueco fijo / se lee cuando quieras) y
@@ -425,13 +426,13 @@ test("el contador de la cabecera de un grupo coincide con su grid, incluso con u
 // `SAGA_UNIVERSO` con `placement=null` fijo en el seed; ningún spec de sagas
 // lo muta.
 // ─────────────────────────────────────────────────────────────────────────
-test("el sr-only del contorno punteado sale sin sesión, solo en la obra sin hueco", async ({
+memberTest("el sr-only del contorno punteado lo ve cualquier lector, solo en la obra sin hueco", async ({
   page,
 }) => {
   await page.goto(`/saga/${SAGA_UNIVERSO}`);
   await page.waitForLoadState("networkidle").catch(() => {});
 
-  // Sin sesión, el aviso de deuda de curación (canConfigure-gated,
+  // Sin permiso para curar, el aviso de deuda de curación (canConfigure-gated,
   // `unclassifiedNotice`) nunca se pinta. Si el sr-only aparece de todos
   // modos, queda demostrado que es independiente de ese aviso y del rol de
   // quien mira, no solo "en teoría" sino en esta misma carga de página.

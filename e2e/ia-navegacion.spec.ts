@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
+import { test as memberTest } from "./support/member-test";
 
 // Los recorridos parten de Inicio: que una ruta responda 200 no demuestra
 // que sea alcanzable. Son lecturas con la cuenta persistente, sin escribir.
@@ -265,7 +266,7 @@ test.describe("IA de navegación con teclado", () => {
   });
 });
 
-test("Sagas se ve como un destino en Buscar sin sesión", async ({ page }) => {
+memberTest("Sagas se ve como un destino en Buscar", async ({ page }) => {
   await page.goto("/buscar");
   const link = page.getByRole("link", { name: "Explorar sagas" });
   await expect(link).toBeVisible();

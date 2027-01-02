@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
@@ -58,7 +59,7 @@ test.beforeAll(async ({}, info) => {
   await writeFile(info.outputPath("cleanup-before.json"), JSON.stringify({ actorId, auth404: true, cleanup }, null, 2));
 
   const created = await database.auth.admin.createUser({
-    id: actorId, ...credentials, email_confirm: true, user_metadata: { qa_marker: marker },
+    id: actorId, ...credentials, email_confirm: true, user_metadata: { ...await betaMetadata(credentials.email), qa_marker: marker },
   });
   if (created.error) throw created.error;
   expect(created.data.user?.id, "Auth must use the owned UUID").toBe(actorId);

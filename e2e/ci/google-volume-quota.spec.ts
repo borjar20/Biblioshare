@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, readFileSync } from "node:fs";
@@ -115,7 +116,7 @@ const test = base.extend<{ actor: Actor }>({
       // Fresh UUID ownership: refuse adoption, then perform the before-cleanup.
       expect(check(await database.from("books").select("id").in("google_books_volume_id", actor.volumes))).toEqual([]);
       check(await database.from("books").delete().in("google_books_volume_id", actor.volumes));
-      const created = await database.auth.admin.createUser({ email: actor.email, password: actor.password, email_confirm: true });
+      const created = await database.auth.admin.createUser({ email: actor.email, password: actor.password, email_confirm: true, user_metadata: await betaMetadata(actor.email) });
       if (created.error || !created.data.user) throw new Error("Could not create the disposable actor");
       actor.id = created.data.user.id;
       check(await database.from("profiles").upsert({ user_id: actor.id, username: `gbq_${token.slice(0, 20)}`, onboarded_at: new Date().toISOString(), interests: ["book"] }));

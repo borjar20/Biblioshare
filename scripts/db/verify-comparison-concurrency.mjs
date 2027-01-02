@@ -1,3 +1,4 @@
+import { withBetaFixtures } from './beta-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -15,7 +16,7 @@ export async function verifyComparisonConcurrency(projectId) {
   const run = promisify(execFile);
   const sql = async (query) => (await run('docker', [
     'exec', `supabase_db_${projectId}`, 'psql', '-U', 'postgres', '-d', 'postgres',
-    '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose', '-At', '-c', query,
+    '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose', '-At', '-c', withBetaFixtures(query),
   ], { timeout: 20000 })).stdout.trim();
   const users = Array.from({ length: 12 }, () => randomUUID());
   const array = (ids) => `array[${ids.map((id) => `'${id}'::uuid`).join(',')}]`;

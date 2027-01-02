@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test as base, type Page, type TestInfo } from "@playwright/test";
@@ -60,7 +61,7 @@ async function createActor(kind: keyof typeof actors): Promise<Actor> {
   const actor = { ...actors[kind], email: `${actors[kind].username}@example.test`, password: `Qa1325!${randomUUID()}` };
   check(await database.auth.admin.createUser({
     id: actor.id, email: actor.email, password: actor.password,
-    email_confirm: true, user_metadata: { qa_marker: marker },
+    email_confirm: true, user_metadata: { ...await betaMetadata(actor.email), qa_marker: marker },
   }));
   check(await database.from("profiles").upsert({
     user_id: actor.id, username: actor.username, is_public: true,
@@ -155,11 +156,16 @@ for (const type of [undefined, "invalid"] as const) {
   });
 }
 
-for (const visitor of ["anonymous", "authenticated"] as const) {
-  test(`${visitor} visitor stays on the target profile collection`, async ({ page, fixture }, info) => {
-    if (visitor === "authenticated") await login(page, await fixture.createVisitor());
+for (const visitor of ["signed-out", "signed-in"] as const) {
+  test(`${visitor} visitor ends on the target profile collection`, async ({ page, fixture }, info) => {
+    const account = await fixture.createVisitor();
+    if (visitor === "signed-in") await login(page, account);
     const path = `/u/${fixture.owner.username}?tab=coleccion&type=movie`;
     await page.goto(path);
+    if (visitor === "signed-out") {
+      await expect(page).toHaveURL(url => url.pathname === "/login" && url.searchParams.get("next") === path);
+      await submitLogin(page, account.email, account.password);
+    }
     await expect(page).toHaveURL(url => url.pathname === `/u/${fixture.owner.username}` && url.search === "?tab=coleccion&type=movie");
     await expect(page.locator(`main a[href="${path}"]`).filter({ hasText: labels.movie })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Mi Biblioteca", exact: true })).toHaveCount(0);

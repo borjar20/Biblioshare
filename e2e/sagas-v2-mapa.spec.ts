@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/member-test";
 
 // UUIDs del seed QA de dev (ver `.superpowers/sdd/task-6-seed-report.md`,
 // fase 2, y `task-7-seed-report.md` de fase 1).

@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { test, expect, type Page, type Locator } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
@@ -34,7 +35,7 @@ async function cleanup() {
 }
 test.beforeAll(async () => {
   await cleanup();
-  const account = await service.auth.admin.createUser({ email: actor.email, password: actor.password, email_confirm: true }); expect(account.error).toBeNull(); actor.id = account.data.user!.id;
+  const account = await service.auth.admin.createUser({ email: actor.email, password: actor.password, email_confirm: true, user_metadata: await betaMetadata(actor.email) }); expect(account.error).toBeNull(); actor.id = account.data.user!.id;
   expect((await service.from("profiles").insert({ user_id: actor.id, username: "ci_home_expandable", display_name: "Lectora", is_public: true, onboarded_at: new Date().toISOString() })).error).toBeNull();
   expect((await service.from("books").insert(books.map((book) => ({ ...book, author: "Autora de prueba", cover_url: cover, total_pages: 400 })))).error).toBeNull();
   expect((await service.from("book_editions").insert(books.map((book, index) => ({ id: editions[index], book_id: book.id, label: "Edición CI", is_primary: false, cover_url: cover, total_pages: 400 })))).error).toBeNull();

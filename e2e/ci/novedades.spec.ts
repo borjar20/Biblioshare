@@ -1,3 +1,5 @@
+import { betaMetadata } from "../support/beta";
+import { test as memberTest } from "../support/member-test";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
@@ -60,7 +62,7 @@ test.beforeAll(async () => {
   const baseline = await service.from("release_sync_state").select("*");
   expect(baseline.error).toBeNull(); sourceBaseline = baseline.data ?? [];
   for (const [name, actor] of Object.entries(actors)) {
-    const account = await service.auth.admin.createUser({ email: actor.email, password: actor.password, email_confirm: true });
+    const account = await service.auth.admin.createUser({ email: actor.email, password: actor.password, email_confirm: true, user_metadata: await betaMetadata(actor.email) });
     expect(account.error).toBeNull(); actor.id = account.data.user!.id;
     expect((await service.from("profiles").insert({ user_id: actor.id, username: `ci_novedades_${name}`, display_name: `CI Novedades ${name}`,
       is_public: false, onboarded_at: new Date().toISOString(), role: name === "editor" ? "admin" : "user" })).error).toBeNull();
@@ -109,7 +111,7 @@ async function countPasses(actorId: string) {
   expect(result.error).toBeNull(); return result.data?.length ?? 0;
 }
 
-for (const width of [390, 1280]) test(`Explorar público, fechas exactas/parciales, cine/digital, temporadas y entrada de Inicio · ${width}px`, async ({ page }, testInfo) => {
+for (const width of [390, 1280]) memberTest(`Explorar, fechas exactas/parciales, cine/digital y temporadas · ${width}px`, async ({ page }, testInfo) => {
   await page.setViewportSize({ width, height: 850 });
   await page.goto("/buscar");
   await page.getByRole("link", { name: "Novedades", exact: true }).click();
@@ -118,8 +120,8 @@ for (const width of [390, 1280]) test(`Explorar público, fechas exactas/parcial
   await expect(movie).toHaveCount(1);
   await expect(movie.getByText("Cine", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(movie.getByText("Digital", { exact: true }).filter({ visible: true })).toBeVisible();
-  await expect(movie.getByRole("link", { name: "Añadir a Pendiente", exact: true })).toHaveCount(1);
-  await expect(movie.getByRole("link", { name: "Avisarme", exact: true })).toHaveCount(2);
+  await expect(movie.getByRole("button", { name: "Añadir a Pendiente", exact: true })).toHaveCount(1);
+  await expect(movie.getByRole("button", { name: "Avisarme", exact: true })).toHaveCount(2);
   await expect(movie.getByText("Internacional", { exact: true }).filter({ visible: true })).toHaveCount(0);
   await expect(movie.getByText(/Netflix|Prime|Disney/).filter({ visible: true })).toHaveCount(0);
   await page.getByRole("combobox", { name: "Ir a un mes", exact: true }).selectOption(month);
@@ -139,7 +141,7 @@ for (const width of [390, 1280]) test(`Explorar público, fechas exactas/parcial
   await page.getByLabel("Mercado", { exact: true }).filter({ visible: true }).selectOption("all");
   await page.getByRole("button", { name: "Aplicar filtros", exact: true }).click();
   await expect(movie).toHaveCount(1);
-  await expect(movie.getByRole("link", { name: "Avisarme", exact: true })).toHaveCount(3);
+  await expect(movie.getByRole("button", { name: "Avisarme", exact: true })).toHaveCount(3);
   const international = movie.locator(`[data-release-id="${internationalId}"]:visible`);
   await expect(international).toHaveCount(1);
   await expect(international).toContainText("Internacional");
@@ -151,19 +153,11 @@ for (const width of [390, 1280]) test(`Explorar público, fechas exactas/parcial
   await expect(page.getByLabel("Mercado", { exact: true }).filter({ visible: true })).toHaveValue("INT");
   await expect(page.getByText("Temporada 2", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByText("Fecha internacional. No confirma disponibilidad en España.", { exact: true }).filter({ visible: true })).toBeVisible();
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Sale esta semana", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ver todas las novedades", exact: true })).toBeVisible();
 });
 
-for (const width of [390, 1280]) test(`Información limitada, ficha pública y promoción automática · ${width}px`, async ({ page }, testInfo) => {
+for (const width of [390, 1280]) memberTest(`Información limitada, ficha y promoción automática · ${width}px`, async ({ page }, testInfo) => {
   await page.addInitScript((theme) => localStorage.setItem("theme", theme), width === 1280 ? "dark" : "light");
   await page.setViewportSize({ width, height: 850 });
-  await page.goto("/");
-  const weekly = page.getByRole("region", { name: "Sale esta semana", exact: true });
-  await expect(weekly.getByText("CI Novedades película", { exact: true })).toBeVisible();
-  await expect(weekly.getByText("A CI Novedades anuncio limitado", { exact: true })).toHaveCount(0);
-  await expect(weekly.getByRole("link", { name: "CI Novedades película", exact: true })).toHaveAttribute("href", `/pelicula/${movieId}`);
   await page.goto("/novedades");
   const limited = page.locator(`article[data-work-key="${limitedKey}"]`);
   await expect(limited).toHaveCount(0);
@@ -378,7 +372,7 @@ test("el cron protegido acepta un recordatorio una vez, la campana abre su merca
   expect(await countPasses(actors.a.id)).toBe(0);
 });
 
-test("calendario mensual: modalidades en dos meses, día, fechas parciales e historial sin nueva consulta", async ({ page }) => {
+memberTest("calendario mensual: modalidades en dos meses, día, fechas parciales e historial sin nueva consulta", async ({ page }) => {
   const changedDate = month + "-20";
   try {
     expect((await service.from("cultural_releases").update({ date_value: changedDate }).eq("id", digitalId)).error).toBeNull();
@@ -421,7 +415,7 @@ test("calendario mensual: modalidades en dos meses, día, fechas parciales e his
   }
 });
 
-test("días mixtos conservan Información limitada y la ficha conserva el contexto de login", async ({ page }) => {
+memberTest("días mixtos conservan Información limitada, también en la ficha del anuncio", async ({ page }) => {
   await page.goto("/novedades");
   const day = page.getByRole("grid", { name: /^Calendario de novedades:/ }).locator('button[data-date="' + today + '"]');
   await expect(day).toHaveAccessibleName(/5 obras, 1 con información limitada/);
@@ -433,19 +427,16 @@ test("días mixtos conservan Información limitada y la ficha conserva el contex
   await expect(page.locator('article[data-work-key="' + limitedKey + '"]')).toHaveCount(1);
   await expect(page.getByRole("grid", { name: /^Calendario de novedades:/ }).locator('button[data-date="' + today + '"]')).toHaveAccessibleName(/5 obras, 1 con información limitada/);
   await page.getByRole("button", { name: "Mes siguiente", exact: true }).click();
-  const focused = page.getByRole("region", { name: "Detalles del lanzamiento", exact: true });
-  const loginPath = new URL((await focused.getByRole("link", { name: "Añadir a Pendiente", exact: true }).getAttribute("href"))!, page.url());
-  const next = new URL(loginPath.searchParams.get("next")!, page.url());
-  expect(next.searchParams.get("lanzamiento")).toBe(limitedId);
   // Un clic en «Mes siguiente» avanza un mes de calendario. No vale `month`
   // (hoy + 35 días): los últimos días de un mes de 31 ya cae dos meses después (#1554).
   const [year, monthNo] = today.slice(0, 7).split("-").map(Number);
   const nextMonth = monthNo === 12 ? `${year + 1}-01` : `${year}-${String(monthNo + 1).padStart(2, "0")}`;
-  expect(next.searchParams.get("mes")).toBe(nextMonth);
+  await expect.poll(() => new URL(page.url()).searchParams.get("mes")).toBe(nextMonth);
+  expect(new URL(page.url()).searchParams.get("lanzamiento")).toBe(limitedId);
   expect(await countPasses(actors.a.id)).toBe(0);
 });
 
-test("calendario a 320px: objetivos de 44px y recorrido de teclado por la cuadrícula", async ({ page }) => {
+memberTest("calendario a 320px: objetivos de 44px y recorrido de teclado por la cuadrícula", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 850 });
   await page.goto("/novedades");
   for (const name of ["Mes anterior", "Mes siguiente"]) {
@@ -474,21 +465,9 @@ test("calendario a 320px: objetivos de 44px y recorrido de teclado por la cuadr�
 });
 
 
-for (const width of [320, 390, 768, 1280, 1920]) for (const theme of ["light", "dark"]) test(`Paper visual: fan, four weekly slots and dense agenda · ${width}px · ${theme}`, async ({ page }, testInfo) => {
+for (const width of [320, 390, 768, 1280, 1920]) for (const theme of ["light", "dark"]) memberTest(`Paper visual: dense agenda · ${width}px · ${theme}`, async ({ page }, testInfo) => {
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
-  await page.goto("/");
-  const fan = page.getByRole("group", { name: "Algunas novedades de esta semana", exact: true });
-  await expect(fan.getByRole("link")).toHaveCount(3);
-  await expect(page.getByRole("heading", { level: 1, name: "Tu biblioteca de todo, compartida.", exact: true })).toBeVisible();
-  const week = page.getByRole("region", { name: "Sale esta semana", exact: true });
-  const slots = week.getByRole("article");
-  await expect(slots).toHaveCount(4);
-  const boxes = await slots.evaluateAll((nodes) => nodes.map((node) => { const r = node.getBoundingClientRect(); return { x:r.x,y:r.y,width:r.width,height:r.height }; }));
-  if (width >= 640) { expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(3); expect(boxes[2].y).toBeGreaterThan(boxes[0].y); }
-  else { expect(boxes[1].y).toBeGreaterThan(boxes[0].y); }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path:testInfo.outputPath(`home-${width}-${theme}.png`),fullPage:true });
   await page.goto("/novedades");
   const card = page.locator('article[data-work-key="tmdb:movie:97139004"]');
   await expect(card).toHaveCount(1);
@@ -497,16 +476,17 @@ for (const width of [320, 390, 768, 1280, 1920]) for (const theme of ["light", "
   const references = card.locator("details"); await references.locator("summary").focus(); await references.locator("summary").press("Enter");
   await expect(references.getByRole("link", { name:"Fuente: CI Novedades fuente",exact:true })).toBeVisible();
   await references.locator("summary").press("Enter");
-  const buttons = card.getByRole("link").filter({ hasText:/Pendiente|Avisarme/ });
+  const buttons = card.getByRole("button").filter({ hasText:/Pendiente|Avisarme/ });
+  await expect(buttons.first()).toBeVisible();
   for (const button of await buttons.all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.evaluate(() => scrollTo(0,0));
   await page.screenshot({ path:testInfo.outputPath(`agenda-${width}-${theme}.png`),fullPage:true });
 });
-for (const [width, motion, authenticated] of [[320, "no-preference", false], [390, "reduce", true]] as const) test("Volver arriba móvil: " + width + "px · " + motion, async ({ page }, testInfo) => {
+for (const [width, motion] of [[320, "no-preference"], [390, "reduce"]] as const) test("Volver arriba móvil: " + width + "px · " + motion, async ({ page }, testInfo) => {
   await page.setViewportSize({ width, height: 850 });
   await page.emulateMedia({ reducedMotion: motion });
-  if (authenticated) await login(page, actors.a);
+  await login(page, actors.a);
   await page.goto("/novedades?tipo=movie&mes=" + today.slice(0, 7));
   const top = page.getByRole("button", { name: "Volver arriba", exact: true });
   await expect(page.getByRole("grid", { name: /^Calendario de novedades:/ })).toBeVisible();
@@ -534,7 +514,7 @@ for (const [width, motion, authenticated] of [[320, "no-preference", false], [39
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-for (const width of [320, 390, 1280]) test("Filtros agrupados Paper: " + width + "px", async ({ page }, testInfo) => {
+for (const width of [320, 390, 1280]) memberTest("Filtros agrupados Paper: " + width + "px", async ({ page }, testInfo) => {
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/novedades?tipo=movie");

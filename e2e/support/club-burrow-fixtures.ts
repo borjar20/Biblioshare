@@ -1,3 +1,4 @@
+import { betaMetadata } from "./beta";
 import { expect } from "@playwright/test";
 
 const prefix = "s3burrow1130";
@@ -38,7 +39,7 @@ export async function clubUser(n: number, isPublic = true, signIn = true): Promi
   const username = `${prefix}${n}`;
   const email = `${username}@example.com`;
   const password = `S3-${crypto.randomUUID()}!`;
-  const response = await clubWrite("auth/v1/admin/users", "POST", { email, password, email_confirm: true });
+  const response = await clubWrite("auth/v1/admin/users", "POST", { email, password, email_confirm: true, user_metadata: await betaMetadata(email) });
   const { id } = await response.json();
   await clubWrite("rest/v1/profiles", "POST", { user_id: id, username, is_public: isPublic, onboarded_at: new Date().toISOString() });
   if (!signIn) return { id, username, email, password, token: "" };

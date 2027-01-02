@@ -1,3 +1,4 @@
+import { betaMetadata } from "./support/beta";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 // Importado, no copiado: el nombre accesible del emoji es un contrato del
 // catálogo y copiarlo a mano ya dejó specs en rojo dos veces (#750, #801).
@@ -21,7 +22,7 @@ async function createUser(request: APIRequestContext, username: string) {
   const password = "TestPassword123!";
   const auth = await request.post(`${SUPABASE_URL}/auth/v1/admin/users`, {
     headers: adminHeaders(),
-    data: { email, password, email_confirm: true },
+    data: { email, password, email_confirm: true, user_metadata: await betaMetadata(email) },
   });
   expect(auth.ok()).toBe(true);
   const user = await auth.json();

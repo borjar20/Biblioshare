@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/member-test";
 import { waitForActiveRecord } from "./support/play-db";
 
 // La mesa se juega en móvil: mismo gate que el resto de specs de Play (#931).

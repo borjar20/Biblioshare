@@ -1,3 +1,4 @@
+import { betaMetadata } from "./support/beta";
 import { test, expect, type Page } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
 
@@ -71,7 +72,7 @@ async function createOnboardedUser(username: string): Promise<{ id: string; emai
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
     method: "POST",
     headers: adminHeaders(),
-    body: JSON.stringify({ email, password: PASSWORD, email_confirm: true }),
+    body: JSON.stringify({ email, password: PASSWORD, email_confirm: true, user_metadata: await betaMetadata(email) }),
   });
   if (!res.ok) throw new Error(`admin/users: ${res.status} — ${await res.text()}`);
   const user = (await res.json()) as { id: string };

@@ -124,6 +124,6 @@ test("la compañera se oculta desde ajustes y vuelve", async ({ page }) => {
 });
 
 test("sin sesión no hay compañera", async ({ page }) => {
-  await page.goto("/buscar");
+  await page.goto("/legal");
   await expect(page.getByTestId("pet-companion")).toHaveCount(0);
 });

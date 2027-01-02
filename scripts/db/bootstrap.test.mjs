@@ -6,6 +6,26 @@ import { test } from 'node:test';
 import { loadPlan, prepare, repoRoot, renderBaseline } from './bootstrap.mjs';
 import { ACTIVATION_MIGRATION } from './celebrations-cutover.mjs';
 import { preparedLocalActivation } from './activate-local-celebrations.mjs';
+import { withBetaFixtures } from './beta-fixtures.mjs';
+
+test('las altas antiguas de QA canjean invitaciones en una tabla temporal', () => {
+  const query = withBetaFixtures(`
+    insert into auth.users(id) select id from fixture;
+    insert into auth.users (id, aud, role, email) values (a,b,c,d);
+    insert into auth.users(id,aud,role,email,created_at,updated_at) values (a,b,c,d,e,f);
+  `);
+  assert.equal(query.match(/insert into pg_temp.beta_fixture_users/g).length, 3);
+  assert.equal(query.match(/public.manage_beta_invitation/g).length, 1);
+  assert.match(query, /before insert on pg_temp.beta_fixture_users/);
+  assert.doesNotMatch(query, /disable trigger|security definer/i);
+});
+
+test('los ensayos de permisos y las altas con declaración se ejecutan sin adaptación', () => {
+  const matrix = readFileSync(join(repoRoot, 'supabase/tests/beta_privacy_access.sql'), 'utf8');
+  assert.equal(withBetaFixtures(matrix), matrix);
+  const query = 'select id from auth.users;';
+  assert.equal(withBetaFixtures(query), query);
+});
 
 function fixture(body) {
   const root = mkdtempSync(join(tmpdir(), 'biblioshare-bootstrap-'));

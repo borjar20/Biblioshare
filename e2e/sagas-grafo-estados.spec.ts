@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./support/member-test";
 
 // E2E de la fase 6: los cuatro estados (tándem, ventana, rol y lente de rol)
 // dibujados en el mapa. Lo que cubre y las unitarias no pueden:
@@ -181,8 +182,8 @@ test("el rol curado se lee en la obra, también dentro del tándem", async ({ pa
   await expect(page.locator("[data-ready='true'] [data-atlas-stage]")).toBeVisible();
   await expect(obra(page, RARO.id)).toHaveAttribute("aria-label", /, Relato(,|$)/);
   // Y una obra sin rol ni nada que decir no lo pinta: 361 de las 367 filas de
-  // producción son ese caso. Sin sesión y sin itinerario, su nombre es solo el título.
-  await expect(obra(page, ISABEL.id)).toHaveAttribute("aria-label", ISABEL.title);
+  // producción son ese caso. Sin itinerario, su nombre es el título y el estado.
+  await expect(obra(page, ISABEL.id)).toHaveAttribute("aria-label", `${ISABEL.title}, pendiente`);
 });
 
 test("la lente de rol atenúa, no borra: las obras siguen ahí", async ({ page }) => {

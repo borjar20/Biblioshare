@@ -1,3 +1,4 @@
+import { withBetaFixtures } from './beta-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -9,7 +10,7 @@ export async function verifyQuotaConcurrency(projectId) {
   const run = promisify(execFile);
   const sql = async (query) => (await run('docker', [
     'exec', `supabase_db_${projectId}`, 'psql', '-U', 'postgres', '-d', 'postgres',
-    '-v', 'ON_ERROR_STOP=1', '-At', '-c', query,
+    '-v', 'ON_ERROR_STOP=1', '-At', '-c', withBetaFixtures(query),
   ])).stdout.trim();
   const actor = randomUUID();
   try {

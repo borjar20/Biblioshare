@@ -110,6 +110,11 @@ export default async function AjustesPage() {
         />
       </Section>
 
+      <Section title="Privacidad y comunidad">
+        <Link href="/cuenta/privacidad" className="underline">Descargar mis datos o solicitar la baja</Link>
+        <Link href="/legal" className="underline">Información legal, normas y denuncias</Link>
+      </Section>
+
       <Section title={t("accountSection")}>
         <Row
           label={t("emailLabel")}

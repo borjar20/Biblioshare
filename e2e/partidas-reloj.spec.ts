@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/member-test";
 
 // Acompañante «Reloj» (spec reloj). Anónimo, IDB propio (clave :clock).
 // Viewport móvil como el resto de Play.

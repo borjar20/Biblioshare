@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { test, expect } from "./support/member-test";
 import { waitForActiveRecord } from "./support/play-db";
 
 // Puntuación por rondas, fase 4 de BiblioPlay (#931). Mismo gate de móvil que el

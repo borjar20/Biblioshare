@@ -2,14 +2,15 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { submitLogin } from "../support/visible-form";
 import { withBattleUsers } from "../support/battle-users";
+import { test as memberTest } from "../support/member-test";
 
-test("una partida anónima conserva las vidas al recargar", async ({ page }) => {
+memberTest("una partida conserva las vidas al recargar", async ({ page }) => {
   await page.goto("/partidas/mtg/nueva?modo=commander");
   await page.getByRole("button", { name: /^empezar$/i }).click();
   await expect(page).toHaveURL(/\/partida\/activa$/);
   await page.getByRole("button", { name: "Quitar una vida a Jugador 1" }).click();
   await expect(page.getByLabel("Vidas de Jugador 1")).toHaveText("39");
-  // Navigate through the public hub before reload, allowing the app's normal
+  // Navigate through the hub before reload, allowing the app's normal
   // asynchronous persistence to finish without inspecting its internal storage.
   await page.goto("/partidas");
   await page.getByRole("link", { name: /partida en curso/i }).click();

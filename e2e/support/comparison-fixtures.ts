@@ -1,3 +1,4 @@
+import { betaMetadata } from "./beta";
 import { expect, type Locator, type Page } from '@playwright/test';
 import { visibleFormContaining } from './visible-form';
 export type ComparisonActor = { id: string; email: string; password: string; name: string; username: string };
@@ -67,7 +68,7 @@ export async function withComparisonFixture<T>(body: (fixture: ComparisonFixture
     if (options.volume && !['127.0.0.1', 'localhost'].includes(new URL(env().url).hostname)) throw new Error('Volume fixture is LOCAL ONLY');
     for (const [index, username] of usernames.slice(0, options.integrated ? 10 : 3).entries()) {
       const actor = { id: '', username, email: `${username}@example.invalid`, password: crypto.randomUUID(), name: ['Ana QA', 'Beatriz QA', 'Carlos QA', 'Diana Ana QA', 'Eva QA', 'Felipe QA', 'Gloria QA', 'Hugo QA', 'Irene QA', 'Luis QA'][index] };
-      const data = await (await request('auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ email: actor.email, password: actor.password, email_confirm: true }) })).json() as { id: string };
+      const data = await (await request('auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ email: actor.email, password: actor.password, email_confirm: true, user_metadata: await betaMetadata(actor.email) }) })).json() as { id: string };
       actor.id = data.id;
       await comparisonRest('profiles', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ user_id: actor.id, username, display_name: actor.name, is_public: index !== 1, onboarded_at: new Date().toISOString() }) });
       actors.push(actor);

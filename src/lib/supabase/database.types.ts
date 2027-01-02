@@ -3932,6 +3932,17 @@ export type Database = {
       }
     }
     Functions: {
+      erasure_preflight: { Args: { p_account: string }; Returns: Json }
+      pending_erasures: { Args: never; Returns: { account_id: string; requested_at: string }[] }
+      community_rating_counts: {
+        Args: { p_kind: Database["public"]["Enums"]["item_type"]; p_item: string }
+        Returns: { score: number; votes: number }[]
+      }
+      my_privacy_status: { Args: never; Returns: string }
+      check_beta_signup: { Args: { p_email: string; p_code: string; p_username: string }; Returns: string }
+      manage_beta_invitation: { Args: { p_email: string; p_revoke: boolean }; Returns: string }
+      request_my_erasure: { Args: never; Returns: undefined }
+      export_my_data: { Args: never; Returns: Json }
       save_comparison_group: {
         // SQL intentionally accepts NULL id/revision for creation; generator omits argument nullability.
         Args: { p_id: string | null; p_name: string; p_user_ids: string[]; p_expected_revision: number | null }

@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/member-test";
 
 // Ficha cinemática (spec 2026-09-23). Lo que protege:
 // 1. El bug que motivó el rediseño, con número: el cuerpo de las pestañas

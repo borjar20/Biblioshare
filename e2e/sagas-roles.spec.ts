@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
+import { test as memberTest } from "./support/member-test";
 
 // E2E de la fase 5: los roles se ven (cinta en la portada) y se usan como lente
 // (filtro en la cabecera). Lo que cubre y las unitarias no pueden:
@@ -127,7 +128,7 @@ test.afterAll(async () => {
   for (const [itemId, role] of baseline) await setRole(itemId, role);
 });
 
-test("tocar un carril resalta su rol, atenúa el resto y se puede volver", async ({ page }) => {
+memberTest("tocar un carril resalta su rol, atenúa el resto y se puede volver", async ({ page }) => {
   await page.goto(`${ATLAS}&lente=rol`);
   await atlasReady(page);
   await expect(obra(page, RELATO.id)).not.toHaveAttribute("data-dimmed", /.+/);
@@ -156,7 +157,7 @@ test("tocar un carril resalta su rol, atenúa el resto y se puede volver", async
   await expect(obra(page, RELATO.id)).not.toHaveAttribute("data-dimmed", /.+/);
 });
 
-test("la lente NO renumera: la obra conserva su número", async ({ page }) => {
+memberTest("la lente NO renumera: la obra conserva su número", async ({ page }) => {
   // El número se lee de la propia página en los dos estados en vez de fijarlo a
   // mano: lo que se afirma es que NO cambia, no cuál es. Renumerar solo lo
   // resaltado haría que el atlas contara la saga distinto que el resto del producto.
@@ -172,7 +173,7 @@ test("la lente NO renumera: la obra conserva su número", async ({ page }) => {
   expect(await numero()).toBe(antes);
 });
 
-test("el rol de una obra con hueco se dice en la obra", async ({ page }) => {
+memberTest("el rol de una obra con hueco se dice en la obra", async ({ page }) => {
   // Hasta la fase 5 una obra CON HUECO no decía su rol en ninguna parte. En el
   // atlas va en su nombre accesible (y en el pie de la portada al acercar).
   await page.goto(ATLAS);

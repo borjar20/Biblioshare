@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
+import { test as memberTest } from "./support/member-test";
 
 // E2E de la fase 2 del timeline con estados: los metadatos del HUECO compartido
 // (`saga_tandems`). Lo que cubre y las unitarias no pueden: que el guardado
@@ -149,7 +150,7 @@ test("deshacer el tándem borra su fila de metadatos en la misma transacción", 
   }
 });
 
-test("la ficha pública dice qué clase de tándem es, y su nota", async ({ page }) => {
+memberTest("la ficha dice qué clase de tándem es, y su nota", async ({ page }) => {
   const items = await fetchItems();
   const block = await fetchBlock();
   try {

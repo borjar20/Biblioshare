@@ -257,7 +257,8 @@ no se consulta a TMDB ni a Open Library, ni para la biografía ni para la filmog
 (`getPersonProfile`). La filmografía nunca llegó a guardarse para el anónimo, porque
 `register_catalog_items_bulk` exige `auth.uid()`, y cada visita repetía el trabajo y lo
 descartaba. Un rastreo de `/persona/*` agotó así la CPU del hosting en diciembre de 2026. El
-anónimo ve lo que haya en BD y lo completa el primer visitante con sesión.
+anónimo ve lo que haya en BD y lo completa el primer visitante con sesión. Con la beta privada
+el anónimo ni siquiera llega a la ficha: el proxy lo manda a `/login`.
 
 **`people.bio` distingue dos vacíos:** `null` significa que aún no se ha preguntado a TMDB y `''`
 que TMDB contestó que no hay biografía, ni en español ni en inglés. Con `''` no se vuelve a
@@ -1347,6 +1348,40 @@ propósito: `profiles` tiene grant de TABLA, no por columna (§DRIFT-CHECK.md, s
 
 ## 5. Social
 
+**Beta privada · 2026-12-15.** Migraciones 20261214183000_account_privacy.sql,
+20261215100000_strip_beta_metadata.sql, 20261215120000_blocked_identity.sql,
+20261215121000_beta_profile_session.sql y 20270102190000_export_experience_journals.sql
+aplicadas en dev, pendientes en producción. private.account_privacy
+tiene PK user_id con cascada de Auth, terms_version, accepted_at y erasure_requested_at.
+Las cuentas anteriores conservan acceso sin invitación ni aceptación ficticia. La tabla
+private.beta_invitations guarda email_hash, code_hash y expires_at. Las dos tablas tienen RLS
+sin acceso directo de los clientes. manage_beta_invitation permite a administración y
+service_role generar o revocar. check_beta_signup comprueba el código antes de consultar
+el alias. El trigger require_beta_invitation valida mayoría de edad declarada y versión,
+consume la invitación antes del INSERT de Auth y elimina el código y la declaración de
+los metadatos. strip_beta_metadata vuelve a retirar invitation, adult y terms_version
+cuando Auth actualiza el usuario o inserta o actualiza su identidad de correo.
+capture_declaration conserva solo versión y fecha. No hay franjas de edad.
+
+my_privacy_status distingue active y erasure. request_my_erasure registra la
+petición, pone el perfil en privado y corta autopublicación y suscripciones push. pending_erasures
+devuelve UUID y fecha solo a administración. export_my_data recoge datos propios mediante
+lista de campos (private.export_account_data) y añade el diario personal de Experiencias
+(private.experience_journals). Estas RPC de cliente no reciben un identificador de cuenta como parámetro.
+La RPC administrativa erasure_preflight(uuid), exclusiva de service_role, consulta la fecha
+y los impedimentos por privilegios, clubes y archivos sin exponer direcciones ni contenido.
+
+Tras activar la migración, profiles.is_public empieza en false y se reinician visibilidad
+y autopublicación existentes. Las cuentas activas pueden volver a habilitarlas.
+profile_identities requiere sesión. private.visible_identity impide consultar la ficha de
+quien te bloqueó. Quien inició el bloqueo unilateral puede localizar la ficha para retirarlo.
+can_view_profile exige sesión incluso para perfiles públicos y para las funciones que lo
+consultan al autorizar fotos y experiencias. Se limita la lectura anónima de tablas sociales.
+community_rating_counts devuelve los recuentos de la última valoración completada por
+persona y obra para perfiles públicos, sin enviar los pases a la caché anónima. Las políticas restrictivas cubren nuevas
+altas de seguimiento, posts, comentarios, notas al margen, reacciones, publicaciones de club y
+suscripciones push. No sustituyen la comprobación de audiencia al leer.
+
 `profiles` (username único, `is_public`, `role`, más las dos del onboarding: **`interests`**
 `item_type[]` —los tipos que declaró en el paso 1; null = sin responder, y entonces el flujo
 asume los tres— y **`onboarded_at`**, que **ES el gate** de `/onboarding`: con valor, el
@@ -1799,9 +1834,9 @@ avisos `post_commented`/`post_liked`. `posts_cleanup_social_target` en delete. R
 añadida a `private.social_target_owner_id`. Valores de enum nuevos: `'post'` en `target_kind`,
 `post_commented`/`post_liked` en `notification_type`.
 
-`post_preferences` (una fila por usuario, **opt-out**, sin fila = defaults): `user_id` (pk →
-`auth.users`), `autopost_started` (default **false**), `autopost_finished` (default **true**),
-`autopost_dropped` (default **false**), `autopost_watched` (default **true**, fase 4 de series:
+`post_preferences` (una fila por usuario, sin fila = todo desactivado en la app desde 2026-12-14): `user_id` (pk →
+`auth.users`), `autopost_started` (default **false**), `autopost_finished` (default **false** tras 20261214183000, antes true),
+`autopost_dropped` (default **false**), `autopost_watched` (default **false** tras 20261214183000, antes true, fase 4 de series:
 post diario `watched` por serie y día, lo lee `maybeAutopostWatchedDay`), `updated_at`. RLS
 self-only, grants por columna. La lee `maybeAutopostMilestone`; su UI de ajustes es Spec 2.
 

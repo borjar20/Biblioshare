@@ -8,7 +8,7 @@ type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
 // Sin fila de post_preferences => defaults compartidos (fuente única con la UI
 // de ajustes y con los DEFAULT de columna en 20260845_post_preferences.sql):
-// terminar publica, empezar y abandonar no.
+// ningún hito se publica sin activación.
 // Solo las de hitos de estado: `autopost_watched` la lee el post diario de
 // series (autopost-watched.ts), no esta máquina.
 type PrefColumn = Exclude<keyof PostPreferences, "autopost_watched">;
@@ -26,8 +26,8 @@ function milestoneFor(
   return null;
 }
 
-// Publica un post de hito tras una transición, si el usuario no lo ha
-// desactivado. Best-effort: NUNCA lanza (un hito que no se publica no debe
+// Publica un post de hito tras una transición, si el usuario lo ha activado.
+// Best-effort: NUNCA lanza (un hito que no se publica no debe
 // tumbar el cambio de estado que el usuario sí pidió). La idempotencia ante
 // doble-click la da el índice único de `posts`, no este código.
 //

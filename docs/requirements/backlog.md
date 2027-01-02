@@ -1,5 +1,19 @@
 # Backlog — trabajo pendiente
 
+## Privacidad y comunidad · 2026-12-15
+
+- [x] Beta privada para mayores de 18 años con invitación por correo, condiciones en el registro y acceso de cuentas existentes.
+- [x] Privacidad inicial y autopublicación voluntaria en desarrollo.
+- [x] Validar en Chromium contra dev el alta, la revocación, el acceso previo, la exportación y la baja con bloqueo por archivos.
+- [x] Verificar en dev biblioteca, bloqueo y desbloqueo, club privado, comentarios de voz, fotos y reseñas con roles reales.
+- [x] Copia JSON, solicitud de baja con revisión administrativa y canal público de denuncias por correo.
+- [x] Descarga individual de fotos propias y notas de voz accesibles desde Cuenta y privacidad.
+- [x] Registro de tratamientos, incidentes, moderación y evaluación inicial (documento interno, fuera del repositorio).
+- [x] Revisar proveedores, transferencias y licencias de la beta y distinguir evidencias de asuntos abiertos (documento interno, fuera del repositorio).
+- [ ] Acreditar el encargo para el alojamiento y el correo, ensayar SMTP, revisar persistencia de Google Books, completar atribuciones y actualizar la información pública.
+- [ ] Aplicar en producción las cinco migraciones de la beta (`20261214183000` a `20261215121000` y `20270102190000`) ANTES de desplegar el código, y generar las primeras invitaciones.
+- [ ] Antes de producción, resolver pendientes de [validación](../testing/2026-12-14-privacidad-implementacion.md) y ensayar los casos restantes de acceso y baja.
+
 ## Rework de sagas y rework visual
 
 - [x] **Biblioteca y escaparate personal** (14/12/2026). Todo, Colecciones y Sagas ofrecen portadas, estantería y lista. El escaparate admite dos baldas en móvil, personalización y reordenación. Ficha rápida y selección múltiple en Todo y en el detalle de colección. Cobertura en `e2e/biblioteca-escaparate.spec.ts`.

@@ -6,6 +6,7 @@ import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { loginHref } from "@/lib/auth/safe-next";
 import { getCurrentUserRole, hasMinRole, type UserRole } from "@/lib/auth/roles";
 import { RoleSelect } from "./role-select";
+import { BetaInvitations } from "./beta-invitations";
 import { PageHeader } from "@/components/ui/page-header";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
@@ -24,6 +25,8 @@ export default async function AdminPage() {
   if (!user) redirect(loginHref("/admin"));
   if (!hasMinRole(await getCurrentUserRole(), "admin")) redirect("/");
 
+  const erasures = await supabase.rpc("pending_erasures");
+
   // La política RLS "admins select all profiles" permite leer todos (incl.
   // privados). Ordenados por rol (admins primero) y luego por nombre.
   const { data: profiles } = await supabase
@@ -39,6 +42,17 @@ export default async function AdminPage() {
         <p className="text-sm text-muted-foreground">{t("description")}</p>
         <Link href="/admin/mascota" className="text-sm underline underline-offset-2">{t("petLink")}</Link>
       </div>
+
+      <BetaInvitations />
+      <section className="space-y-2 rounded-card border border-border p-4">
+        <h2 className="font-serif text-lg font-semibold">Solicitudes de baja</h2>
+        {erasures.error ? <p role="alert">No se pudo consultar la lista de bajas.</p> :
+          erasures.data?.length ? erasures.data.map(row => (
+            <p className="break-all" key={row.account_id}>
+              {new Date(row.requested_at).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })} · {row.account_id}
+            </p>
+          )) : <p>No hay bajas pendientes.</p>}
+      </section>
 
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">

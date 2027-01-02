@@ -1,3 +1,4 @@
+import { withBetaFixtures } from './beta-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -6,7 +7,7 @@ import { promisify } from 'node:util';
 export async function verifyExperienceConcurrency(projectId) {
   assert.match(projectId, /^biblioshare-local-[a-f0-9]{8}$/);
   const run = promisify(execFile);
-  const sql = async (query) => (await run('docker', ['exec', `supabase_db_${projectId}`, 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At', '-c', query])).stdout.trim();
+  const sql = async (query) => (await run('docker', ['exec', `supabase_db_${projectId}`, 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At', '-c', withBetaFixtures(query)])).stdout.trim();
   const owner = randomUUID();
   let root;
   try {

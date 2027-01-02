@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
+import { test as memberTest } from "./support/member-test";
 
 const EMAIL = process.env.TEST_USER_EMAIL!;
 const PASSWORD = process.env.TEST_USER_PASSWORD!;
@@ -45,7 +46,7 @@ test.describe("búsqueda e hidratación de libros", () => {
   test.skip(!EMAIL || !PASSWORD, "TEST_USER_* no configurado");
   test.setTimeout(90_000);
 
-  test("la búsqueda devuelve obras, no ediciones repetidas", async ({
+  memberTest("la búsqueda devuelve obras, no ediciones repetidas", async ({
     page,
   }) => {
     await page.goto("/buscar?type=book&q=dune");
@@ -252,7 +253,7 @@ test.describe("búsqueda e hidratación de libros", () => {
       .not.toBeNull();
   });
 
-  test("el ISBN es un lookup y cae en la obra correcta", async ({ page }) => {
+  memberTest("el ISBN es un lookup y cae en la obra correcta", async ({ page }) => {
     await page.goto("/buscar?type=book&q=9780451524935");
 
     await expect(

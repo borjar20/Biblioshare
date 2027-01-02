@@ -1,3 +1,4 @@
+import { withBetaFixtures } from './beta-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -21,12 +22,13 @@ assert.match(stamp.projectId, /^biblioshare-local-[a-f0-9]{8}$/);
 const clubOptions = clubRoundsOptions(stamp.projectId);
 console.log('PASS: club-rounds', await verifyClubRounds(stamp.projectId, clubOptions));
 function sql(query) {
-  return execFileSync('docker', ['exec', '-i', local.container, 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'], { input: query, encoding: 'utf8' }).trim();
+  return execFileSync('docker', ['exec', '-i', local.container, 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'], { input: withBetaFixtures(query), encoding: 'utf8' }).trim();
 }
 const versions = sql('select version from supabase_migrations.schema_migrations order by version;').split('\n').map((v) => v.trim());
 assert.equal(stamp.migrations.length, loadPlan().length);
 assert.deepEqual(versions, stamp.migrations.map((migration) => migration.version));
 sql(readFileSync(join(repoRoot, 'scripts/db/verify.sql'), 'utf8'));
+sql(readFileSync(join(repoRoot, 'supabase/tests/beta_privacy_access.sql'), 'utf8'));
 sql(readFileSync(join(repoRoot, 'scripts/db/verify-celebrations.sql'), 'utf8'));
 sql(readFileSync(join(repoRoot, 'supabase/tests/notification_type_mentioned.sql'), 'utf8'));
 sql(readFileSync(join(repoRoot, 'supabase/tests/hydrate_screen_permissions.sql'), 'utf8'));

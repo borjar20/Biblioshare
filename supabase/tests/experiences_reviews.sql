@@ -435,7 +435,7 @@ do $$ begin
   if (select share_with_profile from public.experience_moment_reviews where id=(select id from xr where k='review')) then raise exception 'FAIL invitee setup review'; end if;
 end $$;
 rollback to savepoint privacy_invited;
--- (b) Anonymous readers see only a shared review (share_with_profile + share_identity) in a profile memory.
+-- (b) Solo una cuenta de la beta ve la reseña compartida y su nota.
 savepoint privacy_anon;
 set local role authenticated;
 select set_config('request.jwt.claim.sub',(select id::text from xr where k='member'),true);
@@ -453,10 +453,19 @@ select set_config('request.jwt.claim.sub','',true);
 set local role anon;
 do $$ declare s record; begin
   if auth.uid() is not null then raise exception 'FAIL anon has a uid'; end if;
-  if not exists(select 1 from public.experience_moment_reviews where id=(select id from xr where k='review')) then raise exception 'FAIL anon reads shared review'; end if;
+  if exists(select 1 from public.experience_moment_reviews where id=(select id from xr where k='review')) then raise exception 'FAIL anon reads shared review'; end if;
   if exists(select 1 from public.experience_moment_reviews where id=(select id from xr where k='ownreview')) then raise exception 'FAIL anon reads non-shared review'; end if;
   select * into s from public.get_experience_rating_summaries(array[(select id from xr where k='root')]) where moment_id is null;
-  if s.rating_count is distinct from 1 or s.avg_rating is distinct from 8.0 then raise exception 'FAIL anon summary %',s; end if;
+  if coalesce(s.rating_count,0) <> 0 or s.avg_rating is not null then raise exception 'FAIL anon summary %',s; end if;
+end $$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub',(select id::text from xr where k='outsider'),true);
+do $$ declare s record; begin
+  if not exists(select 1 from public.experience_moment_reviews where id=(select id from xr where k='review')) then raise exception 'FAIL beta shared review'; end if;
+  if exists(select 1 from public.experience_moment_reviews where id=(select id from xr where k='ownreview')) then raise exception 'FAIL beta private review'; end if;
+  select * into s from public.get_experience_rating_summaries(array[(select id from xr where k='root')]) where moment_id is null;
+  if s.rating_count is distinct from 1 or s.avg_rating is distinct from 8.0 then raise exception 'FAIL beta summary %',s; end if;
 end $$;
 rollback to savepoint privacy_anon;
 -- (c) Removing a participant removes their reviews and their published post.

@@ -37,8 +37,8 @@ update xps set id=(select id from public.interaction_targets where kind='comment
 reset role;
 insert into public.notifications(id,user_id,actor_id,type,target_type,target_id,interaction_target_id) select (select id from xps where k='notification'),(select id from xps where k='visitor'),(select id from xps where k='member'),'comment_liked','comment',(select id from xps where k='comment'),(select id from xps where k='comment_target');
 insert into public.experience_photos(id,experience_id,author_id,storage_path,mime_type,status) select id,(select id from xps where k='root'),(select id from xps where k='owner'),(select id::text from xps where k='root')||'/'||(select id::text from xps where k='owner')||'/'||id||'.png','image/png',case when k='photo' then 'ready' else 'pending' end from xps where k in ('photo','pending');
-set local role anon;
-select set_config('request.jwt.claim.sub','',true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub',(select id::text from xps where k='visitor'),true);
 do $$ begin
   if not public.can_view_target('post',(select id from xps where k='post')) or not public.can_view_interaction_target((select id from xps where k='target')) then raise exception 'FAIL public targets'; end if;
   if exists(select 1 from public.get_profile_experiences((select id from xps where k='member'))) then raise exception 'FAIL identity consent'; end if;
@@ -53,8 +53,8 @@ end $$;
 select set_config('request.jwt.claim.sub',(select id::text from xps where k='owner'),true);
 select public.experience_update((select id from xps where k='root'),(select revision from public.experiences where id=(select id from xps where k='root')),'{"title":"[TEST] social","state":"lived","shape":"single","audience":"private"}');
 reset role;
-set local role anon;
-select set_config('request.jwt.claim.sub','',true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub',(select id::text from xps where k='visitor'),true);
 do $$ begin
   if exists(select 1 from public.posts where id=(select id from xps where k='post')) or public.can_view_interaction_target((select id from xps where k='target')) then raise exception 'FAIL private descendants'; end if;
   if public.can_view_interaction_target((select id from xps where k='comment_target')) then raise exception 'FAIL private comment target'; end if;

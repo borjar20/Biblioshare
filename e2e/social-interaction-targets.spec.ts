@@ -1,3 +1,4 @@
+import { betaMetadata } from "./support/beta";
 import {
   expect,
   test,
@@ -63,7 +64,7 @@ async function createUser(
   const email = `${username}@example.com`;
   const auth = await request.post(`${SUPABASE_URL}/auth/v1/admin/users`, {
     headers: adminHeaders(true),
-    data: { email, password: PASSWORD, email_confirm: true },
+    data: { email, password: PASSWORD, email_confirm: true, user_metadata: await betaMetadata(email) },
   });
   expect(auth.ok(), await auth.text()).toBe(true);
   const user = (await auth.json()) as { id: string };

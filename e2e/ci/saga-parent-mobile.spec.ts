@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { randomUUID } from "node:crypto";
 import { appendFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -85,7 +86,7 @@ test.beforeAll(async ({}, info) => {
   await writeFile(info.outputPath("cleanup-before.json"), JSON.stringify({ marker, actorId, actor, ...sagas }, null, 2));
   expect(sagas.failures).toEqual([]);
   const created = await database.auth.admin.createUser({
-    id: actorId, ...credentials, email_confirm: true, user_metadata: { qa_marker: marker },
+    id: actorId, ...credentials, email_confirm: true, user_metadata: { ...await betaMetadata(credentials.email), qa_marker: marker },
   });
   if (created.error) throw created.error;
   expect(created.data.user?.id).toBe(actorId);

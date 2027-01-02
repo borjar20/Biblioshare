@@ -32,8 +32,8 @@ do $$ begin
   perform public.experience_update((select id from xph where k='root'),(select revision from public.experiences where id=(select id from xph where k='root')),'{"title":"[TEST] photos","state":"planned","shape":"single","audience":"profile"}');
 end $$;
 reset role;
-set local role anon;
-select set_config('request.jwt.claim.sub','',true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub',(select id::text from xph where k='outsider'),true);
 do $$ begin
   if exists(select 1 from public.experience_photos where experience_id=(select id from xph where k='root')) then raise exception 'FAIL raw metadata exposed'; end if;
   if public.experience_can_read_photo((select id from xph where k='photo')) or jsonb_array_length(public.get_experience_visible_photos((select id from xph where k='root')))<>0 then raise exception 'FAIL image without consent'; end if;
@@ -43,8 +43,8 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub',(select id::text from xph where k='member'),true);
 select public.experience_set_photo_sharing((select id from xph where k='photo'),true);
 reset role;
-set local role anon;
-select set_config('request.jwt.claim.sub','',true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub',(select id::text from xph where k='outsider'),true);
 do $$ declare projection jsonb; begin
   projection:=public.get_experience_visible_photos((select id from xph where k='root'));
   if not public.experience_can_read_photo((select id from xph where k='photo')) or jsonb_array_length(projection)<>1 then raise exception 'FAIL published image'; end if;

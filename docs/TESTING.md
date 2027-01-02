@@ -84,6 +84,20 @@ Creada y verificada el 2026-09-06 por petición de José Ángel:
 - Deja `devtest.is_public = true` al terminar (es su estado por defecto);
   si una prueba lo cambia a privado, reviértelo antes de acabar.
 
+### La app está cerrada: cómo entra un e2e (#1658)
+
+Sin sesión, el proxy manda a `/login` cualquier pantalla, también BiblioPlay y las fichas.
+`page.goto("/partidas")` con el `test` de `@playwright/test` ya no llega.
+
+- **Solo hace falta estar dentro:** importa `test` y `expect` de `e2e/support/member-test.ts`.
+  Cada prueba arranca con una cuenta invitada propia y con la bienvenida hecha, que se borra al
+  acabar. Si en el mismo fichero conviven pruebas con login explícito, impórtalo como `memberTest`.
+- **Creas tú la cuenta:** pasa `user_metadata: await betaMetadata(email)` (`e2e/support/beta.ts`).
+  Sin invitación, Auth rechaza el alta también en la base local de CI.
+- **Un contexto extra sin sesión** dentro de una prueba con `member-test` necesita
+  `storageState: { cookies: [], origins: [] }`: `browser.newContext()` hereda la sesión.
+- **IndexedDB de BiblioPlay:** la clave lleva el uid, no `anon`. Usa `playIdentity(page)`.
+
 ### Un e2e que escribe limpia por REST, ANTES y DESPUÉS, nunca por la UI
 
 Convención obligatoria para los specs de `e2e/` (issues #180, #182, #215, #228):

@@ -1,17 +1,19 @@
 "use server";
 
+import { declaration, inviteCode, POLICY_VERSION } from "@/lib/legal/policy";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import {
   USERNAME_PATTERN,
-  isUsernameAvailable,
   normalizeUsername,
 } from "@/lib/profile/username";
 import { safeNext } from "@/lib/auth/safe-next";
 
 export type AuthActionState = {
   error?:
+    | "declaration"
+    | "invitation"
     | "invalidCredentials"
     | "emailInUse"
     | "weakPassword"
@@ -52,6 +54,7 @@ export async function signup(
 ): Promise<AuthActionState> {
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
+  if (!declaration(formData)) return { error: "declaration" };
   const username = normalizeUsername(String(formData.get("username") ?? ""));
 
   if (!USERNAME_PATTERN.test(username)) {
@@ -60,14 +63,19 @@ export async function signup(
 
   const supabase = await createClient();
 
-  if (!(await isUsernameAvailable(supabase, username))) {
-    return { error: "usernameTaken" };
-  }
+  const code = inviteCode(formData);
+  if (!code) return { error: "invitation" };
+  const invitation = await supabase.rpc("check_beta_signup", {
+    p_email: email.trim(), p_code: code, p_username: username,
+  });
+  if (invitation.error) return { error: "generic" };
+  if (invitation.data === "taken") return { error: "usernameTaken" };
+  if (invitation.data !== "valid") return { error: "invitation" };
 
   const { data, error } = await supabase.auth.signUp({
-    email,
+    email: email.trim(),
     password,
-    options: { data: { username } },
+    options: { data: { username, invitation: code, adult: true, terms_version: POLICY_VERSION } },
   });
 
   if (error) {

@@ -1,3 +1,4 @@
+import { withBetaFixtures } from './beta-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -21,7 +22,7 @@ function quote(value) {
 async function sql(query) {
   return (await run('docker', [
     'exec', `supabase_db_${projectId}`, 'psql', '-U', 'postgres', '-d', 'postgres',
-    '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose', '-At', '-c', query,
+    '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose', '-At', '-c', withBetaFixtures(query),
   ], { encoding: 'utf8', timeout: 15_000, windowsHide: true })).stdout.trim();
 }
 

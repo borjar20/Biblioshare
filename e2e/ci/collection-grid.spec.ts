@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test as base, type Locator, type TestInfo } from "@playwright/test";
@@ -54,7 +55,7 @@ const test = base.extend<{ fixture: { password: string; names: string[] } }>({
       await cleanup(info, "before");
       const password = `Qa662746!${randomUUID()}`;
       checked(await database.auth.admin.createUser({
-        id: actorId, email, password, email_confirm: true, user_metadata: { qa_marker: marker },
+        id: actorId, email, password, email_confirm: true, user_metadata: { ...await betaMetadata(email), qa_marker: marker },
       }));
       checked(await database.from("profiles").upsert({
         user_id: actorId, username, onboarded_at: new Date().toISOString(), interests: ["book"],

@@ -145,9 +145,13 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   execute 'set local role anon';
-  if exists (select 1 from public.pass_reviews where id in (v_owner_pass, v_member_pass, v_solo_pass)) then
-    raise exception 'FAIL: anon received a private review through pass_reviews';
-  end if;
+  -- La beta retira al anónimo también el permiso sobre la vista.
+  denied := false;
+  begin
+    perform 1 from public.pass_reviews where id in (v_owner_pass, v_member_pass, v_solo_pass);
+  exception when insufficient_privilege then denied := true;
+  end;
+  if not denied then raise exception 'FAIL: anon pass_reviews SELECT did not raise 42501'; end if;
   denied := false;
   begin
     perform review from public.passes where id = v_owner_pass;

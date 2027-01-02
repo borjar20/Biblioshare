@@ -46,8 +46,13 @@ beforeEach(() => {
 });
 
 describe("maybeAutopostWatchedDay", () => {
-  it("primer episodio del día y sin preferencias: publica colgado del primero", async () => {
-    await maybeAutopostWatchedDay(makeClient({ prefs: null, watchIds: ["w1", "w2"], existingPost: false }), input);
+  it("sin preferencias no publica", async () => {
+    await maybeAutopostWatchedDay(makeClient({ prefs: null, watchIds: ["w1"], existingPost: false }), input);
+    expect(mocks.createPost).not.toHaveBeenCalled();
+  });
+
+  it("con permiso publica el primer episodio", async () => {
+    await maybeAutopostWatchedDay(makeClient({ prefs: { autopost_watched: true }, watchIds: ["w1", "w2"], existingPost: false }), input);
     expect(mocks.createPost).toHaveBeenCalledWith({
       kind: "watched",
       anchorType: "series",
@@ -58,7 +63,7 @@ describe("maybeAutopostWatchedDay", () => {
   });
 
   it("ya hay post ese día: no publica otro", async () => {
-    await maybeAutopostWatchedDay(makeClient({ prefs: null, watchIds: ["w1", "w2"], existingPost: true }), input);
+    await maybeAutopostWatchedDay(makeClient({ prefs: { autopost_watched: true }, watchIds: ["w1", "w2"], existingPost: true }), input);
     expect(mocks.createPost).not.toHaveBeenCalled();
   });
 
@@ -71,7 +76,7 @@ describe("maybeAutopostWatchedDay", () => {
   });
 
   it("sin episodios ese día (desmarcado entre medias): no publica", async () => {
-    await maybeAutopostWatchedDay(makeClient({ prefs: null, watchIds: [], existingPost: false }), input);
+    await maybeAutopostWatchedDay(makeClient({ prefs: { autopost_watched: true }, watchIds: [], existingPost: false }), input);
     expect(mocks.createPost).not.toHaveBeenCalled();
   });
 
@@ -79,7 +84,7 @@ describe("maybeAutopostWatchedDay", () => {
     mocks.createPost.mockRejectedValue(new Error("boom"));
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     await expect(
-      maybeAutopostWatchedDay(makeClient({ prefs: null, watchIds: ["w1"], existingPost: false }), input),
+      maybeAutopostWatchedDay(makeClient({ prefs: { autopost_watched: true }, watchIds: ["w1"], existingPost: false }), input),
     ).resolves.toBeUndefined();
     spy.mockRestore();
   });

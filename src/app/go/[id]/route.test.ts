@@ -6,8 +6,8 @@ const select = vi.fn(() => ({ eq }));
 const from = vi.fn(() => ({ select }));
 
 vi.mock("@/lib/supabase/server", () => ({
-  createPublicClient: vi.fn(() => ({ from })),
-  createClient: vi.fn(),
+  createPublicClient: vi.fn(),
+  createClient: vi.fn(async () => ({ from })),
 }));
 
 import { createClient, createPublicClient } from "@/lib/supabase/server";
@@ -60,11 +60,11 @@ describe("GET /go/[id]", () => {
     expect((await call(ID.toUpperCase())).status).toBe(307);
   });
 
-  it("usa el cliente sin sesión, nunca el de la petición (regla #437)", async () => {
+  it("resuelve la identidad con la sesión de la beta", async () => {
     maybeSingle.mockResolvedValue({ data: { username: "marta" }, error: null });
     await call(ID);
-    expect(createPublicClient).toHaveBeenCalledTimes(1);
-    expect(createClient).not.toHaveBeenCalled();
+    expect(createClient).toHaveBeenCalledTimes(1);
+    expect(createPublicClient).not.toHaveBeenCalled();
   });
 
   it("propaga el error de la consulta", async () => {

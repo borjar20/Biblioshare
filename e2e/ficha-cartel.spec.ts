@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
+import { test as memberTest } from "./support/member-test";
 
 const EMAIL = process.env.TEST_USER_EMAIL!;
 const PASSWORD = process.env.TEST_USER_PASSWORD!;
@@ -77,7 +78,7 @@ for (const c of cases) {
     ["escritorio", { width: 1440, height: 900 }],
   ] as const) {
     for (const scheme of ["light", "dark"] as const) {
-      test(`${c.name} · ${label} · ${scheme}`, async ({ page }) => {
+      memberTest(`${c.name} · ${label} · ${scheme}`, async ({ page }) => {
         const id = await needId(c.name, c.table, c.query);
         await page.setViewportSize(viewport);
         await page.emulateMedia({ colorScheme: scheme });
@@ -102,7 +103,7 @@ for (const c of cases) {
   }
 }
 
-test("el modo oscuro del sistema pinta el ámbito de la obra oscuro y el claro, claro", async ({ page }) => {
+memberTest("el modo oscuro del sistema pinta el ámbito de la obra oscuro y el claro, claro", async ({ page }) => {
   const id = await needId("película con TMDB", "movies", MOVIE_TMDB);
   const background = async () =>
     page.getByTestId("work-scope").evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -147,7 +148,7 @@ const coloured = [
 ] as const;
 
 for (const c of coloured) {
-  test(`el tono sale de la portada real · ${c.name}`, async ({ page }) => {
+  memberTest(`el tono sale de la portada real · ${c.name}`, async ({ page }) => {
     test.setTimeout(60_000);
     const id = await needId(c.name, c.table, c.query);
     await expect
@@ -169,13 +170,13 @@ for (const c of coloured) {
   });
 }
 
-test("el enlace antiguo a Comunidad desplaza hasta su sección", async ({ page }) => {
+memberTest("el enlace antiguo a Comunidad desplaza hasta su sección", async ({ page }) => {
   const id = await needId("película con TMDB", "movies", MOVIE_TMDB);
   await page.goto(`/pelicula/${id}?tab=community`);
   await expect(page.locator("#detail-community")).toBeInViewport();
 });
 
-test("en escritorio la columna de cartel se queda fija al hacer scroll", async ({ page }) => {
+memberTest("en escritorio la columna de cartel se queda fija al hacer scroll", async ({ page }) => {
   const id = await needId("película con TMDB", "movies", MOVIE_TMDB);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/pelicula/${id}`);
@@ -194,7 +195,7 @@ test("en escritorio la columna de cartel se queda fija al hacer scroll", async (
 // La columna de cartel empieza en lg. Debe ser una columna a toda altura y no la
 // franja superior del móvil, y quedarse fija al bajar.
 for (const width of [1024, 1100] as const) {
-  test(`a ${width} px el cartel es una columna fija y entera`, async ({ page }) => {
+  memberTest(`a ${width} px el cartel es una columna fija y entera`, async ({ page }) => {
     const id = await needId("película con TMDB", "movies", MOVIE_TMDB);
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`/pelicula/${id}`);
@@ -226,7 +227,7 @@ for (const width of [1024, 1100] as const) {
   });
 }
 
-test("a 1023 px el cartel sigue a toda la anchura", async ({ page }) => {
+memberTest("a 1023 px el cartel sigue a toda la anchura", async ({ page }) => {
   const id = await needId("película con TMDB", "movies", MOVIE_TMDB);
   await page.setViewportSize({ width: 1023, height: 800 });
   await page.goto(`/pelicula/${id}`);
@@ -245,7 +246,7 @@ for (const c of cases) {
   ["escritorio", { width: 1440, height: 900 }],
  ] as const) {
   for (const scheme of ["light", "dark"] as const) {
-  test(`contraste AA · ${c.name} · ${label} · ${scheme}`, async ({ page }) => {
+  memberTest(`contraste AA · ${c.name} · ${label} · ${scheme}`, async ({ page }) => {
     const id = await needId(c.name, c.table, c.query);
     const desktop = viewport.width >= 1280;
     await page.setViewportSize(viewport);
@@ -317,7 +318,7 @@ for (const c of cases) {
 
   // El título nunca va sobre la foto: en móvil la cabecera monta sobre el degradado del
   // cartel, casi opaco desde el 55 % de su alto. Es lo que sustituye al contraste medido.
-  test(`el título no se monta sobre la foto · ${c.name} · móvil`, async ({ page }) => {
+  memberTest(`el título no se monta sobre la foto · ${c.name} · móvil`, async ({ page }) => {
     const id = await needId(c.name, c.table, c.query);
     await page.setViewportSize({ width: 412, height: 915 });
     await page.goto(`${c.path}${id}`);

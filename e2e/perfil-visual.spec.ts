@@ -1,3 +1,4 @@
+import { betaMetadata } from "./support/beta";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
 
@@ -16,7 +17,7 @@ const admin = (json = false) => ({
 async function createUser(request: APIRequestContext, username: string, isPublic: boolean) {
   const auth = await request.post(`${SUPABASE_URL}/auth/v1/admin/users`, {
     headers: admin(),
-    data: { email: `${username}@example.com`, password: "TestPassword123!", email_confirm: true },
+    data: { email: `${username}@example.com`, password: "TestPassword123!", email_confirm: true, user_metadata: await betaMetadata(`${username}@example.com`) },
   });
   expect(auth.ok()).toBe(true);
   const user = await auth.json();
@@ -134,12 +135,11 @@ test.describe("perfil visual", () => {
     }
   });
 
-  test("sin sesión, un perfil público se ve y no hay scroll horizontal a 390 px", async ({ browser }) => {
+  test("sin sesión, el perfil pide entrar y no hay scroll horizontal a 390 px", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto(`/u/${USERNAME}`);
-    await expect(page.getByTestId("profile-hero")).toBeVisible();
-    await waitForProfileSettled(page, false);
+    await expect(page).toHaveURL((url) => url.pathname === "/login" && url.searchParams.get("next") === `/u/${USERNAME}`);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await context.close();

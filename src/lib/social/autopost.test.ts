@@ -6,7 +6,7 @@ vi.mock("./post-actions", () => ({ createPost: mocks.createPost }));
 import { maybeAutopostMilestone } from "./autopost";
 
 // Doble mínimo: `maybeAutopostMilestone` solo lee post_preferences. `prefs` es
-// la fila devuelta; `null` = sin fila => defaults de columna (finished ON, resto
+// la fila devuelta; `null` = sin fila => defaults de columna (todo
 // OFF).
 function makeClient(prefs: Record<string, boolean> | null) {
   return {
@@ -65,8 +65,13 @@ describe("maybeAutopostMilestone", () => {
     });
   });
 
-  it("completed cerrado sin fila de prefs (default finished ON) => publica finished", async () => {
+  it("sin preferencias no publica al terminar", async () => {
     await maybeAutopostMilestone(makeClient(null), { ...base, to: "completed", closed: true });
+    expect(mocks.createPost).not.toHaveBeenCalled();
+  });
+
+  it("con permiso publica finished", async () => {
+    await maybeAutopostMilestone(makeClient({ autopost_finished: true }), { ...base, to: "completed", closed: true });
     expect(mocks.createPost).toHaveBeenCalledWith({
       kind: "finished",
       anchorType: "book",
@@ -84,7 +89,7 @@ describe("maybeAutopostMilestone", () => {
   it("best-effort: si createPost lanza, no propaga", async () => {
     mocks.createPost.mockRejectedValue(new Error("boom"));
     await expect(
-      maybeAutopostMilestone(makeClient(null), { ...base, to: "completed", closed: true }),
+      maybeAutopostMilestone(makeClient({ autopost_finished: true }), { ...base, to: "completed", closed: true }),
     ).resolves.toBeUndefined();
   });
 });
