@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/member-test";
 
 // Acompañante «Aleatorio» (spec randomizer). Anónimo: sin red de Supabase que
 // montar — la identidad solo aísla la clave de IDB. Viewport móvil como el

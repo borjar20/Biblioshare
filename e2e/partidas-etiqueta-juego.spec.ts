@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { test, expect } from "./support/member-test";
 
 // Etiqueta de juego en puntuación (#931, spec §2-§6, Task 5). La etiqueta viaja
 // en el LOG (gameName en setup + evento game_labeled) hasta el resumen, el

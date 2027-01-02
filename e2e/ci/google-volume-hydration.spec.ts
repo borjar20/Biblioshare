@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
@@ -169,7 +170,7 @@ async function ownCase(page: Page, info: TestInfo, owned: Fixture, run: (context
     await snapshot(info, "cleanup-before", { actorId, auth404: true, books: 0, tables: before, privateRows: privateBefore });
     registerFixture(owned);
     attemptedActor = true;
-    const created = await database.auth.admin.createUser({ id: actorId, ...credentials, email_confirm: true, user_metadata: { qa_marker: marker } });
+    const created = await database.auth.admin.createUser({ id: actorId, ...credentials, email_confirm: true, user_metadata: { ...await betaMetadata(credentials.email), qa_marker: marker } });
     if (created.error) throw created.error;
     expect(created.data.user?.id).toBe(actorId);
     check(await database.from("profiles").upsert({ user_id: actorId,

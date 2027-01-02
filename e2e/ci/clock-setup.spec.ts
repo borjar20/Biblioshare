@@ -1,6 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/member-test";
 
-// #995: interfaz anónima real. Cada contexto tiene su propia IDB; sin semillas,
+// #995: interfaz real. Cada contexto tiene su propia cuenta e IDB; sin semillas,
 // cuentas, proveedores simulados ni escrituras en Supabase.
 async function openClock(page: Page) {
   const errors: string[] = [];

@@ -1,3 +1,4 @@
+import { betaMetadata } from "./beta";
 import { expect, type Page } from "@playwright/test";
 import { submitLogin } from "./visible-form";
 
@@ -60,7 +61,7 @@ export async function cleanupModeration(adminToken?: string) {
 export async function createUser(role: "admin" | "owner"): Promise<ModerationUser> {
   const email = `${namespace}${role}@example.com`;
   const password = `Qa-${crypto.randomUUID()}!`;
-  const response = await write("auth/v1/admin/users", "POST", { email, password, email_confirm: true });
+  const response = await write("auth/v1/admin/users", "POST", { email, password, email_confirm: true, user_metadata: await betaMetadata(email) });
   const { id } = await response.json();
   await write("rest/v1/profiles", "POST", { user_id: id, username: `${namespace}${role}`, role: role === "admin" ? "admin" : "user", is_public: true, onboarded_at: new Date().toISOString() });
   const session = await write("auth/v1/token?grant_type=password", "POST", { email, password });

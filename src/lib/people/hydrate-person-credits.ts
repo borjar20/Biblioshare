@@ -110,9 +110,9 @@ export async function hydratePersonCredits(
 
     const idsByExternal = await findOrCreateCatalogItemsBulk(supabase, searchResults);
 
-    // El anónimo no pudo escribir catálogo (42501): sin ids no hay créditos que
-    // insertar ni marca que poner. La ficha se pinta igual desde lo que ya
-    // hubiera en BD; persistirá el primer visitante con sesión.
+    // El lote no devolvió ids (p. ej. 42501 por sesión caducada; el anónimo ni
+    // llega aquí, ver getPersonProfile): sin ids no hay créditos que insertar ni
+    // marca que poner. La ficha se pinta igual desde lo que ya hubiera en BD.
     if (idsByExternal.size === 0) return;
 
     const rows = pending

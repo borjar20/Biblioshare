@@ -687,7 +687,9 @@ export async function getPersonDetails(
     const en = await tmdbGet<{ biography?: string }>(
       `/person/${tmdbId}?language=en-US`
     );
-    bio = en?.biography?.trim() || null;
+    // Fallo ≠ «no hay biografía»: quien llama guarda esa respuesta para siempre.
+    if (!en) return null;
+    bio = en.biography?.trim() || null;
   }
 
   return {

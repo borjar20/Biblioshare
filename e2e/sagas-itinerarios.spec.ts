@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
+import { test as memberTest } from "./support/member-test";
 
 // E2E de itinerarios de lectura (spec 2026-07-22-sagas-itinerarios-design.md,
 // Task 10). Contra un seed QA dedicado y AISLADO en dev (no comparte nada con
@@ -96,7 +97,7 @@ test.describe("itinerarios de lectura", () => {
   // Mudado al atlas (Task 11 del atlas): el selector de rutas de «Cómo leerla» es ahora la hoja
   // del chip de itinerario. Elegir una ruta cambia los datos (?ruta=) y la elegida enseña su
   // resumen y su contador.
-  test("la hoja lista las rutas y la elegida muestra su resumen y su contador", async ({ page }) => {
+  memberTest("la hoja lista las rutas y la elegida muestra su resumen y su contador", async ({ page }) => {
     await page.goto(`/saga/${UNIVERSO_ID}/mapa`);
     const hoja = await openItineraries(page);
 
@@ -153,7 +154,7 @@ test.describe("itinerarios de lectura", () => {
   // «Adoptar una ruta hace que la ficha abra por ella» se mudó a sagas-atlas.spec.ts (test 6),
   // que adopta desde la hoja del atlas y además deja limpia `saga_route_choices` al acabar.
 
-  test("los enlaces viejos con ?orden=publicacion acaban en la lente Publicación", async ({ page }) => {
+  memberTest("los enlaces viejos con ?orden=publicacion acaban en la lente Publicación", async ({ page }) => {
     await page.goto(`/saga/${UNIVERSO_ID}/como-leerla?orden=publicacion`);
 
     // Redirect en streaming (200 + redirect en cliente): se afirma la URL final, no el status.

@@ -1,8 +1,8 @@
-import { expect, test as base, type Locator, type Page } from "@playwright/test";
-import { allEvents, waitForActiveRecord } from "../support/play-db";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test as base } from "../support/member-test";
+import { allEvents, playIdentity, waitForActiveRecord } from "../support/play-db";
 
-// #1006/#1008: cada contexto es anónimo y posee su IndexedDB. Sin actores,
-// semilla remota, imports de producto ni interceptación de API/almacenamiento.
+// #1006/#1008: cada contexto tiene su cuenta y su IndexedDB. Sin semilla remota, imports de producto ni interceptación de API/almacenamiento.
 const test = base.extend<{ browserHealth: void }>({
   browserHealth: [async ({ page }, runTest, testInfo) => {
     const observed = {
@@ -78,19 +78,19 @@ type ResourcesRecord = {
 
 // Sólo lectura, después de que la UI cargada haya creado los stores nativos.
 async function resourcesRecord(page: Page) {
-  return page.evaluate(() => new Promise<ResourcesRecord | null>((resolve, reject) => {
+  return page.evaluate((companionKey) => new Promise<ResourcesRecord | null>((resolve, reject) => {
     const request = indexedDB.open("biblioshare-play");
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result;
       const tx = db.transaction("companion", "readonly");
-      const get = tx.objectStore("companion").get("anon:resources");
+      const get = tx.objectStore("companion").get(companionKey);
       get.onsuccess = () => resolve(get.result ?? null);
       get.onerror = () => reject(get.error);
       tx.oncomplete = () => db.close();
       tx.onabort = () => { db.close(); reject(tx.error); };
     };
-  }));
+  }), `${await playIdentity(page)}:resources`);
 }
 
 async function resourcesPlayers(page: Page, names: string[]) {

@@ -27,6 +27,7 @@ function controlledCaller(denied = false) {
       'node:fs': { readFileSync: (path) => path.endsWith('bootstrap.json')
         ? JSON.stringify({ projectId, migrations: [{ version: '20260101' }] }) : '-- controlled SQL' },
       'node:path': { join, resolve },
+      './beta-fixtures.mjs': { withBetaFixtures: sql => sql },
       './bootstrap.mjs': { repoRoot: root, loadPlan: () => [{ version: '20260101' }] },
       './activate-local-celebrations.mjs': {
         preparedLocalActivation: () => ({ container: 'supabase_db_' + projectId }),

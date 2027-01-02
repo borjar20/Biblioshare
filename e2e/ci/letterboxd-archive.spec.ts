@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { analyzeLetterboxdArchive } from "../../src/lib/import/letterboxd-archive";
@@ -13,7 +14,7 @@ test("ZIP completo: confirmar, cerrar, recuperar por cron, historial, pendientes
   const actorIds: string[] = [];
   const movieId = randomUUID();
   try {
-    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: await betaMetadata(email) });
     expect(error).toBeNull();
     actorIds.push(data.user!.id);
     const profile = await admin.from("profiles").insert({ user_id: data.user!.id, username: `arc_${randomUUID().slice(0, 8)}`, is_public: false, onboarded_at: new Date().toISOString() });
@@ -116,7 +117,7 @@ test("procedencia, actualizaciones, RLS real, cron y deshacer protegido", async 
     for (let i = 0; i < 2; i++) {
       const email = `archive-${randomUUID()}@example.test`;
       const password = `Archive-${randomUUID()}!`;
-      const actor = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+      const actor = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: await betaMetadata(email) });
       expect(actor.error).toBeNull(); ids.push(actor.data.user!.id);
       expect((await admin.from("profiles").insert({ user_id: ids[i], username: `arc_${randomUUID().slice(0, 8)}`, is_public: false, onboarded_at: new Date().toISOString() })).error).toBeNull();
       const client = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });

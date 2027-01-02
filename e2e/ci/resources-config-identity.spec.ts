@@ -1,7 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/member-test";
 
-// #1007: recursos anónimos, con IndexedDB propio del contexto. No crea
-// cuentas ni filas remotas. La identidad de cada definición es su nombre.
+// #1007: cuenta desechable e IndexedDB propios del contexto. No crea más
+// filas remotas. La identidad de cada definición es su nombre.
 test.use({ viewport: { width: 390, height: 844 } });
 
 async function openResources(page: Page) {

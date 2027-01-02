@@ -8478,3 +8478,78 @@ La visibilidad de una experiencia se aplica a la ficha y sus momentos. El diario
 La escritura de la ficha y el diario es atómica. Las fotos y las invitaciones usan las acciones actuales tras guardar. Si alguna falla se conserva la cola pendiente en la pantalla para reintentar sin duplicar la experiencia. El borrador de alta vive en sessionStorage por cuenta y categoría de origen. Se excluyen archivos e invitaciones y se descarta al cancelar o guardar. El recordatorio es una anotación personal sin envío automático.
 
 El mapa muestra posiciones relativas de los lugares con coordenadas de la página filtrada. Solo se abre OpenStreetMap si el usuario sigue el enlace del lugar.
+
+## 2026-12-14 · Revisión de privacidad y edad mínima de 16 años
+
+El titular elige España y UE y revisión previa de las cuentas existentes. La franja
+autodeclarada evita conservar fechas o documentos. No acredita la edad. Al desplegar
+se restablecen perfiles privados y se apagan los cuatro tipos de autopublicación,
+incluso si antes estaban activos. Se conservan seguidores y contenido previo.
+Separamos la aceptación de condiciones de la elección de publicar y recibir avisos.
+La edad queda fuera de profiles y no se autoriza desde metadata modificable.
+
+Las bajas requieren revisión humana por las referencias de clubes y los objetos de Storage.
+La solicitud es idempotente y queda en Administración. La descarga JSON se complementa por
+canal de derechos para archivos y datos fuera de la selección. Se retira Speed Insights
+del layout hasta validar la medición. El manual de operación es un documento interno,
+fuera del repositorio.
+
+## 2026-12-15 · Archivos propios y revisiones de conservación
+
+La copia JSON se complementa con descargas individuales. La lista se filtra por autor con
+la sesión del titular y cada descarga vuelve a evaluar su permiso. Se evita incrustar
+archivos o enlaces firmados en la copia. La retirada de acceso a la obra o conversación
+puede dejar una nota de voz fuera de la descarga y se atiende por el canal de derechos.
+
+El titular aprueba revisar altas sin confirmar y registros técnicos a los 30 días,
+expedientes a los seis meses del cierre y cuentas inactivas a los 24 meses.
+Cada revisión requiere una decisión documentada. No se programan borrados automáticos.
+
+## 2026-12-15 · Beta privada para personas adultas
+
+La decisión de admitir solo adultos invitados sustituye el diseño de franjas del día 14
+antes de desplegarlo. No se piden datos ni confirmaciones nuevas a las cuentas anteriores.
+El correo y el código se comparan por huella y la invitación dura siete días. Una nueva
+invitación al mismo correo invalida la anterior. Administración comparte el código por
+un canal privado y conoce personalmente al destinatario. No se usa verificación documental.
+Los enlaces de perfil por UUID requieren sesión y se resuelven sin caché compartida.
+La media de catálogo conserva el criterio de una última nota por perfil público mediante
+una RPC agregada porque la beta ya no permite leer pases anónimamente.
+
+## 2026-12-15 · Minimización tras el alta de Auth
+
+La prueba con Auth detectó que el proveedor vuelve a guardar datos de alta tras el INSERT.
+Se eliminan también en actualizaciones del usuario y escrituras de identidad de correo.
+Solo se conserva la evidencia de aceptación en private.account_privacy. Las altas de QA
+canjean invitaciones en local o desarrollo sin excepciones en el control de acceso.
+
+## 2026-12-15 · Visibilidad dentro de la beta
+
+El acceso a perfiles públicos requiere sesión también en can_view_profile. Las funciones
+que consultan fotos y experiencias con privilegios propios pasan por esa comprobación.
+La vista de identidades oculta la ficha al destinatario de un bloqueo. En sentido inverso
+conserva la ficha para deshacer un bloqueo unilateral. Desbloquear mantiene las reglas
+del club y no recupera el seguimiento. Los ensayos locales usan una tabla temporal
+para emitir invitaciones de prueba sin modificar los controles de Auth.
+
+## 2027-01-02 — Las visitas anónimas no pagan trabajo de proveedores externos (#1654, #1655, #1656)
+
+Entre el 23 y el 25 de diciembre de 2026 un rastreo de `/persona/*` agotó la CPU del plan gratuito de Vercel y la app quedó pausada. No creció el número de usuarios. Cada visita sin sesión pedía biografía y filmografía completas, y la filmografía se descartaba porque el anónimo no puede dar de alta catálogo.
+
+- La ficha de persona solo consulta a TMDB y Open Library con sesión, el mismo criterio que ya seguían las fichas de película, serie y libro. Cambio de comportamiento asumido: el anónimo deja de completar la biografía, cosa que sí hacía desde #725, y ve lo que haya guardado.
+- «TMDB no tiene biografía» se guarda como `people.bio = ''`. Se prefirió a una columna nueva porque no necesita migración ni grants, y la interfaz ya trataba el texto vacío como ausencia.
+- La app pasa a estar cerrada a quien no tiene cuenta (entrada siguiente), así que `robots.txt` cierra todo el sitio a todos los rastreadores y se elimina el sitemap, que anunciaba 32.478 personas. `robots.txt` no pasa por el proxy. No sustituye a un firewall: quien lo ignore recibe la redirección a `/login`.
+- Las novedades públicas filtran por mercado, tipo y fecha en SQL. La portada leía la tabla entera (3.717 filas, 3,5 MB) para enseñar tres o cuatro obras. No se usa `use cache`: con el filtro la lectura es de unas pocas filas.
+
+## 2027-01-02 — La beta privada también cierra el coste de las visitas (#1658)
+
+La beta con invitación, decidida el 15 de diciembre por privacidad, se publica ahora también para proteger el consumo: sin sesión solo responden el acceso, la información legal, la privacidad de la cuenta, las rutas de API y los recursos estáticos. Lo demás redirige a `/login` en el proxy, sin renderizar.
+
+- Se asume perder los enlaces públicos de perfil y de obra, sus vistas previas y la indexación en buscadores.
+- BiblioPlay también pide cuenta. Sustituye a la decisión 2026-08-29 (3), que dejaba jugar sin registrarse. Las partidas anónimas que queden en un dispositivo se ofrecen para adoptar al entrar, como hasta ahora. Los enlaces NFC de perfil (`/go/<id>`) pasan por `/login` y conservan el destino.
+- Los e2e que navegaban sin sesión usan `e2e/support/member-test.ts`: cada prueba entra con una cuenta invitada propia que se borra al terminar.
+- El orden de despliegue es obligatorio: primero las migraciones y después el código. El proxy trata un error de `my_privacy_status` como cuenta no activa y mandaría a todo el mundo a `/cuenta/privacidad`.
+- Los arreglos de la ficha de persona y de novedades se mantienen aunque el anónimo ya no llegue: son la segunda barrera si la app vuelve a abrirse.
+- `export_my_data` incluye el diario personal de Experiencias, que llegó a `main` después de escribir la descarga y se quedaba fuera.
+- Las acciones del servidor sin sesión no se redirigen en el proxy: cada acción comprueba la sesión y responde «Tu sesión ha caducado». Redirigirlas hacía que la interfaz anunciara falta de conexión.
+- La portada pública sigue en el código (`src/app/(home)/page.tsx`) pero ya no se alcanza, y sus e2e se retiraron. Volver a abrir la app exige reponerlos.

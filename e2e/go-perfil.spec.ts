@@ -1,13 +1,15 @@
-import { test, expect } from "@playwright/test";
+import { expect, test as anonymousTest } from "@playwright/test";
+
+import { test } from "./support/member-test";
 
 const USERNAME = process.env.TEST_USER_USERNAME!;
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
 // /go/<uuid> es el enlace que va grabado en soportes físicos (tarjeta NFC,
-// spec 2026-09-04-enlace-estable-perfil-nfc-design.md). Se prueba SIN sesión a
-// propósito: quien acerca la tarjeta al móvil no tiene por qué estar logueado,
-// y una regresión que lo mandase a /login dejaría la tarjeta muda.
+// spec 2026-09-04-enlace-estable-perfil-nfc-design.md). Con la beta cerrada pide
+// sesión: quien acerca la tarjeta sin haber entrado pasa por /login y conserva
+// el destino.
 
 async function devtestId(): Promise<string> {
   const res = await fetch(
@@ -29,7 +31,13 @@ test.describe("/go/[id] — enlace estable al perfil", () => {
     expect(new URL(res.headers()["location"]).pathname).toBe(`/u/${USERNAME}`);
   });
 
-  test("un visitante anónimo acaba en el perfil, no en /login", async ({ page }) => {
+  anonymousTest("sin sesión pasa por /login y conserva el enlace", async ({ page }) => {
+    const id = await devtestId();
+    await page.goto(`/go/${id}`);
+    await expect(page).toHaveURL((u) => u.pathname === "/login" && u.searchParams.get("next") === `/go/${id}`);
+  });
+
+  test("con sesión acaba en el perfil", async ({ page }) => {
     const id = await devtestId();
     await page.goto(`/go/${id}`);
     await page.waitForURL((u) => u.pathname === `/u/${USERNAME}`);

@@ -1,3 +1,4 @@
+import { betaMetadata } from "./beta";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { submitLogin } from "./visible-form";
 
@@ -74,7 +75,7 @@ export async function experienceActor(name:string,isPublic=false) {
   const actor={email:`${username}@example.invalid`,password:crypto.randomUUID(),username,id:"",name};
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL!,key=process.env.SUPABASE_SERVICE_ROLE_KEY!;
   if(new URL(url).hostname!=="tyvzpuhxfwxrnkcpzxyg.supabase.co") throw new Error("Synthetic actors require dev");
-  const response=await fetch(`${url}/auth/v1/admin/users`,{method:"POST",headers:{apikey:key,Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({email:actor.email,password:actor.password,email_confirm:true})});
+  const response=await fetch(`${url}/auth/v1/admin/users`,{method:"POST",headers:{apikey:key,Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({email:actor.email,password:actor.password,email_confirm: true, user_metadata: await betaMetadata(actor.email)})});
   if(!response.ok) throw new Error(`Synthetic actor creation ${response.status}`);
   actor.id=(await response.json()).id;
   try {

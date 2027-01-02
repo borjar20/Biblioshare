@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
+import { test as memberTest } from "./support/member-test";
 
 const EMAIL = process.env.TEST_USER_EMAIL!;
 const PASSWORD = process.env.TEST_USER_PASSWORD!;
@@ -66,10 +67,10 @@ async function login(page: Page) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// Test 1: ficha de universo, sin sesión — jerarquía visible, sin CTAs de
-// usuario, y el ítem de doble membresía no duplicado en la grid.
+// Test 1: ficha de universo para una cuenta recién llegada — jerarquía visible,
+// progreso a cero, y el ítem de doble membresía no duplicado en la grid.
 // ─────────────────────────────────────────────────────────────────────────
-test("ficha de universo sin sesión: jerarquía, sin seguir/progreso, sin duplicados", async ({
+memberTest("ficha de universo sin pases: jerarquía, progreso a cero y sin duplicados", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -92,14 +93,10 @@ test("ficha de universo sin sesión: jerarquía, sin seguir/progreso, sin duplic
     page.getByRole("heading", { level: 3, name: "Nexo" }),
   ).toBeVisible();
 
-  // Sin sesión: ni botón de seguir ni barra de progreso del usuario.
-  await expect(
-    page.getByRole("button", { name: /Seguir esta saga|Siguiendo/ }),
-  ).toHaveCount(0);
   // El progreso del lector (antes «Tu progreso» en el hero) es ahora el
-  // contador «N de M» de la balda, que solo se pinta con sesión.
+  // contador «N de M» de la balda: con sesión sale siempre, aquí a cero.
   await expect(page.getByTestId("saga-shelf")).toBeVisible();
-  await expect(page.getByTestId("shelf-count")).toHaveCount(0);
+  await expect(page.getByTestId("shelf-count")).toHaveText(/^0 de \d+/);
 
   // El ítem con doble membresía (Era Uno + directo al Universo) se dedupea a
   // favor de la subsaga: una sola tarjeta (un solo enlace a su ficha) en
@@ -172,7 +169,7 @@ test("ficha de universo con sesión: progreso visible y ciclo de seguir persiste
 // Test 3: jerarquía — la subsaga hoja muestra el chip "Parte de" y navega al
 // universo; al no tener hijas propias, no pinta cabecera de grupo "Nexo".
 // ─────────────────────────────────────────────────────────────────────────
-test("ficha de subsaga: chip «Parte de» navega al universo, sin cabecera Nexo", async ({
+memberTest("ficha de subsaga: chip «Parte de» navega al universo, sin cabecera Nexo", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -207,7 +204,7 @@ test("ficha de subsaga: chip «Parte de» navega al universo, sin cabecera Nexo"
 // Test 4: regresión — la ficha de un miembro (Rayuela, alcanzado desde la
 // propia saga) sigue mostrando su sección/strip de saga.
 // ─────────────────────────────────────────────────────────────────────────
-test("ficha de obra miembro sigue mostrando su sección de saga", async ({
+memberTest("ficha de obra miembro sigue mostrando su sección de saga", async ({
   page,
 }) => {
   test.setTimeout(60_000);

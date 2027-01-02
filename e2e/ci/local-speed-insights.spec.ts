@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/member-test";
 
 test("#1306: el setup hidratado en loopback no solicita Speed Insights", async ({ page }, testInfo) => {
   const observed = {
@@ -7,7 +7,7 @@ test("#1306: el setup hidratado en loopback no solicita Speed Insights", async (
     httpErrors: [] as { status: number; url: string }[],
     requestFailures: [] as {
       url: string; method: string; resourceType: string; isNavigation: boolean;
-      rsc: string | undefined; routerPrefetch: string | undefined;
+      rsc: string | undefined; routerPrefetch: string | undefined; celebrationClaim: boolean;
       failure: { errorText: string } | null;
     }[],
     speedInsightsRequests: [] as string[],
@@ -24,7 +24,10 @@ test("#1306: el setup hidratado en loopback no solicita Speed Insights", async (
     observed.requestFailures.push({
       url: request.url(), method: request.method(), resourceType: request.resourceType(),
       isNavigation: request.isNavigationRequest(), rsc: headers.rsc,
-      routerPrefetch: headers["next-router-prefetch"], failure: request.failure(),
+      routerPrefetch: headers["next-router-prefetch"],
+      celebrationClaim: !!headers["next-action"]
+        && /^\[\{"expectedActorId":"[^"]+","supportedEvents":/.test(request.postData() ?? ""),
+      failure: request.failure(),
     });
   });
   page.on("request", request => {
@@ -57,8 +60,16 @@ test("#1306: el setup hidratado en loopback no solicita Speed Insights", async (
     expect.soft(observed.httpErrors).toEqual([]);
     // Conserva todos los fallos. Solo distingue la firma de un prefetch RSC
     // cancelado; navegación, POST, recursos SDK y fallos sin marcador fallan.
+    //
+    // Única excepción: con sesión, el layout pregunta si hay celebraciones
+    // (`claimNextCelebration`) y Chromium marca a ratos ese POST como abortado
+    // aunque la página haya leído la respuesta 200 entera (medido: 8 de 20, las
+    // 20 completas). Si el resultado se perdiera de verdad, el consumidor lo
+    // escribe en consola y cae la aserción de `consoleErrors`.
     const unclassified = observed.requestFailures.filter(request => {
       const url = new URL(request.url);
+      if (request.failure?.errorText === "net::ERR_ABORTED" && request.method === "POST"
+        && request.celebrationClaim && url.origin === new URL(page.url()).origin) return false;
       return !(request.failure?.errorText === "net::ERR_ABORTED"
         && request.method === "GET" && request.resourceType === "fetch"
         && !request.isNavigation && request.rsc === "1"

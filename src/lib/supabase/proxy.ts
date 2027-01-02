@@ -61,6 +61,28 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
+  // No bloquear derechos, recuperación ni los canales públicos de información.
+  // El estado procede de la BD, nunca de la cookie de bienvenida.
+  if (pathname === "/legal" || pathname === "/cuenta/privacidad" ||
+      pathname === "/api/mis-datos" || RECOVERY_PATHS.includes(pathname)) return response;
+  if (userId && !pathname.startsWith("/api/")) {
+    const { data: status, error: privacyError } = await supabase.rpc("my_privacy_status");
+    if (privacyError || status !== "active") {
+      return redirect("/cuenta/privacidad");
+    }
+  }
+
+  // Una acción del servidor comprueba la sesión por su cuenta y RLS limita lo que
+  // toca. Redirigirla haría que una pantalla abierta con la sesión caducada
+  // enseñase «no hay conexión» en lugar de pedir que se vuelva a entrar.
+  const serverAction = request.method === "POST" && request.headers.has("next-action");
+
+  if (!userId && !serverAction && !AUTH_PATHS.includes(pathname) && !pathname.startsWith("/api/") &&
+      pathname !== "/offline" && !pathname.startsWith("/pet/")) {
+    if (pathname === "/" || pathname === ONBOARDING_PATH) return redirect("/login");
+    return redirect(loginHref(pathname + request.nextUrl.search));
+  }
+
   // Resolve only these detail routes before streaming; page/actions still use RLS.
   const experienceRoute=pathname.match(/^\/experiencia\/([^/]+)(\/editar)?\/?$/);
   if (experienceRoute && ["GET","HEAD"].includes(request.method)) {
@@ -75,17 +97,7 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  if (!userId) {
-    // El layout compartido no conoce la subruta ni sus filtros. Recordamos
-    // aquí el destino exacto; el layout y las RPC conservan la autorización.
-    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-      return redirect(loginHref(pathname + request.nextUrl.search));
-    }
-    if (pathname === ONBOARDING_PATH) {
-      return redirect("/login");
-    }
-    return response;
-  }
+  if (!userId) return response;
 
   // Logged in: figure out whether onboarding (username selection) is done.
   // Fast path: la cookie confirma el onboarding de ESTE usuario → sin consulta.

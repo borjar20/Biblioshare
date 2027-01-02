@@ -1,4 +1,6 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
+import { expect, test } from "../support/member-test";
+import { playIdentity } from "../support/play-db";
 
 // Anónimo, IndexedDB propio de cada contexto; sin actores ni filas remotas.
 test.use({ trace: "off", screenshot: "off" });
@@ -18,7 +20,7 @@ declare global {
 
 /** Observación pasiva; cada resultado y excepción nativos se conserva.
  *  Sólo los casos controlados usan un bloqueo IDB real o close() nativo. */
-function installNativeObserver() {
+function installNativeObserver(companionKey: string) {
   const doc = performance.timeOrigin, events: NativeEvent[] = [], connections = new Set<IDBDatabase>();
   const ids = new WeakMap<IDBTransaction, string>(), pending = new Map<string, unknown>();
   let sequence = 0, transactionSequence = 0, releaseHeld = false, lastBank: string | null = null;
@@ -62,7 +64,7 @@ function installNativeObserver() {
       const request = Reflect.apply(native, this, args) as IDBRequest;
       if (this.transaction.db.name !== "biblioshare-play") return request;
       const key = operation === "put" ? (args[0] as { identity?: string }).identity : args[0];
-      if (this.name !== "companion" || key !== "anon:resources") return request;
+      if (this.name !== "companion" || key !== companionKey) return request;
       const detail = { operation, key, transaction: ids.get(this.transaction) };
       if (operation === "put") send("put-value", { ...detail, record: structuredClone(args[0]) });
       send("request", detail);
@@ -86,7 +88,7 @@ function installNativeObserver() {
         tx.addEventListener("complete", () => { send("controlled-hold-complete", { reads }); db.close(); }, { once: true });
         tx.addEventListener("abort", () => { send("controlled-hold-abort", { error: tx.error?.name }); db.close(); reject(tx.error); }, { once: true });
         const keepPending = () => {
-          const read = Reflect.apply(get, tx.objectStore("companion"), ["anon:resources"]) as IDBRequest;
+          const read = Reflect.apply(get, tx.objectStore("companion"), [companionKey]) as IDBRequest;
           read.onerror = () => reject(read.error);
           read.onsuccess = () => {
             if (++reads === 1) { send("controlled-hold-acquired", { nativeRead: true }); resolve(); }
@@ -112,6 +114,8 @@ function installNativeObserver() {
   send("observer-installed", { nativeResultsUnchanged: true });
 }
 
+const resourcesKey = async (page: Page) => `${await playIdentity(page)}:resources`;
+
 async function observe(page: Page) {
   const events: NativeEvent[] = [], errors: string[] = [];
   page.on("console", message => {
@@ -119,7 +123,7 @@ async function observe(page: Page) {
     if (text.startsWith("__QA1328__")) events.push(JSON.parse(text.slice("__QA1328__".length)) as NativeEvent);
   });
   page.on("pageerror", error => errors.push(error.message));
-  await page.addInitScript(installNativeObserver);
+  await page.addInitScript(installNativeObserver, await resourcesKey(page));
   return { events, errors };
 }
 
@@ -138,18 +142,18 @@ async function configuredFive(page: Page) {
 }
 
 async function readRecord(page: Page) {
-  return page.evaluate(() => new Promise<ResourcesRecord | null>((resolve, reject) => {
+  return page.evaluate((companionKey) => new Promise<ResourcesRecord | null>((resolve, reject) => {
     const request = indexedDB.open("biblioshare-play");
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result, tx = db.transaction("companion", "readonly");
-      const read = tx.objectStore("companion").get("anon:resources");
+      const read = tx.objectStore("companion").get(companionKey);
       let record: ResourcesRecord | null = null;
       read.onsuccess = () => { record = read.result ?? null; };
       tx.oncomplete = () => { db.close(); resolve(record); };
       tx.onabort = () => { db.close(); reject(tx.error); };
     };
-  }));
+  }), await resourcesKey(page));
 }
 
 async function evidence(info: TestInfo, observed: Awaited<ReturnType<typeof observe>>) {
@@ -178,7 +182,7 @@ for (const width of [320, 390, 1280]) {
       await page.reload(); // Adyacente: ninguna lectura, espera ni captura intermedia.
       await expect(page.getByTestId("res-0-Oro")).toHaveText("6");
       const record = await readRecord(page);
-      expect(record).toMatchObject({ identity: "anon:resources", v: 1, base: null, rev: 8 });
+      expect(record).toMatchObject({ identity: await resourcesKey(page), v: 1, base: null, rev: 8 });
       expect(record?.log.at(-1)).toMatchObject({ type: "resource_updated", payload: { name: "Oro", initial: 6, shared: false } });
       expect(record).toEqual(ackBeforeBank(observed.events, "6", value => value.rev === 8));
       await info.attach("restored-resources-record", { body: JSON.stringify(record, null, 2), contentType: "application/json" });

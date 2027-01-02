@@ -1,3 +1,4 @@
+import { betaMetadata } from "./support/beta";
 import { test, expect } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
 
@@ -94,7 +95,7 @@ async function createUser(opts: {
     body: JSON.stringify({
       email: `${opts.username}@example.com`,
       password: "TestPassword123!",
-      email_confirm: true,
+      email_confirm: true, user_metadata: await betaMetadata(`${opts.username}@example.com`),
     }),
   });
   if (!res.ok) throw new Error(`admin/users: ${res.status} — ${await res.text()}`);

@@ -1,3 +1,4 @@
+import { betaMetadata } from "./beta";
 // Scope owns each account as soon as Auth returns its ID, before profile setup.
 // Cleanup uses fetch, independently of Playwright's disposed request context.
 export async function withBattleUsers<T>(
@@ -15,7 +16,7 @@ export async function withBattleUsers<T>(
       const email = `${username}@example.com`;
       const password = "TestPassword123!";
       const auth = await transport(`${url}/auth/v1/admin/users`, {
-        method: "POST", headers, body: JSON.stringify({ email, password, email_confirm: true }),
+        method: "POST", headers, body: JSON.stringify({ email, password, email_confirm: true, user_metadata: await betaMetadata(email, url, serviceKey, transport) }),
       });
       if (!auth.ok) throw new Error(`Create battle user: HTTP ${auth.status}`);
       const user = await auth.json() as { id: string };

@@ -1,3 +1,4 @@
+import { betaMetadata } from "./support/beta";
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
 
@@ -36,7 +37,7 @@ async function crearUsuario(request: APIRequestContext, username: string) {
   const password = "TestPassword123!";
   const res = await request.post(`${SUPABASE_URL}/auth/v1/admin/users`, {
     headers: adminHeaders(),
-    data: { email, password, email_confirm: true },
+    data: { email, password, email_confirm: true, user_metadata: await betaMetadata(email) },
   });
   const user = await res.json();
   await request.post(`${SUPABASE_URL}/rest/v1/profiles`, {

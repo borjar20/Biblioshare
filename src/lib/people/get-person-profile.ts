@@ -40,8 +40,8 @@ const SIZE_COLUMN: Record<ItemType, string> = {
  * un usuario las filas que solo otro podía ver, y NO se vería en desarrollo con
  * una sola cuenta abierta.
  *
- * Hidrata la obra completa de la persona la PRIMERA vez que se abre su ficha
- * (ver hydratePersonCredits). Se llama desde dentro del <Suspense> de la
+ * Hidrata la obra completa de la persona la PRIMERA vez que alguien con sesión
+ * abre su ficha (ver hydratePersonCredits). Se llama desde dentro del <Suspense> de la
  * página, no desde after(): así todo lo que se pinta ya tiene id de catálogo y
  * es enlazable.
  */
@@ -57,9 +57,14 @@ export async function getPersonProfile(
     .maybeSingle();
   if (!row) return null;
 
-  // Ya no recibe el cliente de la petición: desde #725 la escritura de la bio va
-  // con service_role, como el resto del catálogo derivado del proveedor.
-  const enriched = await enrichTmdbBio(row as unknown as PersonRow);
+  // Solo con sesión se pregunta a los proveedores externos, igual que en las
+  // fichas de obra. El anónimo no puede dar de alta la filmografía (42501), así
+  // que cada visita suya la pedía, la procesaba y la tiraba: un rastreo de
+  // /persona/* agotó la CPU del hosting en diciembre de 2026. Ve lo que ya haya
+  // en BD; lo completa el primer visitante con sesión.
+  const enriched = viewerId
+    ? await enrichTmdbBio(row as unknown as PersonRow)
+    : (row as unknown as PersonRow);
 
   const hydratable = {
     id: enriched.id,
@@ -68,7 +73,7 @@ export async function getPersonProfile(
     openlibraryKey: enriched.openlibrary_key,
     creditsHydratedAt: enriched.credits_hydrated_at,
   };
-  if (needsCreditHydration(hydratable)) {
+  if (viewerId && needsCreditHydration(hydratable)) {
     await hydratePersonCredits(supabase, hydratable);
   }
 

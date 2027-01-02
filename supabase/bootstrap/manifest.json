@@ -310,7 +310,12 @@
     "20261012181500_wrap_ups_dispatch_kinds_fix.sql",
     "20261013100000_wrap_ups_payload_v2.sql",
     "20261214120000_home_community.sql",
+    "20261214183000_account_privacy.sql",
+    "20261215100000_strip_beta_metadata.sql",
+    "20261215120000_blocked_identity.sql",
+    "20261215121000_beta_profile_session.sql",
     "20261215160000_experience_journals.sql",
-    "20261215160100_experience_album_index.sql"
+    "20261215160100_experience_album_index.sql",
+    "20270102190000_export_experience_journals.sql"
   ]
 }

@@ -1,3 +1,4 @@
+import { betaMetadata } from "./support/beta";
 import { test, expect, type Request } from "@playwright/test";
 import { formatMonthYear } from "@/lib/clubs/activities/format-date";
 import { submitLogin } from "./support/visible-form";
@@ -272,7 +273,7 @@ test("calendario: un miembro raso no ve el botón de crear evento", async ({
   try {
     const res = await request.post(`${SUPABASE_URL}/auth/v1/admin/users`, {
       headers: adminHeaders(),
-      data: { email, password, email_confirm: true },
+      data: { email, password, email_confirm: true, user_metadata: await betaMetadata(email) },
     });
     userId = (await res.json()).id as string;
     const profileRes = await request.post(`${SUPABASE_URL}/rest/v1/profiles`, {
@@ -369,7 +370,7 @@ test("calendario: un no-miembro recibe 404", async ({ page, request }) => {
   try {
     const res = await request.post(`${SUPABASE_URL}/auth/v1/admin/users`, {
       headers: adminHeaders(),
-      data: { email, password, email_confirm: true },
+      data: { email, password, email_confirm: true, user_metadata: await betaMetadata(email) },
     });
     userId = (await res.json()).id as string;
     const profileRes = await request.post(`${SUPABASE_URL}/rest/v1/profiles`, {

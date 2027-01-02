@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { test, expect } from "./support/member-test";
 import { allEvents, waitForActiveRecord } from "./support/play-db";
 
 // La mesa se juega en móvil: ese es el gate de la fase 1 (#931).

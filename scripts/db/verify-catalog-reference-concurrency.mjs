@@ -1,3 +1,4 @@
+import { withBetaFixtures } from './beta-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -8,7 +9,7 @@ export async function verifyCatalogReferenceConcurrency(projectId) {
   assert.match(projectId, /^biblioshare-local-[a-f0-9]{8}$/);
   const run = promisify(execFile);
   const sql = async (query) => (await run('docker', ['exec', `supabase_db_${projectId}`, 'psql',
-    '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At', '-c', query], { timeout: 15000 })).stdout.trim();
+    '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At', '-c', withBetaFixtures(query)], { timeout: 15000 })).stdout.trim();
   const actor = randomUUID(), book = randomUUID();
   const label = `ref708_${randomUUID().replaceAll('-', '')}`;
   let pending = [];

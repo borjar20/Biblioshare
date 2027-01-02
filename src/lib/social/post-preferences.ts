@@ -1,8 +1,4 @@
-// Preferencias de autopublicación de hitos (Spec 2). Espeja las columnas de
-// post_preferences. Pura y sin dependencias: la leen el writer de hitos
-// (maybeAutopostMilestone, servidor) y la UI de ajustes. Los defaults son los
-// MISMOS que los DEFAULT de columna en 20260845_post_preferences.sql: terminar
-// autopublica, empezar y abandonar no (menos ruido; el usuario los activa).
+// Toda publicación automática requiere activación expresa.
 export type PostPreferences = {
   autopost_started: boolean;
   autopost_finished: boolean;
@@ -13,7 +9,7 @@ export type PostPreferences = {
 
 export const DEFAULT_POST_PREFERENCES: PostPreferences = {
   autopost_started: false,
-  autopost_finished: true,
+  autopost_finished: false,
   autopost_dropped: false,
-  autopost_watched: true,
+  autopost_watched: false,
 };

@@ -18,6 +18,7 @@ export default function AuthLayout({
       <div className="w-full max-w-sm rounded-card border border-border bg-surface p-8 shadow-card">
         <RouteMessages ns={["auth"]}>{children}</RouteMessages>
       </div>
+      <Link href="/legal" className="text-sm underline">Información legal y denuncias</Link>
     </div>
   );
 }

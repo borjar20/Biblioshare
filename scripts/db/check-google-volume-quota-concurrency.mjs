@@ -1,3 +1,4 @@
+import { withBetaFixtures } from './beta-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -24,7 +25,7 @@ export async function verifyGoogleVolumeQuotaConcurrency(projectId) {
 
   async function sql(name, query) {
     const args = ['exec', container, 'psql', '-U', 'postgres', '-d', 'postgres',
-      '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose', '-At', '-c', query];
+      '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose', '-At', '-c', withBetaFixtures(query)];
     try {
       const result = await run('docker', args, { encoding: 'utf8', timeout: 15_000, windowsHide: true });
       evidence.commands.push({ name, query, status: 0, stdout: result.stdout, stderr: result.stderr });

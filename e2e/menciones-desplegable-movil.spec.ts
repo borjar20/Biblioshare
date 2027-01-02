@@ -1,3 +1,4 @@
+import { betaMetadata } from "./support/beta";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, type Locator, type Page, type TestInfo } from "@playwright/test";
@@ -70,8 +71,7 @@ test.describe("El desplegable de @menciones sigue cabiendo sin teclear (#765)", 
     for (const actor of actors) {
       attempted.add(actor.id);
       const created = await database!.auth.admin.createUser({
-        id: actor.id, email: actor.email, password: actor.password, email_confirm: true,
-        user_metadata: { qa_marker: marker },
+        id: actor.id, email: actor.email, password: actor.password, email_confirm: true, user_metadata: { ...await betaMetadata(actor.email), qa_marker: marker },
       });
       if (created.error) throw created.error;
       expect(created.data.user?.id).toBe(actor.id);

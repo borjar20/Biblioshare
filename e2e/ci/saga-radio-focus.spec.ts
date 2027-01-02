@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
@@ -31,7 +32,7 @@ const test = base.extend<{ localAuth: LocalAuth }>({
     let actorId: string | undefined;
     const cleanup = { sagas: -1, profiles: -1, auth404: false };
     try {
-      const actor = await database.auth.admin.createUser({ ...credentials, email_confirm: true });
+      const actor = await database.auth.admin.createUser({ ...credentials, email_confirm: true, user_metadata: await betaMetadata(credentials.email) });
       if (actor.error) throw actor.error;
       if (!actor.data.user) throw new Error("Missing disposable actor");
       actorId = actor.data.user.id;

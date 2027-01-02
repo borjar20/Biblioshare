@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import type { CookieOptions } from "@supabase/ssr";
 import { updateSession } from "./proxy";
 
+const privacy = vi.hoisted(() => vi.fn());
 const { getClaims, getUser, profile, refresh } = vi.hoisted(() => ({
   getClaims: vi.fn(),
   getUser: vi.fn(),
@@ -15,6 +16,7 @@ vi.mock("@supabase/ssr", () => ({
   createServerClient: (_url: string, _key: string, options: { cookies: {
     setAll: (cookies: { name: string; value: string; options?: CookieOptions }[], headers: Record<string, string>) => void;
   } }) => ({
+    rpc: privacy,
     auth: { getClaims: async () => { refresh(options.cookies); return getClaims(); }, getUser },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: profile }) }) }),
   }),
@@ -23,9 +25,21 @@ vi.mock("@supabase/ssr", () => ({
 describe("updateSession", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    privacy.mockResolvedValue({ data: "active" });
     getUser.mockRejectedValue(new Error("Auth user endpoint unavailable"));
     getClaims.mockResolvedValue({ data: { claims: { sub: "user-a" } }, error: null });
     profile.mockResolvedValue({ data: { user_id: "user-a", onboarded_at: "2026-09-06" } });
+  });
+
+  it.each(["erasure", null])("revisa antes de compartir incluso con bienvenida terminada (%s)", async status => {
+    privacy.mockResolvedValue({ data: status });
+    const res = await updateSession(new NextRequest("https://biblioshare.test/ajustes", { headers: { cookie: "bs_onb=user-a" } }));
+    expect(res.headers.get("location")).toBe("https://biblioshare.test/cuenta/privacidad");
+  });
+
+  it.each(["/legal", "/cuenta/privacidad", "/api/mis-datos"])("mantiene accesible %s", async path => {
+    privacy.mockResolvedValue({ data: "erasure" });
+    expect((await updateSession(new NextRequest("https://biblioshare.test" + path))).status).toBe(200);
   });
 
   it("deja pasar una sesión verificada aunque el endpoint de usuario no responda", async () => {
@@ -84,6 +98,8 @@ describe("updateSession", () => {
   });
 
   it.each([
+    "/comunidad",
+    "/u/lector",
     "/admin",
     "/admin/mascota",
     "/admin/contenido?kind=comment&status=removed&q=un%20texto",
@@ -97,7 +113,21 @@ describe("updateSession", () => {
     expect(profile).not.toHaveBeenCalled();
   });
 
-  it.each(["/administrator", "/admin-tools"])("no extiende el gate administrativo a %s", async (path) => {
+  // Con la sesión caducada y la pantalla abierta, la acción tiene que contestar
+  // «vuelve a entrar». Redirigirla a /login la convierte en un fallo de red.
+  it("deja que una acción del servidor responda ella misma sin sesión", async () => {
+    getClaims.mockResolvedValue({ data: null, error: null });
+    const url = "https://biblioshare.test/mascota?view=training";
+    const action = new NextRequest(url, { method: "POST", headers: { "next-action": "abc123" } });
+    expect((await updateSession(action)).status).toBe(200);
+
+    const form = new NextRequest(url, { method: "POST" });
+    expect((await updateSession(form)).headers.get("location")).toContain("/login?next=");
+    const page = new NextRequest(url, { headers: { "next-action": "abc123" } });
+    expect((await updateSession(page)).headers.get("location")).toContain("/login?next=");
+  });
+
+  it.each(["/login", "/recuperar", "/signup", "/legal", "/offline", "/auth/confirm", "/api/native/session"])("permite sin sesión %s", async (path) => {
     getClaims.mockResolvedValue({ data: null, error: null });
     const response = await updateSession(new NextRequest(`https://biblioshare.test${path}`));
     expect(response.status).toBe(200);

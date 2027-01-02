@@ -1,6 +1,8 @@
+import { betaMetadata } from "../support/beta";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
+import { expect, test } from "../support/member-test";
 import { analyzeLetterboxdArchive } from "../../src/lib/import/letterboxd-archive";
 import { zipFixture } from "../../src/lib/import/test-zip-fixture";
 
@@ -42,7 +44,7 @@ test("#1250: cron and owner dispatch refresh a warm public rating without accept
       const unique = randomUUID().replaceAll("-", "");
       const email = `archive1250_${unique}@example.test`;
       const password = "Archive1250LocalOnly!";
-      const actor = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+      const actor = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: await betaMetadata(email) });
       expect(actor.error).toBeNull();
       actors.push(actor.data.user!.id);
       const profile = await admin.from("profiles").insert({
@@ -53,14 +55,14 @@ test("#1250: cron and owner dispatch refresh a warm public rating without accept
       const client = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
       expect((await client.auth.signInWithPassword({ email, password })).error).toBeNull();
       clients.push(client);
-      const context = await browser.newContext({ baseURL, serviceWorkers: "block" });
+      const context = await browser.newContext({ baseURL, serviceWorkers: "block", storageState: { cookies: [], origins: [] } });
       contexts.push(context);
       const actorPage = await context.newPage();
       pages.push(actorPage);
       await login(actorPage, email, password);
     }
 
-    // Two anonymous visits warm the public cache before any imported vote exists.
+    // Two visits from an unrelated account warm the public cache before any imported vote exists.
     await page.goto(`/pelicula/${movieId}`);
     await expect(page.getByRole("heading", { name: "Archive Fiction", exact: true })).toBeVisible();
     await page.reload();
@@ -92,7 +94,9 @@ test("#1250: cron and owner dispatch refresh a warm public rating without accept
 
     const secondJob = await confirmedJob("2021-01-01", 5);
     const dispatchURL = `/api/import/archive/${secondJob}/dispatch`;
-    expect((await request.post(dispatchURL, { headers: { Origin: baseURL } })).status()).toBe(401);
+    const signedOut = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+    contexts.push(signedOut);
+    expect((await signedOut.request.post(dispatchURL, { headers: { Origin: baseURL } })).status()).toBe(401);
     expect((await pages[1].request.post(dispatchURL, { headers: { Origin: baseURL } })).status()).toBe(404);
     expect((await pages[0].request.post(dispatchURL, { headers: { Origin: "https://unrelated.example" } })).status()).toBe(403);
     const before = await admin.from("passes").select("id,rating").eq("user_id", actors[0]).eq("item_id", movieId);

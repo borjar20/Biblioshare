@@ -1,8 +1,8 @@
+import { betaMetadata } from "../support/beta";
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
-import { expect, test } from "@playwright/test";
-import { submitLogin } from "../support/visible-form";
+import { expect, test } from "../support/member-test";
 
 const marker = `qa1278-${Date.now()}`;
 if (process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321") {
@@ -36,7 +36,7 @@ test.beforeAll(async () => {
     check(await database.from(table).delete().eq("id", id));
     expect(check(await database.from(table).select("id").eq("id", id))).toEqual([]);
   }
-  const actor = await database.auth.admin.createUser({ ...credentials, email_confirm: true });
+  const actor = await database.auth.admin.createUser({ ...credentials, email_confirm: true, user_metadata: await betaMetadata(credentials.email) });
   if (actor.error) throw actor.error;
   if (!actor.data.user) throw new Error("Missing disposable actor");
   actorId = actor.data.user.id;
@@ -111,10 +111,7 @@ for (const viewport of [
               await route.fulfill({ status: 200, contentType: "application/javascript", body: ";" });
             } else await route.continue();
           });
-          if (fixture.label === "club") {
-            await page.goto(`/login?next=${encodeURIComponent(fixture.path)}`);
-            await submitLogin(page, credentials.email, credentials.password);
-          } else await page.goto(fixture.path);
+          await page.goto(fixture.path);
           await expect(page.getByRole("heading", { level: 1, name: fixture.name, exact: true })).toBeVisible();
           const trigger = page.getByRole("button", { name: "Ampliar imagen", exact: true });
           await expect(trigger).toHaveCount(1);

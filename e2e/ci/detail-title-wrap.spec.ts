@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { appendFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/member-test";
 
 const api = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 if (api !== "http://127.0.0.1:54321") {

@@ -1,10 +1,11 @@
-import { test, expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { test, expect } from "./support/member-test";
 
 // Fase 5 de BiblioPlay (#931, historial «Guardadas» local-first, spec §6-7):
 // la UI lee SOLO IndexedDB y el sincronizador de fondo la iguala al servidor
-// por detrás. Anónimo: sync es no-op sin sesión, así que este spec no toca
-// red de Supabase — guardar es local, sin badge de subida y sin banner de
-// adopción (esos casos con sesión quedan para cuando haya login e2e de Play).
+// por detrás. Con la beta cerrada se juega siempre con cuenta: la partida se
+// sube sola, el aviso «Pendiente de subir» acaba desapareciendo y, sin partidas
+// anónimas previas en el dispositivo, no hay banner de adopción.
 // Mismo gate de móvil que partidas-puntuacion.spec.ts: aquí se interactúa con
 // el tablero para poder finalizar una partida real.
 test.use({ viewport: { width: 390, height: 844 } });
@@ -63,7 +64,7 @@ test("guardar una partida la lleva al historial; borrarla la quita", async ({ pa
 
   const fila = page.getByRole("button", { name: /Ganó/ });
   await expect(fila).toBeVisible();
-  await expect(page.getByText("Pendiente de subir")).toHaveCount(0); // anon: sin badge de subida
+  await expect(page.getByText("Pendiente de subir")).toHaveCount(0); // ya subida
   await expect(page.getByText(/partidas? guardadas? en este dispositivo/)).toHaveCount(0); // sin banner de adopción
 
   // Abrir detalle → eliminar. El listener del diálogo se registra ANTES del

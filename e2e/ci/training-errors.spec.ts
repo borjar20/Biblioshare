@@ -1,3 +1,4 @@
+import { betaMetadata } from "../support/beta";
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
@@ -58,7 +59,7 @@ function trainingArgs(pageRequest: { method(): string; headers(): Record<string,
 }
 
 test.beforeAll(async () => {
-  const actor = await database.auth.admin.createUser({ ...credentials, email_confirm: true });
+  const actor = await database.auth.admin.createUser({ ...credentials, email_confirm: true, user_metadata: await betaMetadata(credentials.email) });
   if (actor.error) throw actor.error;
   if (!actor.data.user) throw new Error("Missing actor");
   actorId = actor.data.user.id;

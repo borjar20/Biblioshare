@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { submitLogin } from "./support/visible-form";
+import { test as memberTest } from "./support/member-test";
 
 // Desbordes horizontales en móvil (#721). La auditoría de agosto los midió en
 // vivo: la ficha de serie pintaba un layout de 470px en un viewport de 360, y la
@@ -124,7 +125,7 @@ test.describe("Desbordes horizontales en móvil · /buscar (#721)", () => {
     ["con resultados", "/buscar?type=book&q=dune"],
     ["modo Personas", "/buscar?modo=personas&q=a"],
   ] as const) {
-    test(`/buscar cabe en 360px (${nombre})`, async ({ page }) => {
+    memberTest(`/buscar cabe en 360px (${nombre})`, async ({ page }) => {
       await page.goto(url);
       await page.waitForLoadState("networkidle");
       expect(await anchoDeLaPagina(page)).toBeLessThanOrEqual(MOVIL.width);

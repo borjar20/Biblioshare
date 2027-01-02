@@ -1,4 +1,6 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
+import { expect, test } from "../support/member-test";
+import { playIdentity } from "../support/play-db";
 
 test.use({ trace: "off", screenshot: "off" });
 
@@ -17,7 +19,7 @@ declare global {
 
 // Passive observation preserves every native result and exception. The only
 // controlled operations below are a real transaction hold and IDBDatabase.close.
-function installNativeObserver() {
+function installNativeObserver(companionKey: string) {
   const doc = performance.timeOrigin, events: NativeEvent[] = [], connections = new Set<IDBDatabase>();
   const ids = new WeakMap<IDBTransaction, string>(); let sequence = 0, transactionSequence = 0, bankSeen = false;
   const pending = new Map<string, unknown>(); let releaseHeld = false;
@@ -62,12 +64,12 @@ function installNativeObserver() {
       if (this.transaction.db.name !== "biblioshare-play") return request;
       const key = operation === "put" ? (args[0] as { identity?: string }).identity : args[0];
       const id = ids.get(this.transaction), detail = { operation, key, transaction: id, store: this.name };
-      if (this.name === "companion" && key === "anon:clock" && operation === "put") {
+      if (this.name === "companion" && key === companionKey && operation === "put") {
         send("put-value", { ...detail, record: structuredClone(args[0]) });
       }
       send("request", detail);
       request.addEventListener("success", () => send("request-success", {
-        ...detail, result: operation === "get" && key === "anon:clock" ? structuredClone(request.result) : request.result,
+        ...detail, result: operation === "get" && key === companionKey ? structuredClone(request.result) : request.result,
       }), { once: true });
       request.addEventListener("error", () => send("request-error", { ...detail, error: errorName(request) }), { once: true });
       return request;
@@ -88,7 +90,7 @@ function installNativeObserver() {
         const next = () => {
           // These are actual native reads, with unchanged values. Record a count
           // rather than flooding the passive product observation with hold reads.
-          const read = Reflect.apply(get, tx.objectStore("companion"), ["anon:clock"]) as IDBRequest;
+          const read = Reflect.apply(get, tx.objectStore("companion"), [companionKey]) as IDBRequest;
           read.onerror = () => reject(read.error);
           read.onsuccess = () => {
             reads += 1;
@@ -113,13 +115,15 @@ function installNativeObserver() {
   send("observer-installed", { nativeResultsUnchanged: true });
 }
 
+const clockKey = async (page: Page) => `${await playIdentity(page)}:clock`;
+
 async function open(page: Page) {
   const events: NativeEvent[] = [], errors: string[] = [];
   page.on("console", message => {
     if (message.text().startsWith("__QA1313__")) events.push(JSON.parse(message.text().slice("__QA1313__".length)) as NativeEvent);
   });
   page.on("pageerror", error => errors.push(error.message));
-  await page.addInitScript(installNativeObserver);
+  await page.addInitScript(installNativeObserver, await clockKey(page));
   await page.goto("/partidas/reloj");
   await expect(page.getByLabel("Tiempo inicial (segundos)")).toBeVisible();
   for (const name of ["Ana", "Beto"]) {
@@ -134,17 +138,17 @@ async function open(page: Page) {
 }
 
 async function inspectAfterReload(page: Page): Promise<ClockRecord | null> {
-  return page.evaluate(() => new Promise<ClockRecord | null>((resolve, reject) => {
+  return page.evaluate((companionKey) => new Promise<ClockRecord | null>((resolve, reject) => {
     const request = indexedDB.open("biblioshare-play");
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result, tx = db.transaction("companion", "readonly");
-      const get = tx.objectStore("companion").get("anon:clock"); let record: ClockRecord | null = null;
+      const get = tx.objectStore("companion").get(companionKey); let record: ClockRecord | null = null;
       get.onsuccess = () => { record = get.result ?? null; };
       tx.oncomplete = () => { db.close(); resolve(record); };
       tx.onabort = () => { db.close(); reject(tx.error); };
     };
-  }));
+  }), await clockKey(page));
 }
 
 async function attach(info: TestInfo, events: NativeEvent[], detail: unknown) {
@@ -152,7 +156,7 @@ async function attach(info: TestInfo, events: NativeEvent[], detail: unknown) {
 }
 
 function assertAckBeforeBanks(events: NativeEvent[]) {
-  const put = events.find(event => event.event === "put-value" && event.key === "anon:clock");
+  const put = events.find(event => event.event === "put-value");
   expect(put, "A native companion put must be observed").toBeTruthy();
   const complete = events.find(event => event.event === "transaction-complete" && event.id === put?.transaction && event.doc === put?.doc);
   const visible = events.find(event => event.event === "banks-visible");

@@ -8,6 +8,7 @@ for (const failure of ["second-auth", "first-profile", "body", "first-delete", "
     const deleted: string[] = [];
     const transport: typeof fetch = async (input, init) => {
       const url = String(input);
+      if (url.endsWith("/manage_beta_invitation")) return Response.json("8dbea91d-b137-4526-a6b8-6034842f7894");
       if (init?.method === "DELETE") {
         const id = url.split("/").at(-1)!;
         deleted.push(id);
