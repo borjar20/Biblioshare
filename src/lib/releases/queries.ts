@@ -3,12 +3,34 @@ import { createClient, createPublicClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import type { CulturalRelease, ReleaseSourceStatus } from "./types";
 import { groupReleaseWorks, releaseCatalogId, type ReleaseFilters, type ReleaseWork } from "./presentation";
+import { madridDay } from "./precision";
 import { authenticatedReleaseClient, chunks, readAllRows, requireReleaseAdmin, type ReleaseClient } from "./data";
 
 export type { ReleaseFilters, ReleaseWork } from "./presentation";
 
 async function readReleases(supabase: ReleaseClient): Promise<CulturalRelease[]> {
   return readAllRows(() => supabase.from("cultural_releases").select("*").in("status", ["published", "cancelled"]).order("id"));
+}
+
+/**
+ * Public surfaces show a few upcoming rows of an ever-growing table, so the
+ * database drops past dates and other markets. This only narrows the read:
+ * groupReleaseWorks still applies every rule to what comes back.
+ */
+async function readFilteredReleases(supabase: ReleaseClient, filters: ReleaseFilters): Promise<CulturalRelease[]> {
+  const from = filters.from ?? madridDay(new Date());
+  const market = filters.market ?? "ES";
+  return readAllRows(() => {
+    let query = supabase.from("cultural_releases").select("*").in("status", ["published", "cancelled"])
+      .or(`date_precision.neq.day,date_value.gte.${from}`);
+    if (market !== "all") query = query.eq("market", market);
+    if (filters.type && filters.type !== "all") query = query.eq("item_type", filters.type);
+    if (filters.includeUndated === false) {
+      query = query.eq("date_precision", "day");
+      if (filters.to) query = query.lte("date_value", filters.to);
+    }
+    return query.order("id");
+  });
 }
 
 /** Resolve already-existing catalog identities; a read never registers a new work. */
@@ -32,7 +54,7 @@ async function linkExistingCatalog(supabase: ReleaseClient, rows: CulturalReleas
 
 export async function getPublicReleases(filters: ReleaseFilters = {}): Promise<ReleaseWork[]> {
   const supabase = createPublicClient();
-  return groupReleaseWorks(await linkExistingCatalog(supabase, await readReleases(supabase)), filters);
+  return groupReleaseWorks(await linkExistingCatalog(supabase, await readFilteredReleases(supabase, filters)), filters);
 }
 
 export async function getReleaseSourceStatus(): Promise<ReleaseSourceStatus[]> {

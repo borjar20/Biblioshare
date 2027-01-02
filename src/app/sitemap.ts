@@ -21,12 +21,16 @@ const CATALOG: {
 ];
 
 // PostgREST corta las respuestas en `db-max-rows` (~1000) SIN error — el mismo
-// fallo silencioso que documenta decisiones.md (#148). `people` ya pasa de 1000
-// (1.394 en prod, 2026-08), así que un select plano truncaría el sitemap. Se
+// fallo silencioso que documenta decisiones.md (#148). `movies` ya pasa de 1000
+// (4.745 en prod, 2027-01), así que un select plano truncaría el sitemap. Se
 // pagina con .range() hasta agotar la tabla; correcto sea cual sea el corte.
 // ponytail: un solo fichero de sitemap; el límite de Google es 50.000 URLs por
-// fichero y el catálogo entero (~2.000 hoy) va muy por debajo. Si algún día se
+// fichero y lo listado (~6.300 en 2027-01) va muy por debajo. Si algún día se
 // acerca, partirlo con generateSitemaps.
+//
+// De `people` solo se anuncian las fichas COMPLETAS (`credits_hydrated_at`). Cada
+// reparto da de alta a decenas de personas que nadie ha abierto: 32.478 en prod,
+// 88 completas. Anunciarlas todas invitaba a rastrear fichas casi vacías.
 const PAGE = 1000;
 
 async function allRows(
@@ -35,9 +39,11 @@ async function allRows(
 ): Promise<{ id: string; created_at: string }[]> {
   const rows: { id: string; created_at: string }[] = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabase
-      .from(table)
-      .select("id, created_at")
+    const query = supabase.from(table).select("id, created_at");
+    const { data, error } = await (table === "people"
+      ? query.not("credits_hydrated_at", "is", null)
+      : query
+    )
       .order("created_at", { ascending: true })
       .range(from, from + PAGE - 1);
     if (error || !data || data.length === 0) break;

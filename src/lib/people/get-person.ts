@@ -28,7 +28,8 @@ export function toPerson(row: PersonRow): Person {
     id: row.id,
     name: row.name,
     photoUrl: row.photo_url,
-    bio: row.bio,
+    // "" = TMDB ya contestó que no hay biografía (ver enrichTmdbBio).
+    bio: row.bio || null,
     birthDate: row.birth_date,
     deathDate: row.death_date,
     placeOfBirth: row.place_of_birth,
@@ -37,10 +38,15 @@ export function toPerson(row: PersonRow): Person {
 
 // Enriquece bio/foto/fechas de una persona de TMDB la primera vez que se abre su
 // ficha (los créditos solo guardan nombre+foto). Nunca lanza. Ver §7.34.
+//
+// Solo se llama con sesión (ver getPersonProfile). `bio` distingue dos vacíos:
+// null = aún no se ha preguntado; "" = TMDB contestó que no hay. Sin esa marca,
+// las personas sin biografía —casi la mitad del catálogo— volvían a pedirse y a
+// escribirse en cada visita.
 export async function enrichTmdbBio(
   row: PersonRow
 ): Promise<PersonRow> {
-  if (row.bio || !row.tmdb_id) return row;
+  if (row.bio !== null || !row.tmdb_id) return row;
   try {
     const details = await getPersonDetails(row.tmdb_id);
     if (!details) return row;
@@ -52,7 +58,7 @@ export async function enrichTmdbBio(
     const { data: updated } = await createServiceRoleClient()
       .from("people")
       .update({
-        bio: details.bio ?? row.bio,
+        bio: details.bio ?? "",
         photo_url: row.photo_url ?? details.photoUrl,
         birth_date: details.birthDate ?? row.birth_date,
         death_date: details.deathDate ?? row.death_date,

@@ -8478,3 +8478,13 @@ La visibilidad de una experiencia se aplica a la ficha y sus momentos. El diario
 La escritura de la ficha y el diario es atómica. Las fotos y las invitaciones usan las acciones actuales tras guardar. Si alguna falla se conserva la cola pendiente en la pantalla para reintentar sin duplicar la experiencia. El borrador de alta vive en sessionStorage por cuenta y categoría de origen. Se excluyen archivos e invitaciones y se descarta al cancelar o guardar. El recordatorio es una anotación personal sin envío automático.
 
 El mapa muestra posiciones relativas de los lugares con coordenadas de la página filtrada. Solo se abre OpenStreetMap si el usuario sigue el enlace del lugar.
+
+## 2027-01-02 — Las visitas anónimas no pagan trabajo de proveedores externos (#1654, #1655, #1656)
+
+Entre el 23 y el 25 de diciembre de 2026 un rastreo de `/persona/*` agotó la CPU del plan gratuito de Vercel y la app quedó pausada. No creció el número de usuarios. Cada visita sin sesión pedía biografía y filmografía completas, y la filmografía se descartaba porque el anónimo no puede dar de alta catálogo.
+
+- La ficha de persona solo consulta a TMDB y Open Library con sesión, el mismo criterio que ya seguían las fichas de película, serie y libro. Cambio de comportamiento asumido: el anónimo deja de completar la biografía, cosa que sí hacía desde #725, y ve lo que haya guardado.
+- «TMDB no tiene biografía» se guarda como `people.bio = ''`. Se prefirió a una columna nueva porque no necesita migración ni grants, y la interfaz ya trataba el texto vacío como ausencia.
+- El sitemap anuncia solo las personas con la filmografía completa (`credits_hydrated_at`): 88 de 32.478 en producción.
+- `robots.txt` cierra el paso a rastreadores de entrenamiento de IA y de análisis SEO. Los buscadores y las vistas previas de enlaces siguen permitidos. No sustituye a un firewall: quien lo ignore sigue entrando.
+- Las novedades públicas filtran por mercado, tipo y fecha en SQL. La portada leía la tabla entera (3.717 filas, 3,5 MB) para enseñar tres o cuatro obras. No se usa `use cache`: con el filtro la lectura es de unas pocas filas.

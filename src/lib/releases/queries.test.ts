@@ -21,6 +21,33 @@ describe("public read and request-owned interests", () => {
     expect(state.rpcCalls).toEqual([]);
     expect(state.reads.every((read) => read.kind === "public")).toBe(true);
   });
+  it("asks the database only for the requested market, type and week", async () => {
+    const ids = ["in-week", "past", "next-week", "foreign", "month-only", "other-type"];
+    const rows = ids.map((id) => releaseFixture({ id, work_key: id }));
+    Object.assign(rows[1], { date_value: "2026-10-04" });
+    Object.assign(rows[2], { date_value: "2026-10-12" });
+    Object.assign(rows[3], { market: "INT" });
+    Object.assign(rows[4], { date_precision: "month", date_value: "2026-10" });
+    Object.assign(rows[5], { item_type: "movie", modality: "cinema", book_id: null, movie_id: "movie-one" });
+    state.tables.cultural_releases = rows;
+
+    const week = await getPublicReleases({ type: "book", market: "ES", from: "2026-10-05", to: "2026-10-11", includeUndated: false });
+
+    expect(week.map((work) => work.workKey)).toEqual(["in-week"]);
+    expect(state.reads.filter((read) => read.table === "cultural_releases").map((read) => read.rows)).toEqual([1]);
+  });
+  it("keeps undated announcements when the caller wants them", async () => {
+    state.tables.cultural_releases = [
+      releaseFixture({ id: "dated", work_key: "dated" }),
+      releaseFixture({ id: "month", work_key: "month", date_precision: "month", date_value: "2026-10" }),
+      releaseFixture({ id: "unknown", work_key: "unknown", date_precision: "unknown", date_value: null }),
+      releaseFixture({ id: "foreign", work_key: "foreign", market: "INT" }),
+      releaseFixture({ id: "past", work_key: "past", date_value: "2026-09-01" }),
+    ];
+    expect((await getPublicReleases({ from: "2026-10-05" })).map((work) => work.workKey)).toEqual(["dated", "month", "unknown"]);
+    expect(await getPublicReleases({ from: "2026-10-05", market: "all" })).toHaveLength(4);
+    expect(state.reads.filter((read) => read.table === "cultural_releases").map((read) => read.rows)).toEqual([3, 4]);
+  });
   it("finds an interest after more than 1000 passes and never reads frozen library_entries", async () => {
     state.tables.passes = Array.from({ length: 1201 }, (_, index) => ({ id: `pass-${String(index).padStart(4, "0")}`, user_id: "user-one", item_type: "book", item_id: `book-${index}`, status: "planned", is_active: true }));
     state.tables.cultural_releases = [releaseFixture({ book_id: "book-1200" })];

@@ -6,7 +6,7 @@ export const releaseTestState = {
   userId: "user-one" as string | null,
   tables: {} as Record<string, Row[]>,
   failures: new Set<string>(),
-  reads: [] as Array<{ kind: string; table: string; from?: number; to?: number }>,
+  reads: [] as Array<{ kind: string; table: string; from?: number; to?: number; rows?: number }>,
   rpcCalls: [] as Array<{ name: string; args: Row }>,
   handlers: new Map<string, (args: Row) => Promise<DbResult> | DbResult>(),
   afterRead: undefined as undefined | ((table: string) => void),
@@ -45,6 +45,7 @@ export function releaseTestClient(kind = "request") {
       if (releaseTestState.failures.has(table)) return { data: null, error: new Error(`fixture_${table}_failed`) };
       const all = releaseTestState.tables[table === "pass_reviews" ? "passes" : table] ?? [];
       let rows = all.filter((row) => filters.every((filter) => filter(row)));
+      releaseTestState.reads.at(-1)!.rows = rows.length;
       if (mode === "insert") {
         if (table === "passes" && incoming.some((row) => row.is_active === true && all.some((old) => old.is_active === true
           && old.user_id === row.user_id && old.item_type === row.item_type && old.item_id === row.item_id))) {
@@ -79,6 +80,15 @@ export function releaseTestClient(kind = "request") {
       eq(column: string, value: unknown) { filters.push((row) => row[column] === value); return builder; },
       is(column: string, value: unknown) { filters.push((row) => row[column] === value); return builder; },
       in(column: string, values: unknown[]) { filters.push((row) => values.includes(row[column])); return builder; },
+      gte(column: string, value: string) { filters.push((row) => row[column] != null && String(row[column]) >= value); return builder; },
+      // Solo los operadores que usa la app: `columna.neq.valor` y `columna.gte.valor`.
+      or(expression: string) {
+        const options = expression.split(",").map((part) => part.split("."));
+        filters.push((row) => options.some(([column, operator, value]) => row[column] != null
+          && (operator === "neq" ? row[column] !== value : operator === "gte" && String(row[column]) >= value)));
+        return builder;
+      },
+      lte(column: string, value: string) { filters.push((row) => row[column] != null && String(row[column]) <= value); return builder; },
       order(column: string, options?: { ascending?: boolean }) { orders.push({ column, ascending: options?.ascending !== false }); return builder; },
       range(first: number, last: number) { range = [first, last]; return builder; },
       limit(count: number) { range = [0, count - 1]; return builder; },

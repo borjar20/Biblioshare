@@ -252,10 +252,17 @@ escritura moría con 42501 — la bio de una persona, el reparto de una ficha, l
 serie. Verificado en producción el 2026-08-20: abriendo `/persona/<id>` sin sesión, la fila queda
 con bio y foto escritas.
 
-⚠️ **Con una excepción que no conviene confundir:** la hidratación de la **filmografía** de una
-persona (`hydratePersonCredits`) sigue sin funcionar para el anónimo, y no por estos grants —
-antes de llegar a `credits` pasa por `register_catalog_items_bulk` para dar de alta las obras, y
-esa RPC exige `auth.uid()`. Ese gate es otro y sigue en pie.
+⚠️ **La ficha de persona ya no sigue esa regla (verificado en código el 2027-01-02):** sin sesión
+no se consulta a TMDB ni a Open Library, ni para la biografía ni para la filmografía
+(`getPersonProfile`). La filmografía nunca llegó a guardarse para el anónimo, porque
+`register_catalog_items_bulk` exige `auth.uid()`, y cada visita repetía el trabajo y lo
+descartaba. Un rastreo de `/persona/*` agotó así la CPU del hosting en diciembre de 2026. El
+anónimo ve lo que haya en BD y lo completa el primer visitante con sesión.
+
+**`people.bio` distingue dos vacíos:** `null` significa que aún no se ha preguntado a TMDB y `''`
+que TMDB contestó que no hay biografía, ni en español ni en inglés. Con `''` no se vuelve a
+preguntar. Hacia la interfaz ambos salen como `null` (`toPerson`). Un fallo de TMDB no escribe
+`''`. No hay columna nueva ni migración.
 
 El trigger `enforce_people_enrich_only` (fill-only en UPDATE) **se queda**, aunque ya no haya
 ninguna policy de UPDATE que lo alcance: es la red por si alguien vuelve a abrir una.
